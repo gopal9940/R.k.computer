@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Connection check — R. K. Computers</title>
+<style>
+*{box-sizing:border-box; margin:0; padding:0;}
+:root{--bg:#070B20; --panel:#0D1436; --panel2:#111A44; --line:#1D2858; --line2:#2A3770; --text:#F5F7FF; --muted:#8A94C4;
+  --primary:#9F3BFF; --primary2:#7B3DFF; --green:#34D399; --red:#FF6B81; --amber:#FFB547; --cyan:#1CC8F5;}
+body{background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; font-size:15px; line-height:1.55; padding:32px 16px 64px;
+  background-image:radial-gradient(800px 500px at 0% 0%, rgba(160,60,255,.18), transparent 60%), radial-gradient(800px 600px at 100% 0%, rgba(40,80,255,.14), transparent 60%);}
+.wrap{max-width:760px; margin:0 auto;}
+h1{font-size:26px; font-weight:700; letter-spacing:-.01em;}
+.sub{color:var(--muted); margin:6px 0 24px;}
+.card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:22px; margin-bottom:18px;}
+.card h2{font-size:16px; margin-bottom:4px;}
+.card .hint{color:var(--muted); font-size:13px; margin-bottom:16px;}
+label{display:block; font-size:12.5px; font-weight:600; color:var(--muted); margin:12px 0 5px;}
+input[type=text], input[type=password], input[type=email]{width:100%; background:var(--bg); border:1px solid var(--line2); border-radius:8px; color:var(--text); padding:11px 12px; font-size:14px; font-family:inherit; outline:none;}
+input:focus{border-color:var(--primary); box-shadow:0 0 0 3px rgba(160,60,255,.2);}
+.check{display:flex; gap:9px; align-items:flex-start; margin-top:14px; font-size:13px; color:var(--muted);}
+.check input{margin-top:3px; accent-color:var(--primary);}
+button.go{margin-top:18px; background:linear-gradient(135deg,var(--primary),var(--primary2)); color:#fff; border:none; border-radius:8px; padding:12px 20px; font-size:14px; font-weight:700; cursor:pointer;}
+button.go:disabled{opacity:.55; cursor:wait;}
+#results{display:flex; flex-direction:column; gap:10px; margin-bottom:18px;}
+.res{display:flex; gap:12px; background:var(--panel); border:1px solid var(--line); border-left-width:4px; border-radius:10px; padding:13px 15px;}
+.res .dot{flex-shrink:0; width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:800; color:#06281B; margin-top:1px;}
+.res b{display:block; font-size:14.5px;}
+.res p{color:var(--muted); font-size:13.5px; margin-top:3px;}
+.res p.fix{color:#E7D2FF; margin-top:6px;}
+.res code, .card code{background:var(--bg); border:1px solid var(--line); border-radius:5px; padding:1px 6px; font-size:12.5px; color:#E7D2FF; word-break:break-all;}
+.res-pass{border-left-color:var(--green);} .res-pass .dot{background:var(--green);}
+.res-fail{border-left-color:var(--red);} .res-fail .dot{background:var(--red); color:#2B0610;}
+.res-crit{border-left-color:var(--red); background:#2A0F1E;} .res-crit .dot{background:var(--red); color:#2B0610;}
+.res-warn{border-left-color:var(--amber);} .res-warn .dot{background:var(--amber); color:#2E1D00;}
+.res-info{border-left-color:var(--cyan);} .res-info .dot{background:var(--cyan); color:#00222B;}
+.stop{background:#2A0F1E; border:2px solid var(--red); border-radius:12px; padding:18px; margin-bottom:18px;}
+.stop h3{color:#FFB3BE; margin-bottom:6px;}
+.summary{border-radius:12px; padding:16px 18px; margin-bottom:18px; font-weight:600;}
+.summary.ok{background:rgba(52,211,153,.12); border:1px solid rgba(52,211,153,.45); color:#9BF0CF;}
+.summary.bad{background:rgba(255,107,129,.10); border:1px solid rgba(255,107,129,.45); color:#FFB3BE;}
+.summary.mid{background:rgba(255,181,71,.10); border:1px solid rgba(255,181,71,.45); color:#FFD590;}
+.note{color:var(--muted); font-size:12.5px; margin-top:14px;}
+[hidden]{display:none !important;}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Connection check</h1>
+  <p class="sub">Tests that your Supabase project is set up correctly <b>and securely</b>. Your keys are used only to talk to your own project from this page. Nothing is saved or sent anywhere else.</p>
+
+  <section class="card" aria-labelledby="s1">
+    <h2 id="s1">Step 1 · Your project</h2>
+    <p class="hint">Supabase dashboard → <b>Project Settings → API Keys</b> (and the project URL at the top of the same page).</p>
+    <label for="url">Project URL</label>
+    <input type="text" id="url" placeholder="https://abcdefghijklmnop.supabase.co" autocomplete="off" spellcheck="false">
+    <label for="key">Publishable key <span style="font-weight:400">(starts with <code>sb_publishable_</code>)</span></label>
+    <input type="text" id="key" placeholder="sb_publishable_…" autocomplete="off" spellcheck="false">
+    <button class="go" id="run1">Run checks</button>
+    <p class="note">Never paste your <b>secret</b> key here or anywhere else. This page will refuse it if you do.</p>
+  </section>
+
+  <div id="stopBox" class="stop" hidden role="alert"></div>
+  <div id="results" aria-live="polite"></div>
+  <div id="summary" class="summary" hidden></div>
+
+  <section class="card" id="adminCard" hidden aria-labelledby="s2">
+    <h2 id="s2">Step 2 · Admin checks</h2>
+    <p class="hint">Sign in with the admin user you created in Supabase (Authentication → Users). This checks the login, your permission to edit products, and the live updates. Your password is only sent to your own project and is not stored.</p>
+    <label for="em">Admin email</label>
+    <input type="email" id="em" autocomplete="off" spellcheck="false">
+    <label for="pw">Admin password</label>
+    <input type="password" id="pw" autocomplete="off">
+    <label class="check"><input type="checkbox" id="signupTest"> <span>Also test that strangers can't create accounts. (If sign-ups are still on, this creates one harmless junk account that you can delete.)</span></label>
+    <button class="go" id="run2">Run admin checks</button>
+  </section>
+</main>
+
+<script>
+'use strict';
+const SUPA_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.107.0';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const S = { url: '', key: '', kind: '', firstId: null, firstStock: 0, count: 0, counts: { fail: 0, crit: 0, warn: 0, pass: 0 } };
+const ICON = { pass: '✓', fail: '✕', crit: '!', warn: '!', info: 'i' };
+
+function add(kind, title, detail, fix) {
+  S.counts[kind] = (S.counts[kind] || 0) + 1;
+  const d = document.createElement('div');
+  d.className = 'res res-' + kind;
+  d.innerHTML = '<span class="dot" aria-hidden="true">' + ICON[kind] + '</span><div><b>' + title + '</b>' + (detail ? '<p>' + detail + '</p>' : '') + (fix ? '<p class="fix"><b style="display:inline">What to do:</b> ' + fix + '</p>' : '') + '</div>';
+  $('#results').appendChild(d);
+}
+function keyKind(k) {
+  if (/^sb_secret_/i.test(k)) return 'secret';
+  if (/^sb_publishable_/i.test(k)) return 'publishable';
+  const parts = k.split('.');
+  if (parts.length === 3) {
+    try { const p = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/'))); return p.role === 'service_role' ? 'secret' : p.role === 'anon' ? 'legacy-anon' : 'unknown'; } catch (e) { return 'unknown'; }
+  }
+  return 'unknown';
+}
+async function api(method, path, o = {}) {
+  const h = { apikey: S.key };
+  if (S.kind === 'legacy-anon' && !o.token) h.Authorization = 'Bearer ' + S.key; // old-style JWT keys also work as the bearer
+  if (o.token) h.Authorization = 'Bearer ' + o.token;                              // new publishable keys must NOT be sent as the bearer
+  if (o.body !== undefined) h['Content-Type'] = 'application/json';
+  if (o.prefer) h.Prefer = o.prefer;
+  let res;
+  try { res = await fetch(S.url + path, { method, headers: h, body: o.body !== undefined ? JSON.stringify(o.body) : undefined }); }
+  catch (e) { return { network: true }; }
+  const text = await res.text(); let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
+  return { status: res.status, ok: res.ok, data };
+}
+const code = r => (r && r.data && (r.data.code || r.data.error_code)) || '';
+const msg = r => (r && r.data && (r.data.message || r.data.msg || r.data.error_description || r.data.error)) || ('HTTP ' + (r && r.status));
+const blocked = r => r.status === 401 || r.status === 403 || code(r) === '42501';
+const tableMissing = r => ['PGRST205', 'PGRST200', '42P01'].includes(code(r)) || (r.status === 404 && /schema cache|does not exist|could not find the table/i.test(msg(r)));
+const SQL_FIX = 'open Supabase → <b>SQL Editor</b>, paste the whole <code>supabase-setup.sql</code> file and press <b>Run</b>.';
+
+async function runStep1() {
+  $('#results').innerHTML = ''; $('#summary').hidden = true; $('#stopBox').hidden = true; $('#adminCard').hidden = true;
+  S.counts = { fail: 0, crit: 0, warn: 0, pass: 0 };
+  const pasted = $('#url').value.trim(); let raw = pasted, trimmed = false;
+  if (raw && !/^[a-z][a-z0-9+.-]*:\/\//i.test(raw)) raw = 'https://' + raw;     // allow "abc.supabase.co" without https://
+  try { const u = new URL(raw); trimmed = (u.pathname.replace(/\/+$/, '') !== '' || !!u.search || !!u.hash); S.url = u.origin; }  // keep only the address part
+  catch (e) { S.url = raw.replace(/\/+$/, ''); }
+  S.key = $('#key').value.trim(); S.kind = keyKind(S.key);
+  if (S.kind === 'secret') {
+    $('#key').value = '';
+    $('#stopBox').innerHTML = '<h3>Stop: that is your SECRET key</h3><p>The secret key gives full control of your database and must never be pasted into a web page, a chat, an email, or website code. Nothing was sent anywhere. I cleared the box.</p><p style="margin-top:8px"><b>If you have pasted it anywhere else</b>, replace it now: Supabase → Project Settings → API Keys → create a new secret key and delete the old one. Then come back and use the <b>publishable</b> key (it starts with <code>sb_publishable_</code>).</p>';
+    $('#stopBox').hidden = false; return;
+  }
+  if (!S.url || !S.key) { add('fail', 'Fill in both boxes', 'The project URL and the publishable key are both needed.'); return; }
+  if (!/^https:\/\//i.test(S.url)) { add('fail', 'The project URL must start with https://', 'It should look like https://abcdefghijklmnop.supabase.co'); return; }
+  if (!/\.supabase\.co$/i.test(S.url)) add('warn', 'This is not a standard supabase.co address', 'That is fine if you set up a custom domain. Otherwise double-check you copied the Project URL.');
+  if (trimmed) add('info', 'I used just the address part', 'You pasted <code>' + esc(pasted) + '</code>. Only <code>' + esc(S.url) + '</code> is needed, so that is what I used.');
+  if (S.kind === 'unknown') add('warn', 'The key does not look like a publishable key', 'A publishable key starts with <code>sb_publishable_</code>. Continuing anyway, but if checks fail, copy the key again.');
+  if (S.kind === 'legacy-anon') add('info', 'You are using an older-style (legacy) anon key', 'It works for now, but Supabase is replacing these with publishable keys. We will switch to the new key when we connect the website.');
+
+  // 1+2. reach the project AND read the products table, in one request that public keys are allowed to make.
+  // (Since 2026 Supabase closes the project's root address to public keys, so we ask for the table directly.)
+  const r2 = await api('GET', '/rest/v1/products?select=id,name,stock_qty&order=id&limit=1000');
+  if (r2.network) { add('fail', 'Could not reach your project', 'The address could not be opened. Either the URL has a typo, or the project is paused (free projects pause after a week of no activity).', 'check the URL, then open the Supabase dashboard and press <b>Restore</b> if it says the project is paused.'); return finish(); }
+  const rejected = (r2.status === 401 && (/invalid api key/i.test(msg(r2)) || !code(r2))) || (r2.status === 403 && !code(r2));
+  if (rejected) { add('fail', 'Your project rejected the key', 'The address is right but the key was not accepted.', 'copy the <b>publishable</b> key again from Project Settings → API Keys.'); return finish(); }
+  if (tableMissing(r2)) { add('pass', 'Your project is reachable', 'The URL and key were accepted.'); add('fail', 'The products table does not exist yet', 'The database has not been set up.', SQL_FIX); return finish(); }
+  if (r2.status === 404) { add('fail', 'That address does not look like a Supabase project', 'Nothing answered like a Supabase project at <code>' + esc(S.url) + '</code>.', 'copy the Project URL again. It should look like <code>https://abcdefghijklmnop.supabase.co</code>.'); return finish(); }
+  if (r2.status === 401 || r2.status === 403) { add('pass', 'Your project is reachable', 'The URL and key were accepted.'); add('fail', 'Visitors are not allowed to read products', 'The permission rule for reading products is missing.', SQL_FIX); return finish(); }
+  if (!r2.ok || !Array.isArray(r2.data)) { add('fail', 'Products could not be read', esc(msg(r2)), 'run <code>supabase-setup.sql</code> again (it is safe to run twice) and re-check.'); return finish(); }
+  add('pass', 'Your project is reachable', 'The URL and key were accepted.');
+  S.count = r2.data.length;
+  if (S.count === 0) add('warn', 'The products table is empty', 'The table exists but visitors see no products. Either the starting catalog did not load, or the read permission is missing.', SQL_FIX);
+  else {
+    S.firstId = r2.data[0].id; S.firstStock = r2.data[0].stock_qty;
+    add(S.count >= 27 ? 'pass' : 'warn', S.count + ' product' + (S.count === 1 ? '' : 's') + ' can be read by visitors', S.count >= 27 ? 'The starting catalog is loaded, and visitors can see it.' : 'Expected 27 from the starting catalog. Part of it may be missing.', S.count >= 27 ? '' : 'run <code>supabase-setup.sql</code> again.');
+  }
+
+  // 3. strangers cannot ADD products
+  const r3 = await api('POST', '/rest/v1/products', { body: { id: 'zz-connection-check', name: 'Connection check (safe to delete)', brand: 'check', category: 'check', price: 1, original_price: 1, is_active: false }, prefer: 'return=minimal' });
+  if (r3.network) add('warn', 'Could not run the "strangers cannot add products" test', 'The connection dropped.');
+  else if (blocked(r3)) add('pass', 'Strangers cannot add products', 'A visitor trying to add a product was refused. This is correct.');
+  else if (r3.ok || r3.status === 409) {
+    const rc = await api('DELETE', '/rest/v1/products?id=eq.zz-connection-check');
+    add('crit', 'SECURITY PROBLEM: anyone on the internet can add products', 'A visitor was able to insert a product into your store. A hidden test row named <code>zz-connection-check</code> was created' + (rc.ok ? ' and then removed again.' : ' and could NOT be removed automatically. Delete it from Supabase → Table Editor → products.'), 'run the latest <code>supabase-setup.sql</code> (it resets the security rules), then run this check again. Do not go live until this passes.');
+  } else add('warn', 'The "strangers cannot add products" test gave an unexpected answer', esc(msg(r3)) + ' (' + r3.status + ')', 'if the products table is set up, this usually means a rule is missing. Run <code>supabase-setup.sql</code> again.');
+
+  // 4. strangers cannot EDIT products
+  if (S.firstId) {
+    const r4 = await api('PATCH', '/rest/v1/products?id=eq.' + encodeURIComponent(S.firstId), { body: { stock_qty: S.firstStock }, prefer: 'return=representation' });
+    if (r4.network) add('warn', 'Could not run the "strangers cannot edit products" test', 'The connection dropped.');
+    else if (blocked(r4) || (r4.ok && Array.isArray(r4.data) && r4.data.length === 0)) add('pass', 'Strangers cannot edit products', 'A visitor trying to change a product was refused. This is correct.');
+    else if (r4.ok) add('crit', 'SECURITY PROBLEM: anyone on the internet can edit your products', 'A visitor changed a product (the test re-saved the same stock number, so nothing was actually altered). Prices and stock could be changed by strangers.', 'run the latest <code>supabase-setup.sql</code>, then run this check again. Do not go live until this passes.');
+    else add('warn', 'The "strangers cannot edit products" test gave an unexpected answer', esc(msg(r4)) + ' (' + r4.status + ')');
+  }
+
+  // 5. newsletter: visitors can subscribe, but cannot read the list
+  const r5 = await api('POST', '/rest/v1/newsletter_subscribers', { body: { email: 'connection-check@example.invalid' }, prefer: 'return=minimal' });
+  if (tableMissing(r5)) add('fail', 'The newsletter table does not exist yet', '', SQL_FIX);
+  else if (r5.network) add('warn', 'Could not run the newsletter test', 'The connection dropped.');
+  else if (r5.ok || r5.status === 409) {
+    add('pass', 'Visitors can subscribe to the newsletter', 'The sign-up form will work. (A test address, connection-check@example.invalid, is now in the list; you can delete it later from the admin.)');
+    const r5b = await api('GET', '/rest/v1/newsletter_subscribers?select=email&limit=5');
+    if (blocked(r5b) || (r5b.ok && Array.isArray(r5b.data) && r5b.data.length === 0)) add('pass', 'Visitors cannot read the subscriber list', 'The emails collected are private. This is correct.');
+    else if (r5b.ok && r5b.data && r5b.data.length) add('crit', 'PRIVACY PROBLEM: anyone can read your subscribers\' emails', 'A visitor was able to download email addresses.', 'run the latest <code>supabase-setup.sql</code>, then run this check again. Do not go live until this passes.');
+    else add('warn', 'The subscriber-privacy test gave an unexpected answer', esc(msg(r5b)));
+  } else if (blocked(r5)) add('fail', 'Visitors cannot subscribe to the newsletter', 'The permission rule for sign-ups is missing.', SQL_FIX);
+  else add('warn', 'The newsletter test gave an unexpected answer', esc(msg(r5)) + ' (' + r5.status + ')');
+  // 6. are public sign-ups switched off? (read-only: asks the Auth service for its public settings; skipped quietly if it does not answer)
+  const r6 = await api('GET', '/auth/v1/settings');
+  if (r6.ok && r6.data && typeof r6.data.disable_signup === 'boolean') {
+    if (r6.data.disable_signup) add('pass', 'Public sign-ups are switched off', 'Strangers cannot create accounts. This is correct.');
+    else add('warn', 'Anyone can still create an account', 'They would not be admins and could not change anything, but it is safer to switch sign-ups off.', 'Supabase → Authentication → Sign In / Providers → turn off <b>Allow new users to sign up</b> and press Save.');
+  }
+  finish();
+}
+function finish() {
+  const c = S.counts, box = $('#summary');
+  box.hidden = false;
+  if (c.crit) { box.className = 'summary bad'; box.textContent = 'Not safe yet: ' + c.crit + ' security problem' + (c.crit > 1 ? 's' : '') + ' found. Fix them before anything goes live.'; }
+  else if (c.fail) { box.className = 'summary bad'; box.textContent = c.fail + ' check' + (c.fail > 1 ? 's' : '') + ' failed. Follow the "What to do" lines above, then press Run checks again.'; }
+  else if (c.warn) { box.className = 'summary mid'; box.textContent = 'Mostly good, with ' + c.warn + ' thing' + (c.warn > 1 ? 's' : '') + ' to look at above.'; }
+  else { box.className = 'summary ok'; box.textContent = 'Step 1 passed: your database is set up and the security rules are working. Continue with Step 2.'; }
+  if (!c.fail && !c.crit && S.count > 0) $('#adminCard').hidden = false;
+}
+
+function loadLib() {
+  return new Promise((res, rej) => {
+    if (window.supabase && window.supabase.createClient) return res();
+    const s = document.createElement('script'); s.src = SUPA_JS; s.crossOrigin = 'anonymous'; s.onload = res; s.onerror = () => rej(new Error('load')); document.head.appendChild(s);
+  });
+}
+async function realtimeTest(token) {
+  try { await loadLib(); } catch (e) { return { ok: false, reason: 'lib' }; }
+  const client = window.supabase.createClient(S.url, S.key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
+  return new Promise(resolve => {
+    let settled = false, t0 = 0, ch;
+    const done = r => { if (settled) return; settled = true; try { client.removeChannel(ch); } catch (e) { /* ignore */ } resolve(r); };
+    ch = client.channel('rk-connection-check').on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'products' }, () => done({ ok: true, ms: Date.now() - t0 }))
+      .subscribe(async status => {
+        if (status === 'SUBSCRIBED') {
+          t0 = Date.now();
+          await api('PATCH', '/rest/v1/products?id=eq.' + encodeURIComponent(S.firstId), { token, body: { stock_qty: S.firstStock }, prefer: 'return=minimal' });
+          setTimeout(() => done({ ok: false, reason: 'timeout' }), 8000);
+        } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') done({ ok: false, reason: status });
+      });
+    setTimeout(() => done({ ok: false, reason: 'no-subscribe' }), 14000);
+  });
+}
+async function runStep2() {
+  const email = $('#em').value.trim(), pass = $('#pw').value;
+  if (!email || !pass) { add('fail', 'Enter your admin email and password', ''); return; }
+  add('info', 'Admin checks', 'Signing in as ' + esc(email) + '…');
+  const a1 = await api('POST', '/auth/v1/token?grant_type=password', { body: { email, password: pass } });
+  $('#pw').value = '';
+  if (a1.network) return add('fail', 'Could not reach the sign-in service', 'The connection dropped.');
+  if (!a1.ok || !a1.data || !a1.data.access_token) return add('fail', 'Admin sign-in failed', esc(msg(a1)), 'in Supabase → Authentication → Users, check the user exists and is confirmed ("Auto Confirm User"), then check the email and password.');
+  const token = a1.data.access_token;
+  add('pass', 'Admin sign-in works', 'The email and password were accepted.');
+  const a2 = await api('GET', '/rest/v1/admin_users?select=user_id', { token });
+  if (a2.ok && Array.isArray(a2.data) && a2.data.length >= 1) add('pass', 'You are on the admin list', 'This user is allowed to manage the store.');
+  else add('warn', 'This user is not on the admin list yet', 'Signing in works, but this account has no permission to change products.', 'run the last block of <code>supabase-setup.sql</code> (section 6), with your email in it, in the SQL Editor.');
+  const a3 = await api('PATCH', '/rest/v1/products?id=eq.' + encodeURIComponent(S.firstId), { token, body: { stock_qty: S.firstStock }, prefer: 'return=representation' });
+  if (a3.ok && Array.isArray(a3.data) && a3.data.length === 1) add('pass', 'The admin can edit products', 'A product was saved by the admin (the test re-saved the same stock number, so nothing was altered).');
+  else add('fail', 'The admin cannot edit products', esc(msg(a3)), 'make sure this user is on the admin list (see above), then run the checks again.');
+  if (a3.ok && a3.data && a3.data.length === 1) {
+    add('info', 'Testing live updates', 'Listening for a change… (up to 10 seconds)');
+    const rt = await realtimeTest(token);
+    if (rt.ok) add('pass', 'Live updates work', 'A change saved by the admin reached a visitor\'s screen in ' + rt.ms + ' ms, without refreshing.');
+    else if (rt.reason === 'lib') add('warn', 'Could not load the live-updates library', 'This page needs internet access to a code library (cdn.jsdelivr.net) for this one test.', 'check your internet connection or ad-blocker, then run again.');
+    else add('fail', 'Live updates did not arrive', 'The change was saved, but the visitor side never heard about it (' + esc(rt.reason) + ').', 'in Supabase → Database → Replication (or Publications), make sure the <code>products</code> table is switched on for <b>supabase_realtime</b>; running <code>supabase-setup.sql</code> again does this. Also check Realtime is enabled for the project.');
+  }
+  if ($('#signupTest').checked) {
+    const a5 = await api('POST', '/auth/v1/signup', { body: { email: 'check-' + Date.now() + '@example.invalid', password: 'Check-' + Math.random().toString(36).slice(2) + '-9Zq' } });
+    if (!a5.ok && (code(a5) === 'signup_disabled' || /not allowed|disabled/i.test(msg(a5)))) add('pass', 'Strangers cannot create accounts', 'Public sign-ups are switched off. This is correct.');
+    else if (a5.ok) add('warn', 'Anyone can still create an account', 'They would NOT be admins and could not change anything, but it is better to switch sign-ups off. A junk test user was created.', 'Supabase → Authentication → Sign In / Providers (or Settings) → turn off <b>Allow new users to sign up</b>, and delete the junk user under Authentication → Users.');
+    else add('info', 'Sign-up test inconclusive', esc(msg(a5)));
+  }
+  const c = S.counts, box = $('#summary'); box.hidden = false;
+  if (c.crit || c.fail) { box.className = 'summary bad'; box.textContent = 'Some checks failed. Follow the "What to do" lines above.'; }
+  else if (c.warn) { box.className = 'summary mid'; box.textContent = 'Nearly there: ' + c.warn + ' thing' + (c.warn > 1 ? 's' : '') + ' to look at above.'; }
+  else { box.className = 'summary ok'; box.textContent = 'Everything passed. Your database, security, admin login and live updates are all working. We are ready to connect the website and admin.'; }
+}
+let busy = false;
+async function guard(btn, fn) { if (busy) return; busy = true; btn.disabled = true; try { await fn(); } finally { busy = false; btn.disabled = false; } }
+$('#run1').addEventListener('click', () => guard($('#run1'), runStep1));
+$('#run2').addEventListener('click', () => guard($('#run2'), runStep2));
+</script>
+</body>
+</html>

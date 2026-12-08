@@ -1,0 +1,2894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#070B20">
+<meta name="description" content="R. K. Computers — genuine PC hardware, pre-built systems, and gaming gear across India. Build your own PC with live compatibility checking, or shop graphics cards, processors, and more.">
+<meta property="og:title" content="About Us — R. K. Computers">
+<meta property="og:description" content="Genuine PC hardware, pre-built systems, and gaming gear — with a compatibility-checked PC Builder.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23A63BFF'/%3E%3Ctext x='50' y='68' font-size='40' font-family='Arial,sans-serif' font-weight='800' fill='white' text-anchor='middle'%3ERK%3C/text%3E%3C/svg%3E">
+<title>About Us &mdash; R. K. Computers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070B20;
+  --surface:#0D1436;
+  --surface2:#111A44;
+  --border:#1D2858;
+  --text:#F5F7FF;
+  --muted:#8A94C4;
+  --primary:#9F3BFF;
+  --primary-dark:#7B3DFF;
+  --primary-text:#D98BFF;
+  --primary-tint:rgba(192,60,255,.14);
+  --accent:#1CC8F5;
+  --accent-tint:rgba(28,200,245,.12);
+  --success:#34D399;
+  --success-tint:rgba(52,211,153,.14);
+  --warning:#FFB547;
+  --warning-tint:rgba(255,181,71,.14);
+  --radius:16px;
+  --shadow:0 18px 50px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html{scroll-behavior:smooth;}
+html{max-width:100%; overflow-x:hidden;}
+/* 'clip' (not 'hidden') on body: hidden would turn body into a scroll container and silently break position:sticky */
+body{max-width:100%; overflow-x:clip;}
+body{
+  font-family:'Inter',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.5;
+}
+h1,h2,h3,h4,.logo,.price-now,.stat-num{font-family:'Sora',sans-serif;}
+a{text-decoration:none; color:inherit;}
+ul{list-style:none;}
+img{max-width:100%; display:block;}
+button{font-family:inherit;}
+.wrap{max-width:1280px; margin:0 auto; padding:0 24px;}
+@media(max-width:480px){ .wrap{padding:0 16px;} }
+.section{padding:64px 0;}
+@media(max-width:768px){ .section{padding:40px 0;} }
+
+/* ===== Buttons ===== */
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  padding:13px 24px; border-radius:11px; font-size:14px; font-weight:700;
+  border:none; cursor:pointer; transition:.15s; white-space:nowrap;
+}
+.btn-primary{background:var(--primary); color:#fff;}
+.btn-primary:hover{background:var(--primary-dark);}
+.btn-outline{background:transparent; border:1.5px solid rgba(255,255,255,.18); color:var(--text);}
+.btn-outline:hover{border-color:var(--text);}
+.btn-dark{background:var(--surface2); color:var(--text); border:1px solid var(--border);}
+.btn-dark:hover{border-color:var(--primary);}
+.btn-sm{padding:9px 16px; font-size:12.5px;}
+.btn-block{width:100%;}
+
+/* ===== Header ===== */
+.topbanner{
+  background:var(--primary); color:#fff; font-size:12px; text-align:center; padding:9px;
+  font-weight:600; letter-spacing:.01em;
+}
+header.site-header{
+  position:sticky; top:0; z-index:50; background:rgba(7,11,32,.82); backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--border);
+}
+.header-row{display:flex; align-items:center; gap:28px; padding-top:16px; padding-bottom:16px;}
+@media(max-width:480px){ .header-row{gap:10px;} }
+
+.logo{display:flex; align-items:center; gap:9px; font-size:20px; font-weight:700; color:var(--text); flex-shrink:0;}
+@media(max-width:460px){ .logo{font-size:0;} .logo .mark{margin-right:0;} }
+@media(min-width:461px) and (max-width:600px){ .logo{font-size:16px;} }
+.logo .mark{
+  width:38px;height:38px;border-radius:9px;
+  background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+  display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; color:#fff;
+  letter-spacing:-0.5px;
+}
+nav.main-nav{display:flex; align-items:center; gap:22px; flex:1;}
+nav.main-nav a{font-size:13.5px; font-weight:600; color:var(--muted); white-space:nowrap;}
+nav.main-nav a:hover, nav.main-nav a.active{color:var(--text);}
+.header-search{
+  flex:1; max-width:420px; display:flex; align-items:center; gap:10px;
+  background:var(--surface2); border:1px solid var(--border); border-radius:11px; padding:10px 14px;
+  position:relative;
+}
+.header-search input{background:none; border:none; outline:none; color:var(--text); font-size:13.5px; width:100%; font-family:'Inter',sans-serif;}
+.header-search svg{width:16px;height:16px; color:var(--muted); flex-shrink:0;}
+.header-actions{display:flex; align-items:center; gap:8px; flex-shrink:0; margin-left:auto;}
+@media(max-width:480px){ .header-actions{gap:2px;} }
+.head-icon{
+  position:relative; width:42px;height:42px; border-radius:10px; display:flex; align-items:center; justify-content:center;
+  color:var(--text); cursor:pointer; background:transparent;
+}
+@media(max-width:480px){ .head-icon{width:38px;height:38px;} .head-icon svg{width:18px;height:18px;} }
+.head-icon:hover{background:var(--surface2);}
+.head-icon svg{width:20px;height:20px;}
+.head-icon .badge-count{
+  position:absolute; top:2px; right:2px; background:var(--primary); color:#fff; font-size:9.5px; font-weight:800;
+  width:16px;height:16px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+}
+.mobile-toggle{display:none;}
+@media(max-width:1000px){
+  nav.main-nav{display:none;}
+  .header-search{display:none;}
+  .mobile-toggle{display:flex;}
+}
+.mobile-toggle svg{transition:.15s;}
+.mobile-toggle.active svg{transform:rotate(90deg);}
+
+.search-dropdown{
+  position:absolute; top:calc(100% + 10px); left:0; right:0; background:var(--surface2);
+  border:1px solid var(--border); border-radius:12px; box-shadow:var(--shadow); max-height:360px; overflow-y:auto;
+  display:none; z-index:60;
+}
+.search-dropdown.open{display:block;}
+.search-result{display:flex; align-items:center; gap:12px; padding:10px 14px; cursor:pointer;}
+.search-result:hover{background:var(--bg);}
+.search-result img{width:36px;height:36px; object-fit:contain; background:var(--bg); border-radius:8px; padding:4px;}
+.search-result .sr-name{font-size:13px; font-weight:600;}
+.search-result .sr-price{font-size:12px; color:var(--muted); margin-left:auto;}
+.search-viewall{padding:10px 14px; text-align:center; font-size:12.5px; font-weight:700; color:var(--primary-text); border-top:1px solid var(--border); cursor:pointer;}
+.search-empty{padding:16px; text-align:center; font-size:12.5px; color:var(--muted);}
+
+/* ===== Mobile nav drawer ===== */
+.mobile-nav{
+  display:flex; flex-direction:column; gap:2px;
+  max-height:0; overflow:hidden; opacity:0;
+  transition:max-height .25s ease, opacity .2s ease;
+  border-top:0 solid var(--border);
+}
+.mobile-nav.open{
+  max-height:520px; opacity:1; border-top:1px solid var(--border); padding:14px 24px 20px;
+}
+.mobile-nav a{
+  font-size:14px; font-weight:600; color:var(--text); padding:12px 4px; border-bottom:1px solid var(--border);
+}
+.mobile-nav a:last-child{border-bottom:none;}
+.mobile-search{
+  display:flex; align-items:center; gap:10px; background:var(--surface2); border:1px solid var(--border);
+  border-radius:11px; padding:11px 14px; margin-bottom:8px;
+}
+.mobile-search svg{width:16px;height:16px; color:var(--muted); flex-shrink:0;}
+.mobile-search input{background:none; border:none; outline:none; color:var(--text); font-size:13.5px; width:100%; font-family:'Inter',sans-serif;}
+@media(min-width:1001px){ .mobile-nav{display:none !important;} }
+
+/* ===== Hero ===== */
+.hero{
+  position:relative; border-radius:24px; overflow:hidden; background:linear-gradient(135deg,#120B3A,#0A1030);
+  padding:70px 56px; display:flex; align-items:center; gap:40px; min-height:420px;
+  border:1px solid var(--border);
+}
+.hero::before{
+  content:''; position:absolute; width:520px;height:520px; border-radius:50%;
+  background:radial-gradient(circle, rgba(184,61,255,.14), transparent 70%);
+  top:-160px; right:-120px; pointer-events:none;
+}
+.hero::after{
+  content:''; position:absolute; width:360px;height:360px; border-radius:50%;
+  background:radial-gradient(circle, rgba(176,18,30,.10), transparent 70%);
+  bottom:-140px; left:-80px; pointer-events:none;
+}
+.hero-copy{flex:1; position:relative; max-width:560px;}
+.eyebrow{
+  display:inline-flex; align-items:center; gap:8px; background:var(--primary-tint); color:var(--primary-text);
+  font-size:11.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; padding:7px 14px; border-radius:20px; margin-bottom:20px;
+}
+.hero h1{font-size:44px; font-weight:700; line-height:1.1; margin-bottom:18px;}
+.hero p{font-size:15px; color:var(--muted); margin-bottom:30px; max-width:460px;}
+.hero-cta{display:flex; gap:14px; flex-wrap:wrap;}
+.hero-media{flex:1; position:relative; display:flex; align-items:center; justify-content:center;}
+.hero-media img{max-height:320px; filter:drop-shadow(0 20px 30px rgba(17,17,20,.15));}
+@media(max-width:900px){ .hero{flex-direction:column; padding:40px 24px; text-align:center;} .hero-copy{max-width:100%;} .hero-cta{justify-content:center;} .hero h1{font-size:32px;} }
+
+/* ===== Trust strip ===== */
+.trust-strip{display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:16px; margin-top:28px;}
+.trust-item{
+  display:flex; align-items:center; gap:12px; background:var(--surface); border:1px solid var(--border);
+  border-radius:14px; padding:16px 18px;
+}
+.trust-item .ti-icon{width:38px;height:38px; border-radius:10px; background:var(--primary-tint); color:var(--primary-text); display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+.trust-item .ti-icon svg{width:18px;height:18px;}
+.trust-item .ti-title{font-size:13px; font-weight:700;}
+.trust-item .ti-sub{font-size:11.5px; color:var(--muted);}
+
+/* ===== Section headers ===== */
+.sec-head{display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:30px; gap:20px; flex-wrap:wrap;}
+.sec-head h2{font-size:28px; font-weight:700;}
+.sec-head .sec-sub{font-size:13.5px; color:var(--muted); margin-top:6px;}
+.sec-head a.viewall{font-size:13px; font-weight:700; color:var(--primary-text); display:flex; align-items:center; gap:5px;}
+
+/* ===== Category tiles ===== */
+.cat-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(130px,1fr)); gap:14px;}
+.cat-tile{
+  background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:22px 16px;
+  text-align:center; transition:.15s;
+}
+.cat-tile:hover{border-color:var(--primary); transform:translateY(-3px);}
+.cat-tile .ct-icon{
+  width:52px;height:52px; border-radius:14px; background:var(--surface2); color:var(--accent);
+  display:flex; align-items:center; justify-content:center; margin:0 auto 14px;
+}
+.cat-tile .ct-icon svg{width:24px;height:24px;}
+.cat-tile .ct-name{font-size:13.5px; font-weight:700;}
+.cat-tile .ct-sub{font-size:11px; color:var(--muted); margin-top:3px;}
+
+/* ===== Product cards ===== */
+.product-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(220px,1fr)); gap:18px;}
+@media(max-width:420px){ .product-grid{grid-template-columns:1fr;} }
+
+.product-card{
+  background:var(--surface); border:1px solid var(--border); border-radius:16px; overflow:hidden;
+  display:flex; flex-direction:column; transition:.15s; position:relative;
+}
+.product-card:hover{border-color:rgba(184,61,255,.45); box-shadow:var(--shadow);}
+.product-media{position:relative; aspect-ratio:1/1; background:var(--surface2); overflow:hidden;}
+.product-media img{width:100%;height:100%; object-fit:contain; padding:20px;}
+.discount-badge{
+  position:absolute; top:12px; left:12px; background:var(--success); color:#fff; font-size:11px;
+  font-weight:800; padding:4px 9px; border-radius:8px;
+}
+.wish-toggle{
+  position:absolute; top:12px; right:12px; width:32px;height:32px; border-radius:9px;
+  background:rgba(11,13,18,.6); backdrop-filter:blur(4px); display:flex; align-items:center; justify-content:center; cursor:pointer; color:#fff;
+}
+.wish-toggle.active{color:var(--primary-text);}
+.wish-toggle svg{width:15px;height:15px;}
+.product-body{padding:16px 18px 18px; display:flex; flex-direction:column; flex:1; gap:6px;}
+.product-brand{font-size:10.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:700;}
+.product-name{font-size:13.5px; font-weight:700; line-height:1.35; min-height:36px;}
+.price-row{display:flex; align-items:baseline; gap:8px; margin-top:2px;}
+.price-now{font-size:17px; font-weight:700;}
+.price-was{font-size:12px; color:var(--muted); text-decoration:line-through;}
+.product-foot{margin-top:auto; display:flex; gap:6px; padding-top:10px; flex-wrap:wrap; align-items:center;}
+.add-btn{
+  flex:1 1 70px; min-width:0; display:flex; align-items:center; justify-content:center; gap:6px; background:var(--surface2);
+  border:1px solid var(--border); color:var(--text); font-size:12.5px; font-weight:700; padding:10px 6px; border-radius:9px; cursor:pointer;
+}
+.add-btn:hover{border-color:var(--primary); color:var(--primary-text);}
+.add-btn:disabled{opacity:.55; cursor:not-allowed;}
+.add-btn svg{width:14px;height:14px; flex-shrink:0;}
+
+/* Mini quantity stepper on product cards */
+.mini-qty{
+  display:flex; align-items:center; justify-content:center; gap:0; border:1px solid var(--border);
+  border-radius:9px; flex-shrink:0;
+}
+.mini-qty button{
+  width:24px;height:38px; background:none; border:none; color:var(--primary-text); font-size:15px; cursor:pointer;
+}
+.mini-qty span{width:22px; text-align:center; font-size:12.5px; font-weight:700;}
+
+/* Notify-me (out of stock) */
+.notify-row{display:flex; gap:8px; flex:1 1 100%;}
+.notify-row input{flex:1; min-width:0;}
+.notify-confirmed{
+  display:flex; align-items:center; gap:8px; font-size:12px; color:var(--success); background:var(--success-tint);
+  border-radius:9px; padding:9px 12px; flex:1 1 100%;
+}
+.notify-confirmed svg{width:14px;height:14px; flex-shrink:0;}
+@media(max-width:340px){ .notify-row{flex-wrap:wrap;} }
+
+/* ===== Brand strip ===== */
+.brand-strip{display:flex; flex-wrap:wrap; gap:14px;}
+.brand-chip{
+  background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:16px 22px;
+  font-size:13.5px; font-weight:700; color:var(--muted); flex:1; min-width:140px; text-align:center;
+}
+.brand-chip:hover{color:var(--text); border-color:var(--primary);}
+
+/* ===== Built-for-you cards ===== */
+.bfy-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(230px,1fr)); gap:16px;}
+.bfy-card{
+  background:linear-gradient(160deg, var(--surface), var(--surface2)); border:1px solid var(--border); border-radius:18px;
+  padding:26px 22px; display:flex; flex-direction:column; gap:8px; min-height:170px;
+}
+.bfy-from{font-size:11px; color:var(--accent); font-weight:700;}
+.bfy-title{font-size:17px; font-weight:700;}
+.bfy-sub{font-size:12px; color:var(--muted); flex:1;}
+.bfy-link{font-size:12.5px; font-weight:700; color:var(--primary-text); display:flex; align-items:center; gap:5px; margin-top:8px;}
+
+/* ===== PC Builder ===== */
+.builder-shell{display:grid; grid-template-columns:1fr 340px; gap:24px; align-items:start;}
+@media(max-width:960px){ .builder-shell{grid-template-columns:1fr;} .builder-summary{position:static;} }
+.builder-steps{display:flex; flex-direction:column; gap:16px;}
+.build-step{background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:22px;}
+.build-step-head{display:flex; align-items:center; gap:12px; margin-bottom:16px;}
+.build-step-num{
+  width:30px;height:30px; border-radius:9px; background:var(--surface2); color:var(--muted); font-weight:800; font-size:13px;
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+}
+.build-step.done .build-step-num{background:var(--success); color:#fff;}
+.build-step-title{font-size:14.5px; font-weight:700; flex:1;}
+.build-step-selected{font-size:12px; color:var(--accent); font-weight:700;}
+.option-row{display:flex; flex-direction:column; gap:10px;}
+.option-card{
+  display:flex; align-items:center; gap:14px; border:1px solid var(--border); border-radius:12px; padding:12px 14px;
+  cursor:pointer; transition:.12s;
+}
+.option-card:hover{border-color:rgba(184,61,255,.5);}
+.option-card.selected{border-color:var(--primary); background:var(--primary-tint);}
+.option-card.mismatch{opacity:.6;}
+.mismatch-tag{color:var(--primary-text); font-weight:700;}
+.option-card img{width:46px;height:46px; object-fit:contain; background:var(--surface2); border-radius:9px; padding:6px; flex-shrink:0;}
+.option-info{flex:1;}
+.option-name{font-size:13px; font-weight:700;}
+.option-meta{font-size:11.5px; color:var(--muted);}
+.option-price{font-size:13.5px; font-weight:700; white-space:nowrap;}
+@media(max-width:480px){
+  .option-card{flex-wrap:wrap;}
+  .option-info{min-width:140px;}
+  .option-price{margin-left:auto;}
+}
+.builder-summary{
+  position:sticky; top:112px; background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:22px;
+}
+.summary-line{display:flex; justify-content:space-between; font-size:12.5px; padding:9px 0; border-bottom:1px dashed var(--border); color:var(--muted);}
+.summary-line span.sv{color:var(--text); font-weight:600;}
+.summary-line.empty{color:var(--muted); font-style:italic;}
+.summary-total{display:flex; justify-content:space-between; font-size:18px; font-weight:800; padding-top:14px; margin-top:6px;}
+.compat-note{display:flex; gap:10px; background:var(--success-tint); border:1px solid rgba(52,211,153,.35); color:var(--success); font-size:12px; border-radius:10px; padding:12px; margin-top:16px; align-items:flex-start;}
+.compat-note svg{width:16px;height:16px; flex-shrink:0; margin-top:1px;}
+.compat-note.warn{background:var(--primary-tint); border-color:rgba(184,61,255,.3); color:var(--primary-text);}
+.compat-note.warn ul{margin:0; padding-left:16px; display:flex; flex-direction:column; gap:4px;}
+.compat-note.neutral{background:var(--surface2); border-color:var(--border); color:var(--muted);}
+
+/* ===== Shop / listing page ===== */
+.shop-shell{display:grid; grid-template-columns:260px 1fr; gap:24px; align-items:start;}
+@media(max-width:900px){ .shop-shell{grid-template-columns:1fr;} .filter-card{position:static;} }
+.filter-card{background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:20px; position:sticky; top:112px;}
+.filter-block{margin-bottom:22px;}
+.filter-block h4{font-size:11.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:700; margin-bottom:12px;}
+.filter-block ul{display:flex; flex-direction:column; gap:10px;}
+.filter-block li a{display:flex; justify-content:space-between; font-size:13px; color:var(--text);}
+.filter-block li a:hover, .filter-block li a.filter-active{color:var(--primary-text); font-weight:700;}
+.filter-count{background:var(--surface2); color:var(--muted); font-size:10.5px; font-weight:700; border-radius:20px; padding:2px 8px;}
+.f-check{display:flex; align-items:center; gap:9px; margin-bottom:9px; font-size:12.5px;}
+.f-check input{width:16px;height:16px; accent-color:var(--primary);}
+.f-range{width:100%; accent-color:var(--primary);}
+
+.shop-toolbar{
+  display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;
+  background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:14px 18px; margin-bottom:20px;
+}
+.f-control{
+  padding:9px 14px; border-radius:9px; border:1px solid var(--border); background:var(--surface2); color:var(--text);
+  font-size:13px; font-family:'Inter',sans-serif; outline:none;
+}
+select.f-control{appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238B93A7' stroke-width='1.6' fill='none'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 12px center; padding-right:32px;}
+
+.pager{display:flex; justify-content:center; gap:8px; margin-top:30px;}
+.pager a{
+  width:38px;height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center;
+  font-size:13px; font-weight:700; background:var(--surface); border:1px solid var(--border); color:var(--text);
+}
+.pager a.active{background:var(--primary); border-color:var(--primary); color:#fff;}
+
+/* ===== Product details ===== */
+.pd-shell{display:grid; grid-template-columns:1fr 1fr; gap:44px;}
+@media(max-width:860px){ .pd-shell{grid-template-columns:1fr; gap:28px;} }
+.pd-gallery-main{background:var(--surface); border:1px solid var(--border); border-radius:18px; aspect-ratio:1/1; display:flex; align-items:center; justify-content:center; overflow:hidden; cursor:zoom-in;}
+.pd-gallery-main img{transition:transform .25s ease;}
+.pd-gallery-main:hover img{transform:scale(1.15);}
+.rv-section{margin-top:8px;}
+.pd-gallery-main img{max-width:75%; max-height:75%; object-fit:contain;}
+.pd-thumbs{display:flex; gap:10px; margin-top:14px;}
+.pd-thumb{width:64px;height:64px; border-radius:10px; border:1.5px solid var(--border); background:var(--surface); cursor:pointer; padding:6px;}
+.pd-thumb.active{border-color:var(--primary);}
+.pd-brand{font-size:11.5px; color:var(--accent); font-weight:700; text-transform:uppercase; letter-spacing:.05em;}
+.pd-title{font-size:26px; font-weight:700; margin:8px 0 10px;}
+.pd-meta{font-size:12.5px; color:var(--muted); margin-bottom:16px;}
+.pd-price-row{display:flex; align-items:baseline; gap:12px; margin-bottom:18px;}
+.pd-price{font-size:30px; font-weight:800;}
+.pd-desc{font-size:13.5px; color:var(--muted); line-height:1.75; margin-bottom:20px;}
+.spec-table{width:100%; border-collapse:collapse; margin-top:10px;}
+.spec-table td{padding:10px 0; border-bottom:1px solid var(--border); font-size:12.5px;}
+.spec-table td:first-child{color:var(--muted); width:40%;}
+.qty-box{display:flex; align-items:center; border:1px solid var(--border); border-radius:10px; width:fit-content;}
+.qty-box button{width:38px;height:40px; background:none; border:none; color:var(--primary-text); font-size:16px; cursor:pointer;}
+.qty-box span{width:34px; text-align:center; font-weight:700;}
+
+/* ===== Cart / checkout (reuse table look) ===== */
+.cart-table{width:100%; border-collapse:collapse;}
+.cart-table td{padding:16px 10px; border-bottom:1px solid var(--border); vertical-align:middle;}
+.cart-prod{display:flex; align-items:center; gap:14px;}
+.cart-thumb{width:60px;height:60px; border-radius:10px; background:var(--surface2); flex-shrink:0; display:flex; align-items:center; justify-content:center;}
+.cart-thumb img{max-width:80%; max-height:80%; object-fit:contain;}
+.cart-name{font-size:13.5px; font-weight:700;}
+.cart-var{font-size:11px; color:var(--muted); margin-top:2px;}
+.cart-remove{color:#FF6B6B; cursor:pointer; font-size:11.5px; font-weight:700; display:inline-flex; align-items:center; gap:5px; margin-top:6px;}
+.cart-remove svg{width:12px;height:12px;}
+.summary-row{display:flex; justify-content:space-between; font-size:13px; padding:9px 0; color:var(--muted);}
+.summary-row.total{border-top:1px solid var(--border); margin-top:8px; padding-top:16px; font-size:16px; font-weight:800; color:var(--text);}
+.card{background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:22px;}
+.card-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;}
+.card-head h3{font-size:15px; font-weight:700;}
+
+.f-group{margin-bottom:18px;}
+.f-label{display:block; font-size:12.5px; font-weight:700; margin-bottom:7px; color:var(--text);}
+input.f-control, select.f-control, textarea.f-control{width:100%;}
+textarea.f-control{min-height:90px; resize:vertical;}
+.f-row{display:grid; grid-template-columns:repeat(2,1fr); gap:16px;}
+.f-row.f-3{grid-template-columns:repeat(3,1fr);}
+@media(max-width:640px){ .f-row, .f-row.f-3{grid-template-columns:1fr;} }
+.badge{padding:4px 10px; border-radius:20px; font-size:10.5px; font-weight:800;}
+.badge.in-stock{background:var(--success-tint); color:var(--success);}
+.badge.low-stock{background:var(--warning-tint); color:var(--warning);}
+
+/* ===== Footer ===== */
+footer.site-footer{background:var(--surface); border-top:1px solid var(--border); margin-top:40px;}
+.footer-top{display:grid; grid-template-columns:1.6fr 1fr 1fr 1fr; gap:40px; padding-top:56px; padding-bottom:36px;}
+@supports (display:grid){ .footer-top{grid-template-columns:minmax(220px,1.6fr) repeat(3, minmax(120px,1fr));} }
+@media(max-width:800px){ .footer-top{grid-template-columns:1fr 1fr; gap:28px;} }
+@media(max-width:480px){ .footer-top{grid-template-columns:1fr;} .footer-brand p{max-width:100%;} }
+.footer-brand p{font-size:13px; color:var(--muted); margin:14px 0 18px; max-width:280px; line-height:1.7;}
+.footer-store{font-size:12.5px; color:var(--muted); line-height:1.8;}
+.footer-store b{color:var(--text); display:block;}
+.footer-col h5{font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin-bottom:16px;}
+.footer-col a{display:block; font-size:13px; color:var(--text); margin-bottom:11px;}
+.footer-col a:hover{color:var(--primary-text);}
+.footer-pay{display:flex; gap:8px; flex-wrap:wrap; padding-top:20px; padding-bottom:20px; border-top:1px solid var(--border);}
+.pay-chip{background:var(--surface2); border:1px solid var(--border); font-size:11px; font-weight:700; padding:6px 12px; border-radius:8px; color:var(--muted);}
+.footer-bottom{border-top:1px solid var(--border); padding-top:20px; padding-bottom:20px; font-size:12px; color:var(--muted); display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;}
+
+.crumb-path{font-size:12.5px; color:var(--muted); margin-bottom:24px;}
+.crumb-path a{color:var(--text);}
+.crumb-path b{color:var(--primary-text);}
+
+/* ===== Ratings / stars ===== */
+.stars-sm{display:inline-flex; gap:1px; color:var(--primary-text);}
+.stars-sm svg{width:13px;height:13px;}
+.mini-rating{display:flex; align-items:center; gap:6px; font-size:11.5px; color:var(--muted);}
+.mini-rating-num{font-weight:700; color:var(--text);}
+.pd-rating{display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--muted); margin-bottom:6px;}
+
+/* ===== Stock flag on product image ===== */
+.stock-flag{
+  position:absolute; bottom:12px; left:12px; background:rgba(23,24,29,.85); color:#fff; font-size:10.5px;
+  font-weight:700; padding:4px 9px; border-radius:8px;
+}
+.stock-flag.low-stock{background:var(--warning);}
+.stock-flag.out-of-stock{background:#6B7280;}
+.badge.out-of-stock{background:#EAEAEC; color:#6B7280;}
+.add-btn[disabled]{opacity:.5; cursor:not-allowed;}
+.add-btn[disabled]:hover{border-color:var(--border); color:var(--text);}
+
+/* ===== Compare toggle + bar ===== */
+.product-foot{gap:8px;}
+.compare-toggle{
+  width:42px; flex-shrink:0; display:flex; align-items:center; justify-content:center;
+  border:1px solid var(--border); border-radius:9px; cursor:pointer; color:var(--muted);
+}
+.compare-toggle svg{width:15px;height:15px;}
+.compare-toggle.active{border-color:var(--primary); color:var(--primary-text); background:var(--primary-tint);}
+
+.compare-bar{
+  position:fixed; left:0; right:0; bottom:0; z-index:70; background:var(--surface2); color:#fff;
+  padding:14px 24px; display:flex; align-items:center; justify-content:space-between; gap:20px;
+  transform:translateY(110%); visibility:hidden; transition:transform .2s ease, visibility 0s linear .2s; flex-wrap:wrap; box-shadow:0 -6px 20px rgba(0,0,0,.15);
+}
+.compare-bar.open{transform:none; visibility:visible; transition:transform .2s ease;}
+.compare-bar-items{display:flex; gap:10px; flex-wrap:wrap; flex:1;}
+.compare-chip{
+  background:rgba(255,255,255,.12); border-radius:20px; padding:6px 10px 6px 14px; font-size:12px; font-weight:600;
+  display:flex; align-items:center; gap:8px;
+}
+.compare-chip{max-width:240px;}
+.compare-chip span{cursor:pointer; opacity:.7; font-size:14px; flex-shrink:0;}
+.compare-chip span:hover{opacity:1;}
+.compare-bar-actions{display:flex; gap:10px; flex-shrink:0;}
+@media(max-width:640px){ .compare-bar{padding:12px 16px;} }
+
+/* ===== Compare table ===== */
+.compare-table-wrap{overflow-x:auto;}
+.compare-table{width:100%; border-collapse:collapse; min-width:560px;}
+.compare-table th, .compare-table td{border:1px solid var(--border); padding:14px; text-align:center; font-size:13px;}
+.compare-col-head{display:flex; flex-direction:column; align-items:center; gap:10px;}
+.compare-col-head img{width:70px;height:70px; object-fit:contain; background:var(--surface2); border-radius:10px; padding:8px;}
+.compare-col-name{font-size:12.5px; font-weight:700; max-width:160px;}
+.compare-row-label{text-align:left !important; font-weight:700; color:var(--muted); background:var(--surface2); white-space:nowrap;}
+
+/* ===== EMI calculator ===== */
+.emi-box{
+  display:flex; align-items:center; justify-content:space-between; gap:14px; background:var(--surface2);
+  border:1px solid var(--border); border-radius:12px; padding:14px 16px; margin-bottom:20px; flex-wrap:wrap;
+}
+.emi-box .emi-label{font-size:12px; color:var(--muted);}
+.emi-box .emi-value{font-size:15px; font-weight:800; color:var(--primary-text);}
+.emi-box select{margin-left:auto;}
+
+/* ===== Reviews ===== */
+.review-summary{display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:20px; flex-wrap:wrap;}
+.review-avg{display:flex; align-items:center; gap:10px;}
+.review-avg-num{font-size:24px; font-weight:800;}
+.review-avg-count{font-size:12px; color:var(--muted);}
+.review-form{background:var(--surface2); border:1px solid var(--border); border-radius:14px; padding:18px; margin-bottom:20px;}
+.review-list{display:flex; flex-direction:column; gap:16px;}
+.review-card{border:1px solid var(--border); border-radius:14px; padding:16px 18px;}
+.review-card-head{display:flex; align-items:center; gap:10px; margin-bottom:8px;}
+.review-avatar{
+  width:34px;height:34px; border-radius:50%; background:var(--primary-tint); color:var(--primary-text); font-weight:800;
+  display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:13px;
+}
+.review-name{font-size:13px; font-weight:700;}
+.review-text{font-size:13px; color:var(--muted); line-height:1.6;}
+
+/* ===== Account page ===== */
+.account-avatar{
+  width:72px;height:72px; border-radius:50%; background:var(--primary-tint); color:var(--primary-text); font-weight:800;
+  font-size:26px; display:flex; align-items:center; justify-content:center; margin:0 auto;
+}
+.order-row{
+  padding:14px 0; border-bottom:1px solid var(--border); cursor:pointer;
+}
+.order-row:last-child{border-bottom:none;}
+.order-row-head{display:flex; align-items:center; justify-content:space-between; gap:12px;}
+.order-number{font-size:13.5px; font-weight:700;}
+.order-date{font-size:11.5px; color:var(--muted); margin-top:2px;}
+.order-total{font-size:14px; font-weight:800;}
+.order-chevron{width:16px;height:16px; color:var(--muted); transition:transform .15s; flex-shrink:0;}
+.order-row.open .order-chevron{transform:rotate(180deg);}
+.order-detail{display:none; padding:14px 0 4px; border-top:1px dashed var(--border); margin-top:12px;}
+.order-row.open .order-detail{display:block;}
+.order-item-line{display:flex; justify-content:space-between; font-size:12.5px; color:var(--muted); padding:5px 0;}
+.order-detail-actions{margin-top:12px; display:flex; gap:10px;}
+
+/* ===== Track order timeline ===== */
+.track-timeline{display:flex; align-items:flex-start; gap:0; overflow-x:auto; padding-top:6px;}
+.track-step{flex:1; min-width:90px; text-align:center; position:relative;}
+.track-step::before{
+  content:''; position:absolute; top:7px; left:-50%; width:100%; height:2px; background:var(--border); z-index:0;
+}
+.track-step:first-child::before{display:none;}
+.track-step.done::before{background:var(--primary);}
+.track-dot{width:16px;height:16px; border-radius:50%; background:var(--border); margin:0 auto 8px; position:relative; z-index:1;}
+.track-step.done .track-dot{background:var(--primary);}
+.track-label{font-size:11px; color:var(--muted); font-weight:600;}
+.track-step.done .track-label{color:var(--text);}
+
+/* ===== Guides / blog ===== */
+.guide-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(260px,1fr)); gap:20px;}
+.guide-card{
+  background:var(--surface); border:1px solid var(--border); border-radius:16px; overflow:hidden; display:flex; flex-direction:column;
+  transition:.15s;
+}
+.guide-card:hover{border-color:rgba(184,61,255,.4); box-shadow:var(--shadow);}
+.guide-card-media{aspect-ratio:16/10; background:var(--surface2); overflow:hidden;}
+.guide-card-media img{width:100%;height:100%; object-fit:contain; padding:16px;}
+.guide-card-body{padding:16px 18px;}
+.guide-card-time{font-size:11px; color:var(--primary-text); font-weight:700; text-transform:uppercase; letter-spacing:.04em; margin-bottom:6px;}
+.guide-card-title{font-size:14.5px; font-weight:700; line-height:1.4; margin-bottom:8px;}
+.guide-card-excerpt{font-size:12.5px; color:var(--muted); line-height:1.6;}
+
+.guide-hero{aspect-ratio:21/9; background:var(--surface2); border-radius:18px; overflow:hidden; margin-bottom:20px;}
+.guide-hero img{width:100%;height:100%; object-fit:contain; padding:30px;}
+.guide-time{font-size:11.5px; color:var(--primary-text); font-weight:700; text-transform:uppercase; letter-spacing:.04em;}
+.guide-title{font-size:28px; font-weight:700; margin:10px 0 24px; max-width:760px;}
+.guide-para{font-size:14.5px; color:var(--muted); line-height:1.85; margin-bottom:18px; max-width:760px;}
+.guide-cta{display:flex; align-items:center; justify-content:space-between; gap:16px; margin-top:30px; max-width:760px; flex-wrap:wrap;}
+
+/* ===== Auth (login/register) shell ===== */
+.auth-shell{min-height:100vh; display:flex; align-items:center; justify-content:center; padding:40px 20px;}
+.auth-card{width:100%; max-width:400px; background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:36px 32px; box-shadow:var(--shadow);}
+.auth-card h1{font-size:22px; font-weight:700; margin-bottom:6px; text-align:center;}
+.auth-card .auth-sub{font-size:12.5px; color:var(--muted); text-align:center; margin-bottom:26px;}
+.auth-foot{text-align:center; font-size:12.5px; color:var(--muted); margin-top:18px;}
+.auth-foot a{color:var(--primary-text); font-weight:700;}
+.auth-logo{display:flex; justify-content:center; margin-bottom:20px;}
+
+/* ===== 404 ===== */
+.error-shell{min-height:100vh; display:flex; align-items:center; justify-content:center; flex-direction:column; text-align:center; padding:40px;}
+.error-code{font-size:88px; font-weight:800; color:var(--primary-text); line-height:1;}
+.error-title{font-size:19px; font-weight:700; margin:10px 0 8px;}
+.error-copy{font-size:13px; color:var(--muted); margin-bottom:26px; max-width:340px;}
+
+/* ===== Simple static content pages (About/Privacy/Terms) ===== */
+.doc-page{max-width:760px; margin:0 auto;}
+.doc-page h1{font-size:26px; font-weight:700; margin-bottom:18px;}
+.doc-page h2{font-size:16px; font-weight:700; margin:26px 0 10px;}
+.doc-page p{font-size:13.5px; color:var(--muted); line-height:1.8; margin-bottom:12px;}
+
+
+/* ===== Toasts ===== */
+.toast-container{
+  position:fixed; bottom:24px; left:50%; transform:translateX(-50%); z-index:200;
+  display:flex; flex-direction:column; gap:8px; align-items:center; pointer-events:none;
+}
+.toast{
+  background:var(--surface2); color:#fff; font-size:13px; font-weight:600; padding:11px 18px; border-radius:10px;
+  box-shadow:0 10px 24px rgba(17,17,20,.25); display:flex; align-items:center; gap:8px;
+  opacity:0; transform:translateY(8px); transition:opacity .18s ease, transform .18s ease;
+}
+.toast.show{opacity:1; transform:translateY(0);}
+.toast svg{width:15px;height:15px; flex-shrink:0; color:var(--success);}
+.toast.toast-error svg{color:#FCA5A5;}
+@media(max-width:480px){ .toast-container{bottom:16px; left:16px; right:16px; transform:none;} .toast{width:100%; justify-content:center;} }
+
+/* Search result "Guide" tag */
+.sr-tag{
+  font-size:9.5px; font-weight:800; text-transform:uppercase; letter-spacing:.03em; color:var(--primary-text);
+  background:var(--primary-tint); border-radius:6px; padding:2px 6px; flex-shrink:0;
+}
+
+/* ===== WhatsApp chat widget ===== */
+.wa-widget{position:fixed; right:20px; bottom:24px; z-index:90; display:flex; flex-direction:column; align-items:flex-end; gap:14px;}
+#compareBar.open ~ .wa-widget{ bottom:96px; }
+.wa-button{
+  width:58px;height:58px;border-radius:50%; background:#25D366; color:#fff; border:none; cursor:pointer;
+  display:flex; align-items:center; justify-content:center; box-shadow:0 10px 24px rgba(37,211,102,.4);
+  transition:transform .15s; flex-shrink:0;
+}
+.wa-button:hover{transform:scale(1.06);}
+.wa-button svg{width:28px;height:28px;}
+.wa-panel{
+  width:300px; background:var(--surface); border:1px solid var(--border); border-radius:16px; box-shadow:var(--shadow);
+  overflow:hidden; transform:translateY(12px) scale(.96); opacity:0; pointer-events:none; transition:.18s ease;
+}
+.wa-panel.open{transform:translateY(0) scale(1); opacity:1; pointer-events:auto;}
+.wa-panel-head{background:#25D366; color:#fff; padding:16px; display:flex; align-items:center; gap:12px; position:relative;}
+.wa-avatar{width:38px;height:38px;border-radius:50%; background:rgba(255,255,255,.22); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; flex-shrink:0;}
+.wa-panel-title{font-size:13.5px; font-weight:700;}
+.wa-panel-status{font-size:11px; opacity:.92; display:flex; align-items:center; gap:5px; margin-top:2px;}
+.wa-dot{width:6px;height:6px;border-radius:50%; background:#C8FFCB; display:inline-block; flex-shrink:0;}
+.wa-close{position:absolute; top:8px; right:8px; background:none; border:none; color:#fff; font-size:22px; cursor:pointer; opacity:.85; line-height:1; width:28px;height:28px; border-radius:50%;}
+.wa-close:hover{opacity:1; background:rgba(255,255,255,.15);}
+.wa-panel-body{padding:16px; font-size:13px; color:var(--text); line-height:1.6;}
+.wa-start-btn{
+  margin:0 16px 16px; display:flex; align-items:center; justify-content:center; gap:8px; background:#25D366; color:#fff;
+  font-size:13.5px; font-weight:700; padding:12px; border-radius:10px; text-decoration:none;
+}
+.wa-start-btn:hover{background:#1FB356;}
+.wa-start-btn svg{width:16px;height:16px; flex-shrink:0;}
+@media(max-width:480px){
+  .wa-widget{right:16px; bottom:16px;}
+  .wa-panel{width:calc(100vw - 32px); max-width:320px;}
+  #compareBar.open ~ .wa-widget{ bottom:150px; }
+}
+
+/* ===== Newsletter signup strip ===== */
+.newsletter-strip{ background:var(--surface2); border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:36px 0; }
+.newsletter-inner{ display:flex; align-items:center; justify-content:space-between; gap:24px; flex-wrap:wrap; }
+.newsletter-title{ font-size:18px; font-weight:700; }
+.newsletter-sub{ font-size:12.5px; color:var(--muted); margin-top:4px; }
+.newsletter-form{ display:flex; gap:10px; flex:1 1 320px; max-width:420px; min-width:260px; }
+.newsletter-form input{ flex:1; min-width:0; }
+@media(max-width:600px){
+  .newsletter-inner{ flex-direction:column; align-items:stretch; text-align:center; }
+  .newsletter-form{ max-width:100%; }
+}
+
+/* ===== Ready-made builds & guided helper ===== */
+#builderRoot{ scroll-margin-top:130px; }
+.preset-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(230px,1fr)); gap:16px; }
+.preset-card{
+  background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:18px;
+  display:flex; flex-direction:column; gap:8px;
+}
+.preset-top{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.preset-tag{
+  font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; color:var(--primary-text);
+  background:var(--primary-tint); border-radius:6px; padding:3px 8px;
+}
+.preset-price{ font-family:'Sora',sans-serif; font-size:17px; font-weight:700; }
+.preset-name{ font-size:15px; font-weight:700; }
+.preset-tagline{ font-size:12.5px; color:var(--muted); line-height:1.5; }
+.preset-specs{ margin:4px 0 8px; display:flex; flex-direction:column; gap:5px; flex:1; }
+.preset-specs li{ font-size:12px; color:var(--text); padding-left:14px; position:relative; }
+.preset-specs li::before{ content:''; position:absolute; left:0; top:7px; width:5px; height:5px; border-radius:50%; background:var(--primary); }
+
+.guided-box{ background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:22px; margin-bottom:28px; }
+.guided-controls{ display:flex; gap:24px; flex-wrap:wrap; align-items:flex-end; }
+.guided-result{
+  display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+  background:var(--primary-tint); border-radius:12px; padding:16px 18px; margin-top:18px;
+}
+.guided-eyebrow{ font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; color:var(--primary-text); }
+.guided-name{ font-size:16px; font-weight:700; margin:3px 0; }
+.guided-sub{ font-size:12.5px; color:var(--muted); max-width:560px; }
+@media(max-width:480px){ .guided-result .btn{ width:100%; } }
+
+
+/* ===== Desk setups ===== */
+#presets{ scroll-margin-top:130px; }
+.setup-list{ display:flex; flex-direction:column; gap:20px; }
+.setup-card{ background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:22px; }
+.setup-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:16px; }
+.setup-use{ font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; color:var(--primary-text); }
+.setup-name{ font-family:'Sora',sans-serif; font-size:20px; font-weight:700; margin:3px 0; }
+.setup-tagline{ font-size:13px; color:var(--muted); max-width:520px; }
+.setup-total{ text-align:right; }
+.setup-total-label{ font-size:11.5px; color:var(--muted); }
+.setup-total-val{ font-family:'Sora',sans-serif; font-size:24px; font-weight:800; }
+.setup-items{ display:grid; grid-template-columns:repeat(auto-fit, minmax(260px,1fr)); gap:10px; }
+.setup-item{
+  display:flex; align-items:center; gap:12px; border:1px solid var(--border); border-radius:12px;
+  padding:10px 12px; transition:.12s; color:inherit;
+}
+.setup-item:hover{ border-color:rgba(184,61,255,.45); }
+.setup-item img{ width:48px; height:48px; object-fit:contain; background:var(--surface2); border-radius:9px; padding:5px; flex-shrink:0; }
+.setup-item-info{ flex:1; min-width:0; }
+.setup-item-cat{ font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+.setup-item-name{ font-size:12.5px; font-weight:700; line-height:1.35; }
+.setup-item-price{ font-size:13px; font-weight:700; white-space:nowrap; }
+.setup-stock{ display:inline-block; margin-top:3px; font-size:10px; font-weight:800; padding:2px 7px; border-radius:6px; }
+.setup-stock.low-stock{ background:var(--warning-tint); color:var(--warning); }
+.setup-stock.out-of-stock{ background:var(--primary-tint); color:var(--primary-text); }
+.setup-actions{ display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; }
+.setup-actions .btn:disabled{ opacity:.55; cursor:not-allowed; }
+@media(max-width:480px){ .setup-actions .btn{ flex:1 1 100%; } .setup-total{ text-align:left; } }
+
+
+/* ===== Compare page extras ===== */
+.compare-col-name{ color:var(--text); text-decoration:none; }
+.compare-col-name:hover{ color:var(--primary-text); }
+.compare-remove{
+  background:none; border:none; color:var(--muted); font-size:11.5px; font-weight:600; cursor:pointer;
+  text-decoration:underline; padding:2px;
+}
+.compare-remove:hover{ color:var(--primary-text); }
+.compare-best{
+  display:block; margin-top:5px; font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.04em;
+  color:var(--success); background:var(--success-tint); border-radius:6px; padding:2px 7px; width:fit-content; margin-left:auto; margin-right:auto;
+}
+.compare-sub{ font-size:11.5px; color:var(--muted); }
+.compare-desc{ font-size:12px; color:var(--muted); line-height:1.5; display:block; }
+.compare-stock{ font-size:11.5px; font-weight:700; padding:3px 9px; border-radius:20px; }
+.compare-stock.in-stock{ background:var(--success-tint); color:var(--success); }
+.compare-stock.low-stock{ background:var(--warning-tint); color:var(--warning); }
+.compare-stock.out-of-stock{ background:var(--primary-tint); color:var(--primary-text); }
+.compare-footer{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:16px; }
+.compare-table td{ vertical-align:top; }
+.compare-col-head .btn:disabled{ opacity:.55; cursor:not-allowed; }
+
+/* Card footer: keep qty stepper, add button and compare icon the same height and on one row where possible */
+.product-foot .compare-toggle{ width:38px; height:38px; }
+.product-foot .mini-qty button{ width:22px; }
+.product-foot .mini-qty span{ width:20px; }
+.product-foot .add-btn{ flex:1 1 60px; height:38px; padding:0 6px; }
+
+
+/* ===== Multi-select category filter ===== */
+.filter-h4-row{ display:flex; align-items:center; justify-content:space-between; }
+.filter-clear{ font-size:11px; font-weight:700; color:var(--primary-text); text-transform:none; letter-spacing:0; }
+.cat-check{ margin-bottom:0; cursor:pointer; align-items:center; }
+.cat-check .cat-name{ flex:1; font-size:13px; }
+.cat-check input:checked ~ .cat-name{ color:var(--primary-text); font-weight:700; }
+
+/* Shop toolbar: keep "Sort by" on one line and don't let the dropdown stretch */
+.shop-toolbar > div{ white-space:nowrap; }
+.shop-toolbar select.f-control{ width:auto; min-width:170px; }
+
+/* Header icon buttons: remove the browser's default button border (the hamburger had a dark outline) */
+.head-icon{ border:0; }
+
+
+/* The filter card is sticky; with a long brand list it can be taller than the screen, so let it scroll inside itself */
+@media(min-width:901px){
+  .filter-card{ max-height:calc(100vh - 132px); overflow-y:auto; }
+}
+
+
+/* =====================================================================
+   AURORA THEME: the storefront in the same dark navy / purple / cyan
+   design language as the R. K. Admin panel.
+   ===================================================================== */
+:root{ --stage:radial-gradient(circle at 50% 35%, #FFFFFF 0%, #E9ECFB 55%, #CDD3F0 100%); }
+
+::selection{ background:rgba(184,61,255,.45); color:#fff; }
+:focus-visible{ outline:2px solid var(--primary-text); outline-offset:2px; border-radius:6px; }
+::-webkit-scrollbar{ width:10px; height:10px; }
+::-webkit-scrollbar-thumb{ background:#2A3770; border-radius:10px; }
+::-webkit-scrollbar-track{ background:transparent; }
+::placeholder{ color:#5F6A9E; opacity:1; }
+select option{ background:#0D1436; color:#F5F7FF; }
+
+/* ambient glow behind every page */
+body::before{
+  content:''; position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background:
+    radial-gradient(900px 600px at 0% 0%, rgba(192,60,255,.20), transparent 60%),
+    radial-gradient(900px 700px at 100% 6%, rgba(40,80,255,.17), transparent 60%),
+    radial-gradient(800px 500px at 50% 100%, rgba(28,200,245,.07), transparent 60%);
+}
+
+/* ---------- top banner + header ---------- */
+.topbanner{ background:linear-gradient(90deg,#7C3AED,#9F3BFF 50%,#3557E8); letter-spacing:.02em; }
+header.site-header{
+  background:rgba(7,11,32,.78); backdrop-filter:blur(14px) saturate(140%); -webkit-backdrop-filter:blur(14px) saturate(140%);
+  border-bottom:1px solid rgba(90,110,210,.20);
+}
+.logo .mark{ background:linear-gradient(135deg,#9F3BFF,#4A5DF0); box-shadow:0 6px 22px rgba(184,61,255,.42); }
+nav.main-nav a{ position:relative; padding:6px 2px; transition:color .15s; }
+nav.main-nav a.active::after, nav.main-nav a:hover::after{
+  content:''; position:absolute; left:0; right:0; bottom:-6px; height:2px; border-radius:2px;
+  background:linear-gradient(90deg,var(--primary),var(--accent));
+}
+.header-search{ background:rgba(17,26,68,.72); border:1px solid var(--border); transition:border-color .15s, box-shadow .15s; }
+.header-search:focus-within{ border-color:var(--primary); box-shadow:0 0 0 3px rgba(184,61,255,.18); }
+.head-icon:hover{ background:rgba(184,61,255,.12); }
+.head-icon .badge-count{ background:linear-gradient(135deg,var(--primary),#4B6BFF); }
+.mobile-nav.open{ background:rgba(10,16,48,.97); }
+
+/* ---------- buttons ---------- */
+.btn{ transition:transform .15s, box-shadow .15s, filter .15s, border-color .15s; }
+.btn-primary{ background:linear-gradient(135deg,var(--primary),var(--primary-dark)); box-shadow:0 8px 26px rgba(150,60,255,.36); color:#fff; }
+.btn-primary:hover{ background:linear-gradient(135deg,var(--primary),var(--primary-dark)); filter:brightness(1.12); transform:translateY(-1px); box-shadow:0 12px 32px rgba(150,60,255,.5); }
+.btn-primary:active{ transform:translateY(0); }
+.btn-outline:hover{ border-color:var(--primary-text); color:#fff; background:rgba(184,61,255,.10); }
+.btn-dark:hover{ border-color:var(--primary-text); }
+
+/* ---------- hero ---------- */
+.hero{
+  background:
+    radial-gradient(540px 400px at 86% 18%, rgba(184,61,255,.42), transparent 65%),
+    radial-gradient(480px 380px at 8% 105%, rgba(28,200,245,.20), transparent 65%),
+    linear-gradient(135deg,#140D42,#0A1030);
+  border:1px solid rgba(120,100,230,.38);
+  box-shadow:0 34px 90px rgba(70,30,180,.28);
+}
+.hero::before{
+  top:0; right:0; bottom:0; left:0; width:auto; height:auto; border-radius:0; pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+  background-size:46px 46px;
+  -webkit-mask-image:radial-gradient(ellipse at 68% 40%, #000 0%, transparent 72%); mask-image:radial-gradient(ellipse at 68% 40%, #000 0%, transparent 72%);
+}
+.hero::after{ background:radial-gradient(circle, rgba(28,200,245,.20), transparent 70%); }
+.eyebrow{ border:1px solid rgba(184,61,255,.38); background:rgba(184,61,255,.12); color:var(--primary-text); }
+.hero h1{
+  font-size:clamp(34px,4.6vw,56px); letter-spacing:-.025em; line-height:1.06;
+  background:linear-gradient(95deg,#FFFFFF 0%,#EBC8FF 48%,#7FE4FF 100%); -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.hero p{ color:#A9B2DA; font-size:15.5px; }
+.hero-media::before{
+  content:''; position:absolute; width:74%; aspect-ratio:1/1; border-radius:50%;
+  background:radial-gradient(circle, rgba(184,61,255,.50), rgba(60,90,255,.16) 55%, transparent 70%); filter:blur(10px);
+}
+.hero-media img{ position:relative; filter:drop-shadow(0 28px 38px rgba(0,0,0,.55)); animation:floaty 6.5s ease-in-out infinite; }
+@keyframes floaty{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-14px); } }
+
+/* ---------- section headings ---------- */
+.sec-head h2::after{
+  content:''; display:block; width:46px; height:3px; border-radius:3px; margin-top:10px;
+  background:linear-gradient(90deg,var(--primary),var(--accent));
+}
+.sec-head .sec-sub{ color:var(--muted); }
+
+/* ---------- category tiles ---------- */
+.cat-tile{
+  background:linear-gradient(160deg,rgba(17,26,68,.95),rgba(13,20,54,.95)); border:1px solid var(--border);
+  transition:transform .2s, border-color .2s, box-shadow .2s;
+}
+.cat-tile:hover{ border-color:rgba(184,61,255,.7); transform:translateY(-5px); box-shadow:0 16px 38px rgba(120,40,220,.30); }
+.cat-tile .ct-icon{ background:linear-gradient(135deg,rgba(184,61,255,.24),rgba(28,200,245,.16)); color:#fff; border:1px solid rgba(184,61,255,.32); }
+
+/* ---------- product cards ---------- */
+.product-card{
+  background:linear-gradient(180deg,#0F173C,#0C1331); border:1px solid var(--border);
+  transition:transform .22s, border-color .22s, box-shadow .22s;
+}
+.product-card:hover{ transform:translateY(-5px); border-color:rgba(184,61,255,.65); box-shadow:0 24px 54px rgba(110,40,220,.30); }
+.product-media{ background:var(--stage); }
+.product-media img{ transition:transform .4s ease; }
+.product-card:hover .product-media img{ transform:scale(1.07); }
+.discount-badge{ background:#0E3B2C; color:#34D399; border:1px solid rgba(52,211,153,.55); }
+.product-name{ color:var(--text); }
+.product-brand{ color:var(--accent); }
+.price-now{ color:#fff; }
+.add-btn{ background:var(--surface2); border:1px solid var(--border); color:var(--text); }
+.add-btn:hover:not(:disabled){ background:linear-gradient(135deg,var(--primary),var(--primary-dark)); border-color:transparent; color:#fff; }
+.compare-toggle:hover, .compare-toggle.active{ border-color:var(--primary-text); color:var(--primary-text); }
+.badge.out-of-stock{ background:rgba(138,148,196,.16); color:var(--muted); }
+.stock-flag.low-stock{ background:#3A2A0A; color:var(--warning); }
+.stock-flag.out-of-stock{ background:#2A1030; color:#FF9BC8; }
+
+/* image tiles: keep product photos readable on the dark theme */
+.pd-gallery-main, .pd-thumb, .cart-thumb, .option-card img, .search-result img, .setup-item img, .low-item img{ background:var(--stage); }
+.pd-gallery-main{ border:1px solid var(--border); box-shadow:0 24px 60px rgba(0,0,0,.4); }
+.pd-thumb{ border-color:var(--border); }
+.pd-thumb.active{ border-color:var(--primary); box-shadow:0 0 0 3px rgba(184,61,255,.25); }
+
+/* ---------- cards, panels, forms ---------- */
+.card, .build-step, .builder-summary, .filter-card, .shop-toolbar, .preset-card, .guided-box, .setup-card, .auth-card, .guide-card, .bfy-card, .brand-chip, .trust-item{
+  background:linear-gradient(180deg,#0F173C,#0C1331); border:1px solid var(--border);
+}
+.bfy-card, .preset-card, .guide-card, .setup-card{ transition:transform .2s, border-color .2s, box-shadow .2s; }
+.bfy-card:hover, .preset-card:hover, .guide-card:hover{ transform:translateY(-4px); border-color:rgba(184,61,255,.6); box-shadow:0 18px 44px rgba(110,40,220,.26); }
+.brand-chip{ color:var(--muted); transition:border-color .15s, color .15s; }
+.brand-chip:hover{ color:#fff; border-color:var(--primary); }
+.f-control{ background:var(--bg); border:1px solid #26336B; color:var(--text); }
+.f-control:focus{ border-color:var(--primary); box-shadow:0 0 0 3px rgba(184,61,255,.20); outline:none; }
+.option-card{ background:rgba(17,26,68,.55); border:1px solid var(--border); }
+.option-card:hover{ border-color:rgba(184,61,255,.6); }
+.option-card.selected{ border-color:var(--primary); background:rgba(184,61,255,.12); box-shadow:0 0 0 3px rgba(184,61,255,.12); }
+.build-step.done .build-step-num{ background:var(--success); color:#06281B; }
+.compat-note{ color:var(--success); }
+.pager a{ background:var(--surface); border:1px solid var(--border); color:var(--text); }
+.pager a.active{ background:linear-gradient(135deg,var(--primary),var(--primary-dark)); border-color:transparent; color:#fff; box-shadow:0 6px 18px rgba(150,60,255,.4); }
+th{ color:var(--muted); }
+.summary-row.total, .summary-total{ color:#fff; }
+
+/* ---------- newsletter + footer ---------- */
+.newsletter-strip{
+  background:
+    radial-gradient(620px 240px at 10% 0%, rgba(184,61,255,.30), transparent 70%),
+    radial-gradient(620px 260px at 100% 100%, rgba(50,90,255,.26), transparent 70%),
+    #0A1030;
+  border-top:1px solid rgba(110,100,220,.25); border-bottom:1px solid rgba(110,100,220,.25);
+}
+footer.site-footer{ background:#070B20; position:relative; border-top:1px solid var(--border); }
+footer.site-footer::before{
+  content:''; position:absolute; top:-1px; left:0; right:0; height:1px;
+  background:linear-gradient(90deg,transparent,var(--primary) 30%,var(--accent) 70%,transparent); opacity:.7;
+}
+.footer-col a:hover{ color:var(--primary-text); }
+.pay-chip{ background:rgba(17,26,68,.7); }
+
+/* ---------- toasts, compare bar, whatsapp ---------- */
+.toast{ background:var(--surface2); border:1px solid #26336B; box-shadow:0 14px 40px rgba(0,0,0,.55); }
+.compare-bar{ background:rgba(13,20,54,.96); border-top:1px solid #26336B; backdrop-filter:blur(10px); }
+.compare-chip{ background:rgba(184,61,255,.16); border:1px solid rgba(184,61,255,.3); }
+.wa-panel{ background:var(--surface); border:1px solid #26336B; }
+
+/* ---------- gentle entrance animation (only the first paint of each block) ---------- */
+@keyframes riseIn{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:none; } }
+.hero{ animation:riseIn .6s ease backwards; }
+.cat-tile, .product-card, .bfy-card, .preset-card, .guide-card, .setup-card{ animation:riseIn .5s ease backwards; }
+.cat-grid > :nth-child(2), .product-grid > :nth-child(2){ animation-delay:.05s; }
+.cat-grid > :nth-child(3), .product-grid > :nth-child(3){ animation-delay:.10s; }
+.cat-grid > :nth-child(4), .product-grid > :nth-child(4){ animation-delay:.15s; }
+.cat-grid > :nth-child(5), .product-grid > :nth-child(5){ animation-delay:.20s; }
+.cat-grid > :nth-child(n+6), .product-grid > :nth-child(n+6){ animation-delay:.25s; }
+@media (prefers-reduced-motion:reduce){
+  *, *::before, *::after{ animation:none !important; transition:none !important; scroll-behavior:auto !important; }
+}
+
+/* ---------- polish round 2 ---------- */
+.stars-sm{ color:var(--warning); }
+
+/* hero photo sits on a soft light "display stage" so it reads well whether the picture is transparent or has its own background */
+.hero-media img{
+  background:var(--stage); border-radius:26px; padding:22px; max-height:340px; width:auto; max-width:min(100%, 420px);
+  border:1px solid rgba(255,255,255,.22); box-shadow:0 30px 70px rgba(0,0,0,.5), 0 0 0 8px rgba(184,61,255,.10);
+}
+
+/* WhatsApp panel: dark text on WhatsApp's green is far easier to read than white (it measured 1.98:1) */
+.wa-panel-head, .wa-start-btn{ color:#06301C; }
+.wa-panel-status{ opacity:1; color:#0B4A2A; }
+.wa-avatar{ background:rgba(6,48,28,.16); color:#06301C; }
+.wa-close{ color:#06301C; opacity:.85; }
+.wa-close:hover{ background:rgba(6,48,28,.14); }
+.wa-start-btn:hover{ background:#2BE073; }
+
+/* WhatsApp panel: white text needs a deeper green than the bright floating button (readability) */
+.wa-panel-head{ background:#0A7D46; }
+.wa-start-btn{ background:#0A7D46; }
+.wa-start-btn:hover{ background:#096B3C; }
+
+/* readability tweaks found by the contrast scan */
+.newsletter-sub{ color:#B7BFE3; }
+.eyebrow{ color:#EBBDFF; background:rgba(110,45,190,.32); }
+
+/* keep the heart, badges and stock tags above the zooming product photo */
+.product-media{ isolation:isolate; }
+.product-media .discount-badge, .product-media .wish-toggle, .product-media .stock-flag, .product-media .product-badge{ z-index:3; }
+
+/* breathing room between page content and the newsletter strip */
+main{ padding-bottom:36px; }
+</style>
+</head>
+<body>
+
+<div class="topbanner">Free delivery on prepaid orders &middot; 100% genuine, authorised stock &middot; No-cost EMI from &#8377;999/mo</div>
+
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="logo" href="index.html"><div class="mark">RK</div>R. K. Computers</a>
+    <nav class="main-nav">
+      <a href="pc-builder.html" class="">PC Builder</a>
+      <a href="setups.html" class="">Setups</a>
+      <a href="guides.html" class="">Guides</a>
+      <a href="shop.html" class="">Shop All</a>
+    </nav>
+    <div class="header-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input type="text" id="siteSearch" placeholder="Search graphics cards, CPUs, laptops..." autocomplete="off" aria-label="Search products">
+      <div id="searchResults" class="search-dropdown"></div>
+    </div>
+    <div class="header-actions">
+      <a class="head-icon" href="account.html" title="Account" aria-label="My account">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/><circle cx="12" cy="7" r="4"/></svg>
+      </a>
+      <a class="head-icon" href="wishlist.html" title="Wishlist" aria-label="Wishlist">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.6z"/></svg>
+        <span class="badge-count wish-count" style="display:none;">0</span>
+      </a>
+      <a class="head-icon" href="cart.html" title="Cart" aria-label="Shopping cart">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h2l2.4 12.4a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 2-1.6L22 7H6"/><circle cx="9" cy="21" r="1"/><circle cx="18" cy="21" r="1"/></svg>
+        <span class="badge-count cart-count" style="display:none;">0</span>
+      </a>
+      <button class="head-icon mobile-toggle" id="mobileToggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNav">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <div id="mobileNav" class="mobile-nav">
+    <div class="mobile-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input type="text" id="siteSearchMobile" placeholder="Search products..." autocomplete="off" aria-label="Search products">
+    </div>
+    <a href="pc-builder.html" class="">PC Builder</a>
+    <a href="setups.html" class="">Setups</a>
+    <a href="guides.html" class="">Guides</a>
+    <a href="shop.html" class="">Shop All</a>
+    <a href="wishlist.html">Wishlist</a>
+    <a href="cart.html">Cart</a>
+    <a href="account.html">Account</a>
+  </div>
+</header>
+
+<main>
+  <div class="wrap" style="padding-top:28px; max-width:760px;">
+    <div class="crumb-path"><a href="index.html">Home</a> &nbsp;/&nbsp; <b>About Us</b></div>
+    <div class="sec-head"><div><h2>About R. K. Computers</h2></div></div>
+    <p class="guide-para">R. K. Computers started as a small components counter and grew into an online store built around one idea: buying PC hardware shouldn't require becoming an expert first. Every product on this site is genuine, sealed stock, and every listing tells you plainly what it's good for &mdash; not just what's in the box.</p>
+    <p class="guide-para">Our PC Builder tool exists because the hardest part of a first build usually isn't picking parts, it's knowing which parts actually work together. It checks socket compatibility and estimated power draw live, so you find out before you order, not after it arrives.</p>
+    <p class="guide-para">We ship across India with GST invoicing on every order, support no-cost EMI on eligible cards, and back every purchase with manufacturer warranty support handled directly by our team.</p>
+    <div class="trust-strip" style="margin-top:30px;">
+      <div class="trust-item"><div class="ti-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg></div><div><div class="ti-title">100% Genuine</div><div class="ti-sub">Authorised stock only</div></div></div>
+      <div class="trust-item"><div class="ti-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="13" height="13"/><path d="M16 8h4l3 4v4h-7z"/><circle cx="7" cy="19" r="1.6"/><circle cx="18" cy="19" r="1.6"/></svg></div><div><div class="ti-title">Pan-India Delivery</div><div class="ti-sub">2&ndash;4 business days</div></div></div>
+      <div class="trust-item"><div class="ti-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.1-3.1a4 4 0 0 1-5.3 5.3L6.6 20.4a2 2 0 0 1-2.8-2.8L12.7 8.7a4 4 0 0 1 5.3-5.3z"/></svg></div><div><div class="ti-title">Build Guidance</div><div class="ti-sub">Compatibility-checked builder</div></div></div>
+    </div>
+  </div>
+</main>
+
+<div class="newsletter-strip">
+  <div class="wrap newsletter-inner">
+    <div>
+      <div class="newsletter-title">Get restock alerts &amp; price drops first</div>
+      <div class="newsletter-sub">New arrivals, deals, and build guides — no spam, unsubscribe anytime.</div>
+    </div>
+    <form class="newsletter-form" id="newsletterForm">
+      <input type="email" class="f-control" id="newsletterEmail" placeholder="you@example.com" required aria-label="Email address for newsletter">
+      <button type="submit" class="btn btn-primary">Subscribe</button>
+    </form>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="wrap footer-top">
+    <div class="footer-brand">
+      <a class="logo" href="index.html"><div class="mark">RK</div>R. K. Computers</a>
+      <p>India's home for genuine PC hardware, pre-built systems, and gaming gear &mdash; with expert build guidance and fast delivery.</p>
+      <div class="footer-store">
+        <b>R. K. Computers.</b>
+        No12 SUNGAWAR AGARARAM STREET MOUNT ROAD, Wallers Rd, near Mega color xerox, 3rd street,<br>Chindatripet, Chennai, Tamil Nadu-600002.<br>
+        +91 99403 38486
+      </div>
+    </div>
+    <div class="footer-col">
+      <h5>Shop</h5>
+      <a href="shop.html?cat=Processors">PC Parts</a>
+      <a href="shop.html?cat=Graphics+Cards">Graphics Cards</a>
+      <a href="shop.html?cat=Pre-Built+PCs">Pre-Built PCs</a>
+      <a href="shop.html?cat=Gaming+Gear">Gaming Gear</a>
+      <a href="pc-builder.html">PC Builder</a>
+      <a href="setups.html">Desk Setups</a>
+      <a href="guides.html">Build Guides</a>
+    </div>
+    <div class="footer-col">
+      <h5>Support</h5>
+      <a href="track-order.html">Track Order</a>
+      <a href="account.html">Order History</a>
+      <a href="compare.html">Compare Products</a>
+    </div>
+    <div class="footer-col">
+      <h5>Company</h5>
+      <a href="about.html">About Us</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Use</a>
+      <a href="b2b.html">Bulk / B2B Orders</a>
+    </div>
+  </div>
+  <div class="wrap footer-pay">
+    <span class="pay-chip">UPI</span><span class="pay-chip">Visa</span><span class="pay-chip">Mastercard</span>
+    <span class="pay-chip">RuPay</span><span class="pay-chip">Net Banking</span><span class="pay-chip">EMI</span><span class="pay-chip">COD</span>
+  </div>
+  <div class="wrap footer-bottom">
+    <span>&copy; 2026 R. K. Computers. All rights reserved.</span>
+    <span>Genuine sealed stock &middot; GST invoice on every order</span>
+  </div>
+</footer>
+
+<div id="compareBar" class="compare-bar"></div>
+
+<div id="waWidget" class="wa-widget">
+  <div class="wa-panel" id="waPanel">
+    <div class="wa-panel-head">
+      <div class="wa-avatar">RK</div>
+      <div>
+        <div class="wa-panel-title">R. K. Computers Support</div>
+        <div class="wa-panel-status"><span class="wa-dot"></span>Typically replies in a few minutes</div>
+      </div>
+      <button class="wa-close" id="waClose" aria-label="Close chat">&times;</button>
+    </div>
+    <div class="wa-panel-body" id="waPanelBody">
+      Hi there! Have a question about a product, your order, or need help picking parts? Message us directly on WhatsApp.
+    </div>
+    <a class="wa-start-btn" id="waStartBtn" href="#" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.1-1.3A10 10 0 1 0 12 2zm5.8 14.2c-.3.7-1.4 1.3-2 1.4-.5.1-1.2.1-1.9-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5.1-4.5-.1-.2-1.2-1.6-1.2-3s.8-2.2 1-2.5c.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5.3.6.9 2.1 1 2.2.1.2.1.4 0 .6-.1.2-.2.3-.3.5-.2.2-.3.3-.5.5-.2.2-.3.4-.1.7.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.6.3.2.5.1.7-.1.2-.2.8-.9 1-1.2.2-.3.4-.3.7-.2.3.1 1.8.9 2.1 1 .3.2.5.2.6.4.1.2.1.8-.2 1.5z"/></svg>
+      Start Chat on WhatsApp
+    </a>
+  </div>
+  <button class="wa-button" id="waToggle" aria-label="Chat with us on WhatsApp" aria-expanded="false">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.1-1.3A10 10 0 1 0 12 2zm5.8 14.2c-.3.7-1.4 1.3-2 1.4-.5.1-1.2.1-1.9-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5.1-4.5-.1-.2-1.2-1.6-1.2-3s.8-2.2 1-2.5c.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5.3.6.9 2.1 1 2.2.1.2.1.4 0 .6-.1.2-.2.3-.3.5-.2.2-.3.3-.5.5-.2.2-.3.4-.1.7.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.6.3.2.5.1.7-.1.2-.2.8-.9 1-1.2.2-.3.4-.3.7-.2.3.1 1.8.9 2.1 1 .3.2.5.2.6.4.1.2.1.8-.2 1.5z"/></svg>
+  </button>
+</div>
+
+<div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+<script src="rk-live.js"></script>
+<script>
+// ===== Product catalog (single source of truth) =====
+const CATALOG = [
+  { id:"rtx-4070", name:"NVIDIA GeForce RTX 4070 12GB", brand:"GIGABYTE", cat:"Graphics Cards", price:52990, was:59990, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/12.png", stockQty:14, rating:4.6, reviewCount:128, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/12.png","https://codervent.com/fobia/demo/ltr/assets/images/products/07.png","https://codervent.com/fobia/demo/ltr/assets/images/products/17.png"], desc:"12GB GDDR6X graphics card built for 1440p and entry 4K gaming with DLSS 3 support." },
+  { id:"rtx-4060ti", name:"NVIDIA GeForce RTX 4060 Ti 8GB", brand:"ASUS", cat:"Graphics Cards", price:38990, was:42990, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/07.png", stockQty:22, rating:4.4, reviewCount:96, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/07.png","https://codervent.com/fobia/demo/ltr/assets/images/products/12.png","https://codervent.com/fobia/demo/ltr/assets/images/products/03.png"], desc:"Efficient 1440p performer with 8GB GDDR6 and dual-fan cooling." },
+  { id:"ryzen-7800x3d", name:"AMD Ryzen 7 7800X3D", brand:"AMD", cat:"Processors", price:34990, was:38990, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/10.png", stockQty:31, rating:4.8, reviewCount:214, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/10.png","https://codervent.com/fobia/demo/ltr/assets/images/products/03.png","https://codervent.com/fobia/demo/ltr/assets/images/products/02.png"], desc:"8-core gaming-first CPU with 3D V-Cache for class-leading frame rates." },
+  { id:"intel-i5-14600k", name:"Intel Core i5-14600K", brand:"Intel", cat:"Processors", price:27990, was:31990, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/03.png", stockQty:4, rating:4.5, reviewCount:167, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/03.png","https://codervent.com/fobia/demo/ltr/assets/images/products/10.png","https://codervent.com/fobia/demo/ltr/assets/images/products/05.png"], desc:"14-core hybrid processor balancing single-thread speed with multitasking headroom." },
+  { id:"gigabyte-b650", name:"GIGABYTE B650 AORUS Elite AX", brand:"GIGABYTE", cat:"Motherboards", price:16990, was:19990, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/02.png", stockQty:19, rating:4.3, reviewCount:58, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/02.png","https://codervent.com/fobia/demo/ltr/assets/images/products/05.png","https://codervent.com/fobia/demo/ltr/assets/images/products/06.png"], desc:"AM5 ATX board with WiFi 6E, PCIe 4.0, and robust VRM for Ryzen builds." },
+  { id:"corsair-32gb", name:"Corsair Vengeance 32GB DDR5-6000", brand:"Corsair", cat:"Memory", price:9490, was:11990, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/05.png", stockQty:47, rating:4.7, reviewCount:301, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/05.png","https://codervent.com/fobia/demo/ltr/assets/images/products/06.png","https://codervent.com/fobia/demo/ltr/assets/images/products/17.png"], desc:"Dual-channel 2x16GB kit tuned for AMD EXPO and Intel XMP 3.0." },
+  { id:"wd-2tb-nvme", name:"WD Black SN850X 2TB NVMe Gen4", brand:"Western Digital", cat:"Storage", price:14990, was:17990, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/06.png", stockQty:26, rating:4.8, reviewCount:189, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/06.png","https://codervent.com/fobia/demo/ltr/assets/images/products/02.png","https://codervent.com/fobia/demo/ltr/assets/images/products/12.png"], desc:"Up to 7300MB/s reads — built for large game libraries and creative workloads." },
+  { id:"corsair-rm850", name:"Corsair RM850x 850W 80+ Gold", brand:"Corsair", cat:"Power Supplies", price:10990, was:12990, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/17.png", stockQty:0, rating:4.6, reviewCount:74, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/17.png","https://codervent.com/fobia/demo/ltr/assets/images/products/05.png","https://codervent.com/fobia/demo/ltr/assets/images/products/10.png"], desc:"Fully modular, zero-RPM fan mode, 10-year warranty." },
+  { id:"lianli-o11", name:"Lian Li O11 Dynamic EVO", brand:"Lian Li", cat:"Cases", price:13990, was:15990, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/04.png", stockQty:3, rating:4.7, reviewCount:112, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/04.png","https://codervent.com/fobia/demo/ltr/assets/images/products/17.png","https://codervent.com/fobia/demo/ltr/assets/images/products/02.png"], desc:"Dual-chamber ATX case with excellent airflow and cable management." },
+  { id:"logitech-g502", name:"Logitech G502 Hero Wireless", brand:"Logitech", cat:"Gaming Gear", price:6990, was:8490, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/10.png", stockQty:38, rating:4.5, reviewCount:245, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/10.png","https://codervent.com/fobia/demo/ltr/assets/images/products/03.png","https://codervent.com/fobia/demo/ltr/assets/images/products/07.png"], desc:"25K DPI wireless gaming mouse with 11 programmable buttons." },
+  { id:"keychron-k8", name:"Keychron K8 Pro Mechanical Keyboard", brand:"Keychron", cat:"Gaming Gear", price:8990, was:9990, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/02.png", stockQty:17, rating:4.4, reviewCount:88, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/02.png","https://codervent.com/fobia/demo/ltr/assets/images/products/10.png","https://codervent.com/fobia/demo/ltr/assets/images/products/05.png"], desc:"Hot-swappable TKL board with QMK/VIA support and wireless connectivity." },
+  { id:"prebuilt-vortex", name:"Vortex Gaming Rig — RTX 4070 / R7 7800X3D", brand:"R. K. Computers", cat:"Pre-Built PCs", price:139990, was:154990, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/12.png", stockQty:6, rating:4.9, reviewCount:41, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/12.png","https://codervent.com/fobia/demo/ltr/assets/images/products/10.png","https://codervent.com/fobia/demo/ltr/assets/images/products/04.png"], desc:"Ready-to-ship 1440p gaming system, 240Hz ready, 2-year warranty." },
+  { id:"corsair-h100i", name:"Corsair iCUE H100i RGB 240mm AIO Cooler", brand:"Corsair", cat:"Cooling", price:12990, was:14990, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/05.png", stockQty:21, rating:4.6, reviewCount:97, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/05.png","https://codervent.com/fobia/demo/ltr/assets/images/products/17.png","https://codervent.com/fobia/demo/ltr/assets/images/products/10.png"], desc:"240mm liquid cooler with addressable RGB and near-silent pump noise under load." },
+  { id:"deepcool-ak620", name:"Deepcool AK620 Dual-Tower Air Cooler", brand:"Deepcool", cat:"Cooling", price:5490, was:6490, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/03.png", stockQty:4, rating:4.7, reviewCount:63, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/03.png","https://codervent.com/fobia/demo/ltr/assets/images/products/10.png","https://codervent.com/fobia/demo/ltr/assets/images/products/02.png"], desc:"Dual-tower air cooler that rivals AIO performance without the pump or tubing." },
+  { id:"asus-vg27aq", name:"ASUS TUF Gaming VG27AQ 27\" QHD 165Hz", brand:"ASUS", cat:"Monitors", price:27990, was:32990, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/07.png", stockQty:9, rating:4.5, reviewCount:134, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/07.png","https://codervent.com/fobia/demo/ltr/assets/images/products/12.png","https://codervent.com/fobia/demo/ltr/assets/images/products/17.png"], desc:"27-inch QHD IPS panel with 165Hz refresh and G-Sync compatibility for smooth, sharp competitive play." },
+  { id:"lg-24gn650", name:"LG UltraGear 24GN650 24\" FHD 144Hz", brand:"LG", cat:"Monitors", price:14990, was:17990, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/12.png", stockQty:16, rating:4.4, reviewCount:201, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/12.png","https://codervent.com/fobia/demo/ltr/assets/images/products/07.png","https://codervent.com/fobia/demo/ltr/assets/images/products/03.png"], desc:"Budget-friendly 144Hz 1ms monitor that's an easy first upgrade from 60Hz." },
+  { id:"tg-kryonaut", name:"Thermal Grizzly Kryonaut Thermal Paste 1g", brand:"Thermal Grizzly", cat:"Accessories", price:990, was:1290, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/06.png", stockQty:54, rating:4.8, reviewCount:412, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/06.png","https://codervent.com/fobia/demo/ltr/assets/images/products/02.png","https://codervent.com/fobia/demo/ltr/assets/images/products/17.png"], desc:"High-performance non-conductive thermal compound for CPU and GPU repastes." },
+  { id:"logitech-c920", name:"Logitech C920 HD Pro Webcam", brand:"Logitech", cat:"Accessories", price:6490, was:7990, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/10.png", stockQty:12, rating:4.5, reviewCount:178, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/10.png","https://codervent.com/fobia/demo/ltr/assets/images/products/03.png","https://codervent.com/fobia/demo/ltr/assets/images/products/07.png"], desc:"1080p autofocus webcam with stereo mics — a reliable step up for calls and streaming." },
+  { id:"asus-b760f", name:"ASUS ROG Strix B760-F Gaming WiFi", brand:"ASUS", cat:"Motherboards", price:18990, was:21990, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/02.png", stockQty:11, rating:4.5, reviewCount:72, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/02.png","https://codervent.com/fobia/demo/ltr/assets/images/products/05.png","https://codervent.com/fobia/demo/ltr/assets/images/products/06.png"], desc:"LGA1700 ATX board with WiFi 6E and PCIe 5.0 — the Intel counterpart to our AM5 board." },
+  { id:"msi-a750gf", name:"MSI MPG A750GF 750W 80+ Gold", brand:"MSI", cat:"Power Supplies", price:8990, was:10490, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/17.png", stockQty:18, rating:4.4, reviewCount:55, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/17.png","https://codervent.com/fobia/demo/ltr/assets/images/products/05.png","https://codervent.com/fobia/demo/ltr/assets/images/products/10.png"], desc:"Fully modular 750W Gold-rated supply with flat cables and a 10-year warranty." },
+  { id:"nzxt-h5flow", name:"NZXT H5 Flow Mid-Tower Case", brand:"NZXT", cat:"Cases", price:7990, was:8990, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/04.png", stockQty:24, rating:4.6, reviewCount:149, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/04.png","https://codervent.com/fobia/demo/ltr/assets/images/products/17.png","https://codervent.com/fobia/demo/ltr/assets/images/products/02.png"], desc:"High-airflow mid-tower with a clean interior and tool-free panels — a more affordable alternative to the O11." },
+  { id:"kingston-16gb", name:"Kingston Fury Beast 16GB DDR5-5600", brand:"Kingston", cat:"Memory", price:4990, was:5990, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/05.png", stockQty:33, rating:4.5, reviewCount:167, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/05.png","https://codervent.com/fobia/demo/ltr/assets/images/products/06.png","https://codervent.com/fobia/demo/ltr/assets/images/products/17.png"], desc:"2x8GB budget-friendly kit for builds that don't need 32GB on day one." },
+  { id:"logitech-m185", name:"Logitech M185 Wireless Mouse", brand:"Logitech", cat:"Gaming Gear", price:726, was:1195, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/10.png", stockQty:48, rating:4.3, reviewCount:526, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/10.png","https://codervent.com/fobia/demo/ltr/assets/images/products/03.png","https://codervent.com/fobia/demo/ltr/assets/images/products/07.png"], desc:"Compact 2.4GHz wireless mouse with a plug-and-play nano receiver — a simple, reliable everyday mouse." },
+  { id:"logitech-g305", name:"Logitech G305 Lightspeed Wireless Gaming Mouse", brand:"Logitech", cat:"Gaming Gear", price:2699, was:3795, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/03.png", stockQty:27, rating:4.6, reviewCount:318, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/03.png","https://codervent.com/fobia/demo/ltr/assets/images/products/10.png","https://codervent.com/fobia/demo/ltr/assets/images/products/02.png"], desc:"Lightweight wireless gaming mouse with a 12,000 DPI sensor and up to 250 hours on a single battery." },
+  { id:"logitech-mx-anywhere-3s", name:"Logitech MX Anywhere 3S Compact Wireless Mouse", brand:"Logitech", cat:"Gaming Gear", price:6490, was:9225, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/07.png", stockQty:14, rating:4.7, reviewCount:142, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/07.png","https://codervent.com/fobia/demo/ltr/assets/images/products/12.png","https://codervent.com/fobia/demo/ltr/assets/images/products/05.png"], desc:"Travel-friendly mouse with fast scrolling and precise tracking on nearly any surface, including glass." },
+  { id:"logitech-mx-master-3s", name:"Logitech MX Master 3S Wireless Performance Mouse", brand:"Logitech", cat:"Gaming Gear", price:9785, was:12495, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/12.png", stockQty:5, rating:4.8, reviewCount:267, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/12.png","https://codervent.com/fobia/demo/ltr/assets/images/products/07.png","https://codervent.com/fobia/demo/ltr/assets/images/products/17.png"], desc:"Ergonomic 8K DPI mouse with near-silent clicks and a magnetic scroll wheel, built for all-day productivity." },
+  { id:"logitech-g-pro-x-superlight-2", name:"Logitech G PRO X SUPERLIGHT 2 Wireless Gaming Mouse", brand:"Logitech", cat:"Gaming Gear", price:12695, was:17995, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/04.png", stockQty:8, rating:4.9, reviewCount:89, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/04.png","https://codervent.com/fobia/demo/ltr/assets/images/products/12.png","https://codervent.com/fobia/demo/ltr/assets/images/products/10.png"], desc:"Sub-60g esports mouse with a 44K DPI sensor and USB-C fast charging, built for competitive play." }
+];
+// Live products from Supabase (falls back to the list above if Supabase can't be reached)
+if(window.RKLive){ try{ RKLive.start(CATALOG); }catch(e){} }
+
+// PC Builder catalog — grouped by step (socket/watts power draw used for real compatibility checks)
+const BUILDER_PARTS = {
+  cpu: [
+    { id:"cpu-i3-12100f", name:"Intel Core i3-12100F", meta:"4C/8T · LGA1700", price:8490, socket:"LGA1700", watts:58, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/03.png" },
+    { id:"cpu-r5-7600", name:"AMD Ryzen 5 7600", meta:"6C/12T · AM5", price:17990, socket:"AM5", watts:88, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/07.png" },
+    { id:"cpu-i5-14600k", name:"Intel Core i5-14600K", meta:"14C/20T · LGA1700", price:27990, socket:"LGA1700", watts:150, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/03.png" },
+    { id:"cpu-7800x3d", name:"AMD Ryzen 7 7800X3D", meta:"8C/16T · AM5", price:34990, socket:"AM5", watts:120, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/10.png" },
+    { id:"cpu-i7-14700k", name:"Intel Core i7-14700K", meta:"20C/28T · LGA1700", price:38990, socket:"LGA1700", watts:220, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/10.png" },
+    { id:"cpu-7950x", name:"AMD Ryzen 9 7950X", meta:"16C/32T · AM5", price:52990, socket:"AM5", watts:230, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/07.png" }
+  ],
+  motherboard: [
+    { id:"mb-b760m", name:"MSI PRO B760M-E DDR5", meta:"LGA1700 · mATX", price:11490, socket:"LGA1700", form:"mATX", img:"https://codervent.com/fobia/demo/ltr/assets/images/products/05.png" },
+    { id:"mb-b650m", name:"ASRock B650M Pro RS", meta:"AM5 · mATX", price:11990, socket:"AM5", form:"mATX", img:"https://codervent.com/fobia/demo/ltr/assets/images/products/06.png" },
+    { id:"mb-z790", name:"ASUS Prime Z790-P", meta:"LGA1700 · ATX", price:15990, socket:"LGA1700", form:"ATX", img:"https://codervent.com/fobia/demo/ltr/assets/images/products/05.png" },
+    { id:"mb-b650-aorus", name:"GIGABYTE B650 AORUS Elite AX", meta:"AM5 · ATX · WiFi 6E", price:16990, socket:"AM5", form:"ATX", img:"https://codervent.com/fobia/demo/ltr/assets/images/products/02.png" },
+    { id:"mb-b760f", name:"ASUS ROG Strix B760-F Gaming WiFi", meta:"LGA1700 · ATX · WiFi 6E", price:18990, socket:"LGA1700", form:"ATX", img:"https://codervent.com/fobia/demo/ltr/assets/images/products/02.png" },
+    { id:"mb-x670e", name:"MSI MAG X670E Tomahawk WiFi", meta:"AM5 · ATX · PCIe 5.0", price:29990, socket:"AM5", form:"ATX", img:"https://codervent.com/fobia/demo/ltr/assets/images/products/06.png" }
+  ],
+  cooler: [
+    { id:"cool-ak400", name:"Deepcool AK400 Air Cooler", meta:"Single tower · handles up to ~220W", price:2490, maxTdp:220, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/03.png" },
+    { id:"cool-ak620", name:"Deepcool AK620 Dual-Tower Air Cooler", meta:"Dual tower · handles up to ~260W", price:5490, maxTdp:260, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/03.png" },
+    { id:"cool-h100i", name:"Corsair iCUE H100i RGB 240mm AIO", meta:"240mm liquid · handles up to ~300W", price:12990, maxTdp:300, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/05.png" }
+  ],
+  ram: [
+    { id:"ram-16-5600", name:"Kingston Fury Beast 16GB DDR5-5600", meta:"2x8GB", price:4990, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/06.png" },
+    { id:"ram-32-6000", name:"Corsair Vengeance 32GB DDR5-6000", meta:"2x16GB", price:9490, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/05.png" },
+    { id:"ram-32-6400", name:"G.Skill Trident Z5 RGB 32GB DDR5-6400", meta:"2x16GB", price:11990, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/17.png" },
+    { id:"ram-64-6000", name:"Corsair Vengeance 64GB DDR5-6000", meta:"2x32GB", price:19490, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/05.png" }
+  ],
+  gpu: [
+    { id:"gpu-3050", name:"NVIDIA GeForce RTX 3050 6GB", meta:"ASUS Dual · entry 1080p", price:19990, watts:130, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/07.png" },
+    { id:"gpu-7600", name:"AMD Radeon RX 7600 8GB", meta:"Sapphire Pulse · 1080p", price:26990, watts:165, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/17.png" },
+    { id:"gpu-4060", name:"NVIDIA GeForce RTX 4060 8GB", meta:"MSI Ventus · 1080p/1440p", price:29990, watts:115, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/12.png" },
+    { id:"gpu-4060ti", name:"NVIDIA GeForce RTX 4060 Ti 8GB", meta:"ASUS Dual", price:38990, watts:160, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/07.png" },
+    { id:"gpu-7800xt", name:"AMD Radeon RX 7800 XT 16GB", meta:"Sapphire Pulse", price:44990, watts:263, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/17.png" },
+    { id:"gpu-4070", name:"NVIDIA GeForce RTX 4070 12GB", meta:"GIGABYTE Windforce", price:52990, watts:200, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/12.png" },
+    { id:"gpu-4070s", name:"NVIDIA GeForce RTX 4070 SUPER 12GB", meta:"Zotac Twin Edge", price:58990, watts:220, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/12.png" },
+    { id:"gpu-4080s", name:"NVIDIA GeForce RTX 4080 SUPER 16GB", meta:"ASUS TUF · 4K-class", price:102990, watts:320, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/12.png" }
+  ],
+  storage: [
+    { id:"sto-500", name:"Crucial P3 500GB NVMe Gen3", meta:"3500MB/s", price:3290, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/06.png" },
+    { id:"sto-1tb", name:"Samsung 980 Pro 1TB NVMe Gen4", meta:"7000MB/s", price:8490, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/02.png" },
+    { id:"sto-2tb", name:"WD Black SN850X 2TB NVMe Gen4", meta:"7300MB/s", price:14990, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/06.png" },
+    { id:"sto-990-2tb", name:"Samsung 990 Pro 2TB NVMe Gen4", meta:"7450MB/s", price:17990, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/02.png" }
+  ],
+  case_: [
+    { id:"case-q300l", name:"Cooler Master MasterBox Q300L", meta:"Compact · fits mATX boards only", price:4490, fits:["mATX"], img:"https://codervent.com/fobia/demo/ltr/assets/images/products/04.png" },
+    { id:"case-nzxt", name:"NZXT H5 Flow", meta:"Mid-tower · fits ATX & mATX", price:7990, fits:["ATX","mATX"], img:"https://codervent.com/fobia/demo/ltr/assets/images/products/04.png" },
+    { id:"case-4000d", name:"Corsair 4000D Airflow", meta:"Mid-tower · fits ATX & mATX", price:8990, fits:["ATX","mATX"], img:"https://codervent.com/fobia/demo/ltr/assets/images/products/17.png" },
+    { id:"case-o11", name:"Lian Li O11 Dynamic EVO", meta:"Dual-chamber · fits ATX & mATX", price:13990, fits:["ATX","mATX"], img:"https://codervent.com/fobia/demo/ltr/assets/images/products/04.png" }
+  ],
+  psu: [
+    { id:"psu-550", name:"Cooler Master MWE 550 Bronze V2", meta:"550W · 80+ Bronze", price:3990, wattage:550, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/05.png" },
+    { id:"psu-650", name:"Corsair RM650x 650W Gold", meta:"Fully modular", price:8490, wattage:650, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/05.png" },
+    { id:"psu-750", name:"MSI MPG A750GF 750W Gold", meta:"Fully modular", price:8990, wattage:750, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/17.png" },
+    { id:"psu-850", name:"Corsair RM850x 850W Gold", meta:"Fully modular", price:10990, wattage:850, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/17.png" },
+    { id:"psu-1000", name:"Corsair RM1000x 1000W Gold", meta:"Fully modular", price:16990, wattage:1000, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/17.png" }
+  ]
+};
+const BUILDER_STEPS = [
+  { key:"cpu", label:"Processor" },
+  { key:"motherboard", label:"Motherboard" },
+  { key:"cooler", label:"CPU Cooler" },
+  { key:"ram", label:"Memory" },
+  { key:"gpu", label:"Graphics Card" },
+  { key:"storage", label:"Storage" },
+  { key:"case_", label:"Case" },
+  { key:"psu", label:"Power Supply" }
+];
+
+const money = n => '₹' + n.toLocaleString('en-IN');
+
+// ===== Toast notifications =====
+function showToast(message, type){
+  const container = document.getElementById('toastContainer');
+  if(!container){ return; }
+  const toast = document.createElement('div');
+  toast.className = 'toast' + (type==='error' ? ' toast-error' : '');
+  toast.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${type==='error' ? '<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>' : '<path d="M20 6L9 17l-5-5"/>'}</svg><span>${message}</span>`;
+  container.appendChild(toast);
+  requestAnimationFrame(()=> toast.classList.add('show'));
+  setTimeout(()=>{
+    toast.classList.remove('show');
+    setTimeout(()=> toast.remove(), 220);
+  }, 2400);
+}
+
+// ===== Cart (localStorage) =====
+const Cart = {
+  KEY:'cf_cart',
+  get(){ try{ return JSON.parse(localStorage.getItem(this.KEY)) || []; }catch(e){ return []; } },
+  set(items){ try{ localStorage.setItem(this.KEY, JSON.stringify(items)); }catch(e){} },
+  add(p){
+    const items = this.get();
+    const existing = items.find(i=>i.id===p.id);
+    if(existing){ existing.qty += 1; } else { items.push({...p, qty:1}); }
+    this.set(items); this.updateBadge();
+  },
+  removeById(id){ this.set(this.get().filter(i=>i.id!==id)); this.updateBadge(); },
+  updateQty(id, qty){ const items=this.get(); const it=items.find(i=>i.id===id); if(it) it.qty=Math.max(1,qty); this.set(items); },
+  count(){ return this.get().reduce((n,i)=>n+i.qty,0); },
+  clear(){ this.set([]); this.updateBadge(); },
+  updateBadge(){
+    document.querySelectorAll('.cart-count').forEach(el=>{
+      const c = this.count();
+      el.textContent = c; el.style.display = c>0 ? 'flex':'none';
+    });
+  }
+};
+
+// ===== Wishlist =====
+const Wishlist = {
+  KEY:'cf_wishlist',
+  get(){ try{ return JSON.parse(localStorage.getItem(this.KEY)) || []; }catch(e){ return []; } },
+  set(ids){ try{ localStorage.setItem(this.KEY, JSON.stringify(ids)); }catch(e){} },
+  has(id){ return this.get().includes(id); },
+  toggle(id){ let ids=this.get(); ids = ids.includes(id) ? ids.filter(x=>x!==id) : [...ids, id]; this.set(ids); this.updateBadge(); },
+  updateBadge(){
+    document.querySelectorAll('.wish-count').forEach(el=>{
+      const c = this.get().length;
+      el.textContent = c; el.style.display = c>0 ? 'flex':'none';
+    });
+  }
+};
+
+// ===== Auth (simulated — no real backend) =====
+const Auth = {
+  KEY:'cf_auth',
+  get(){ try{ return JSON.parse(localStorage.getItem(this.KEY)); }catch(e){ return null; } },
+  login(name, email){ try{ localStorage.setItem(this.KEY, JSON.stringify({name, email})); }catch(e){} },
+  logout(){ try{ localStorage.removeItem(this.KEY); }catch(e){} },
+  isLoggedIn(){ return !!this.get(); }
+};
+
+// ===== Saved shipping address =====
+const Address = {
+  KEY:'cf_address',
+  get(){ try{ return JSON.parse(localStorage.getItem(this.KEY)); }catch(e){ return null; } },
+  save(addr){ try{ localStorage.setItem(this.KEY, JSON.stringify(addr)); }catch(e){} }
+};
+
+// ===== Order history =====
+const Orders = {
+  KEY:'cf_orders',
+  all(){ try{ return JSON.parse(localStorage.getItem(this.KEY)) || []; }catch(e){ return []; } },
+  add(order){
+    const list = this.all();
+    list.unshift(order);
+    try{ localStorage.setItem(this.KEY, JSON.stringify(list)); }catch(e){}
+  },
+  find(number){ return this.all().find(o=>o.number.toLowerCase()===String(number).trim().toLowerCase()); }
+};
+
+// ===== Compare (up to 3 products) =====
+const Compare = {
+  KEY:'cf_compare',
+  MAX:3,
+  get(){ try{ return JSON.parse(localStorage.getItem(this.KEY)) || []; }catch(e){ return []; } },
+  set(ids){ try{ localStorage.setItem(this.KEY, JSON.stringify(ids)); }catch(e){} },
+  has(id){ return this.get().includes(id); },
+  toggle(id){
+    let ids = this.get();
+    if(ids.includes(id)){ ids = ids.filter(x=>x!==id); }
+    else{
+      if(ids.length >= this.MAX) ids.shift();
+      ids.push(id);
+    }
+    this.set(ids);
+    this.updateBar();
+    return ids;
+  },
+  // Products in the order they were added (not catalog order)
+  items(){ return this.get().map(id=>CATALOG.find(p=>p.id===id)).filter(Boolean); },
+  updateBar(){
+    const bar = document.getElementById('compareBar');
+    if(!bar) return;
+    const items = this.items();
+    // The compare page already shows the selection, so keep the bar out of the way there
+    if(items.length === 0 || document.getElementById('compareRoot')){ bar.classList.remove('open'); return; }
+    bar.innerHTML = `
+      <div class="compare-bar-items">
+        ${items.map(p=>`<div class="compare-chip">${p.name}<span data-compare-remove="${p.id}">&times;</span></div>`).join('')}
+      </div>
+      <div class="compare-bar-actions">
+        <a href="compare.html" class="btn btn-primary btn-sm">Compare (${items.length})</a>
+        <button class="btn btn-dark btn-sm" id="compareClearAll">Clear</button>
+      </div>`;
+    bar.classList.add('open');
+    bar.querySelectorAll('[data-compare-remove]').forEach(el=>{
+      el.addEventListener('click', ()=>{ Compare.toggle(el.dataset.compareRemove); syncCompareToggles(); });
+    });
+    document.getElementById('compareClearAll')?.addEventListener('click', ()=>{ Compare.set([]); Compare.updateBar(); syncCompareToggles(); });
+  }
+};
+function syncCompareToggles(){
+  document.querySelectorAll('[data-compare]').forEach(btn=>{
+    btn.classList.toggle('active', Compare.has(btn.dataset.compare));
+  });
+}
+
+// ===== Out-of-stock notify requests =====
+const NotifyRequests = {
+  KEY:'cf_notify_requests',
+  add(productId, email){
+    let list = [];
+    try{ list = JSON.parse(localStorage.getItem(this.KEY)) || []; }catch(e){}
+    list.push({ productId, email, date:new Date().toISOString() });
+    try{ localStorage.setItem(this.KEY, JSON.stringify(list)); }catch(e){}
+  }
+};
+
+// ===== Newsletter subscriptions =====
+const Newsletter = {
+  KEY:'cf_newsletter',
+  all(){ try{ return JSON.parse(localStorage.getItem(this.KEY)) || []; }catch(e){ return []; } },
+  has(email){ return this.all().includes(email.toLowerCase()); },
+  add(email){
+    const list = this.all();
+    const lower = email.toLowerCase();
+    if(!list.includes(lower)) list.push(lower);
+    try{ localStorage.setItem(this.KEY, JSON.stringify(list)); }catch(e){}
+  }
+};
+function initNewsletter(){
+  const form = document.getElementById('newsletterForm');
+  if(!form) return;
+  form.addEventListener('submit', e=>{
+    e.preventDefault();
+    const input = document.getElementById('newsletterEmail');
+    const email = input.value.trim();
+    if(!email || !email.includes('@')){ input.focus(); return; }
+    if(Newsletter.has(email)){
+      showToast("You're already subscribed!");
+    } else {
+      Newsletter.add(email);
+      if(window.RKLive){ try{ RKLive.subscribeEmail(email); }catch(e){} }
+      showToast('Subscribed — watch your inbox for deals!');
+    }
+    input.value = '';
+  });
+}
+
+// ===== Recently viewed =====
+const RecentlyViewed = {
+  KEY:'cf_recently_viewed',
+  MAX:8,
+  get(){ try{ return JSON.parse(localStorage.getItem(this.KEY)) || []; }catch(e){ return []; } },
+  record(id){
+    let ids = this.get().filter(x=>x!==id);
+    ids.unshift(id);
+    ids = ids.slice(0, this.MAX);
+    try{ localStorage.setItem(this.KEY, JSON.stringify(ids)); }catch(e){}
+  }
+};
+
+// ===== Stock helpers =====
+function stockInfo(qty){
+  if(qty <= 0) return { label:'Out of Stock', cls:'out-of-stock', canBuy:false };
+  if(qty <= 5) return { label:`Only ${qty} left`, cls:'low-stock', canBuy:true };
+  return { label:'In Stock', cls:'in-stock', canBuy:true };
+}
+
+// ===== Ratings =====
+function starsHTML(rating){
+  const full = Math.round(rating);
+  let out = '';
+  for(let i=1;i<=5;i++){ out += `<svg viewBox="0 0 24 24" fill="${i<=full?'currentColor':'none'}" stroke="currentColor" stroke-width="1.6"><path d="M12 2l3 6.5 7 .9-5.1 4.9 1.3 7-6.2-3.4-6.2 3.4 1.3-7L2 9.4l7-.9z"/></svg>`; }
+  return out;
+}
+
+// ===== Reviews (generated from a small pool so every product has a few) =====
+const REVIEW_POOL = [
+  { name:"Arjun R.", text:"Exactly as described, arrived well packaged and worked right out of the box." },
+  { name:"Meera S.", text:"Great value for the price. Would buy from R. K. Computers again." },
+  { name:"Karthik V.", text:"Performance matches the listing. Delivery was faster than expected." },
+  { name:"Divya N.", text:"Solid build quality. Had a small doubt and support responded quickly." },
+  { name:"Rahul P.", text:"Does exactly what I needed for my build. No complaints so far." },
+  { name:"Sneha K.", text:"Genuine product with proper invoice. Packaging could be a bit sturdier." }
+];
+function getReviews(product){
+  const seed = product.id.length + product.reviewCount;
+  const picks = [REVIEW_POOL[seed % 6], REVIEW_POOL[(seed+2) % 6], REVIEW_POOL[(seed+4) % 6]];
+  return picks.map((r,i)=>({ ...r, rating: Math.max(3, Math.min(5, Math.round(product.rating) - (i===2?1:0))) }));
+}
+
+
+// ===== Build guides (original content) =====
+const GUIDES = [
+  {
+    slug:"choosing-a-gpu",
+    title:"How to Choose a Graphics Card Without Overspending",
+    excerpt:"A practical way to match a GPU to your monitor and budget instead of chasing the biggest number on the box.",
+    readTime:"5 min read",
+    img:"https://codervent.com/fobia/demo/ltr/assets/images/products/12.png",
+    body:[
+      "The most common mistake in a first build is buying more graphics card than the rest of the system can use. Start with your monitor, not the GPU: a 1080p 60Hz display simply can't show the difference between a mid-range card and a flagship one, so that budget is better spent on a faster CPU or more storage.",
+      "As a rough guide, a card in the RTX 4060 Ti class is a comfortable match for 1080p high-refresh or entry 1440p gaming. Stepping up to an RTX 4070-class card makes sense once you're gaming at 1440p on a 144Hz+ panel, or doing GPU-accelerated creative work. Reserve the top-tier cards for 4K or competitive esports at very high frame rates.",
+      "Two more things to check before buying: your power supply's headroom (leave at least 20% above the card's rated draw), and physical clearance in your case — the longer triple-fan cards can be over 30cm and won't fit every mid-tower."
+    ]
+  },
+  {
+    slug:"am5-vs-lga1700",
+    title:"AM5 vs LGA1700: Which Platform Should You Build On?",
+    excerpt:"The socket you pick now decides how easily you can upgrade later. Here's the trade-off in plain terms.",
+    readTime:"4 min read",
+    img:"https://codervent.com/fobia/demo/ltr/assets/images/products/10.png",
+    body:[
+      "AMD's AM5 socket is the newer, longer-lived platform — AMD has committed to supporting it through multiple CPU generations, so a B650 board bought today should accept several years of upgrades without a full rebuild.",
+      "Intel's LGA1700 platform, used by the 12th–14th Gen Core processors, tends to offer strong single-thread performance and often lands a little cheaper at the same tier, but the socket is closer to the end of its life, so a future CPU upgrade is more likely to mean a new motherboard too.",
+      "If you rebuild every few years anyway, LGA1700 pricing is hard to beat right now. If you'd rather upgrade just the CPU down the line and keep everything else, AM5 is the safer long-term bet."
+    ]
+  },
+  {
+    slug:"psu-wattage-guide",
+    title:"How Much Power Supply Do You Actually Need?",
+    excerpt:"A simple way to estimate your system's power draw so you don't under- or over-buy your PSU.",
+    readTime:"3 min read",
+    img:"https://codervent.com/fobia/demo/ltr/assets/images/products/17.png",
+    body:[
+      "Add up the TDP of your CPU and GPU — those two components dominate total system draw. A typical mid-range build (like a Ryzen 7 7800X3D paired with an RTX 4070) draws around 320W under load from those two parts alone.",
+      "Add roughly 75–100W for the motherboard, RAM, storage, and fans, then add 20% headroom so the PSU isn't running near its maximum continuously — that's both more efficient and quieter. For the example above, that works out to roughly (120 + 200 + 75) × 1.2 ≈ 475W, so a quality 550–650W unit is a comfortable, futureproof choice.",
+      "Our PC Builder tool calculates this automatically as you pick parts and will flag it if your selected power supply falls short."
+    ]
+  }
+];
+function renderGuideList(){
+  const root = document.getElementById('guideListRoot');
+  if(!root) return;
+  root.innerHTML = GUIDES.map(g=>`
+    <a href="guide.html?slug=${g.slug}" class="guide-card">
+      <div class="guide-card-media"><img src="${g.img}" alt="${g.title}"></div>
+      <div class="guide-card-body">
+        <div class="guide-card-time">${g.readTime}</div>
+        <div class="guide-card-title">${g.title}</div>
+        <p class="guide-card-excerpt">${g.excerpt}</p>
+      </div>
+    </a>`).join('');
+}
+function renderGuideDetail(){
+  const root = document.getElementById('guideDetailRoot');
+  if(!root) return;
+  const slug = new URLSearchParams(location.search).get('slug');
+  const g = GUIDES.find(x=>x.slug===slug) || GUIDES[0];
+  document.title = g.title + ' — R. K. Computers Guides';
+  const crumbCurrent = document.querySelector('.crumb-path b');
+  if(crumbCurrent) crumbCurrent.textContent = g.title;
+  root.innerHTML = `
+    <div class="guide-hero"><img src="${g.img}" alt="${g.title}"></div>
+    <div class="guide-time">${g.readTime}</div>
+    <h1 class="guide-title">${g.title}</h1>
+    ${g.body.map(p=>`<p class="guide-para">${p}</p>`).join('')}
+    <div class="guide-cta card">
+      <div>
+        <div style="font-weight:700; font-size:14.5px; margin-bottom:4px;">Ready to build?</div>
+        <div style="font-size:12.5px; color:var(--muted);">Use our PC Builder to pick compatible parts with live pricing.</div>
+      </div>
+      <a href="pc-builder.html" class="btn btn-primary">Start Building</a>
+    </div>`;
+  const others = GUIDES.filter(x=>x.slug!==g.slug);
+  const moreRoot = document.getElementById('moreGuides');
+  if(moreRoot){
+    moreRoot.innerHTML = others.map(o=>`
+      <a href="guide.html?slug=${o.slug}" class="guide-card">
+        <div class="guide-card-media"><img src="${o.img}" alt="${o.title}"></div>
+        <div class="guide-card-body"><div class="guide-card-time">${o.readTime}</div><div class="guide-card-title">${o.title}</div></div>
+      </a>`).join('');
+  }
+}
+
+
+function productCardHTML(p){
+  const discount = Math.round((1 - p.price/p.was)*100);
+  const wished = Wishlist.has(p.id) ? 'active' : '';
+  const compared = Compare.has(p.id) ? 'active' : '';
+  const stock = stockInfo(p.stockQty);
+  return `<div class="product-card" data-product-id="${p.id}" data-category="${p.cat}" data-brand="${p.brand}" data-price="${p.price}" data-name="${p.name}" data-rating="${p.rating}" data-newest="${CATALOG.findIndex(x=>x.id===p.id)}">
+    <div class="product-media">
+      <span class="discount-badge">-${discount}%</span>
+      ${stock.cls!=='in-stock' ? `<span class="stock-flag ${stock.cls}">${stock.label}</span>` : ''}
+      <div class="wish-toggle ${wished}" data-wish="${p.id}" role="button" aria-label="${wished?'Remove from':'Add to'} wishlist" tabindex="0"><svg viewBox="0 0 24 24" fill="${wished?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.6z"/></svg></div>
+      <a href="product.html?id=${p.id}"><img src="${p.img}" alt="${p.name}" loading="lazy"></a>
+    </div>
+    <div class="product-body">
+      <div class="product-brand">${p.brand}</div>
+      <a href="product.html?id=${p.id}" style="color:inherit;"><div class="product-name">${p.name}</div></a>
+      <div class="mini-rating"><span class="stars-sm">${starsHTML(p.rating)}</span><span class="mini-rating-num">${p.rating}</span></div>
+      <div class="price-row"><span class="price-now">${money(p.price)}</span><span class="price-was">${money(p.was)}</span></div>
+      <div class="product-foot">
+        ${stock.canBuy ? `
+        <div class="mini-qty" data-card-qty-box="${p.id}">
+          <button type="button" data-dir="-1" aria-label="Decrease quantity">&minus;</button>
+          <span>1</span>
+          <button type="button" data-dir="1" aria-label="Increase quantity">+</button>
+        </div>
+        <button class="add-btn" data-add-to-cart data-id="${p.id}" data-name="${p.name}" data-price="${p.price}" data-img="${p.img}" data-qty="1" aria-label="Add ${p.name} to cart">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h2l2.4 12.4a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 2-1.6L22 7H6"/><circle cx="9" cy="21" r="1"/><circle cx="18" cy="21" r="1"/></svg>
+          Add
+        </button>` : `
+        <div class="notify-row" data-notify-box="${p.id}">
+          <input type="email" class="f-control" placeholder="Email for restock alert" aria-label="Email for restock alert">
+          <button class="btn btn-dark btn-sm" data-notify-submit="${p.id}">Notify Me</button>
+        </div>`}
+        <div class="compare-toggle ${compared}" data-compare="${p.id}" title="Compare" role="button" aria-label="${compared?'Remove from':'Add to'} compare" tabindex="0">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3v18M15 3v18M3 9h6M15 9h6M3 15h6M15 15h6"/></svg>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderGrid(containerId, items){
+  const el = document.getElementById(containerId);
+  if(!el) return;
+  el.innerHTML = items.map(productCardHTML).join('');
+}
+
+// ===== Search =====
+function initSearch(){
+  const input = document.getElementById('siteSearch');
+  const dropdown = document.getElementById('searchResults');
+  if(!input || !dropdown) return;
+  const params = new URLSearchParams(location.search);
+  if(params.get('q')) input.value = params.get('q');
+
+  const render = (term)=>{
+    if(!term){ dropdown.classList.remove('open'); dropdown.innerHTML=''; return; }
+    const t = term.toLowerCase();
+    const matches = CATALOG.filter(p => p.name.toLowerCase().includes(t) || p.cat.toLowerCase().includes(t) || p.brand.toLowerCase().includes(t)).slice(0,5);
+    const guideMatches = GUIDES.filter(g => g.title.toLowerCase().includes(t) || g.excerpt.toLowerCase().includes(t)).slice(0,2);
+    const productHTML = matches.map(p=>`
+      <a class="search-result" href="product.html?id=${p.id}">
+        <img src="${p.img}" alt="${p.name}"><span class="sr-name">${p.name}</span><span class="sr-price">${money(p.price)}</span>
+      </a>`).join('');
+    const guideHTML = guideMatches.map(g=>`
+      <a class="search-result" href="guide.html?slug=${g.slug}">
+        <img src="${g.img}" alt="${g.title}"><span class="sr-tag">Guide</span><span class="sr-name">${g.title}</span>
+      </a>`).join('');
+    dropdown.innerHTML = (matches.length || guideMatches.length ? productHTML + guideHTML : `<div class="search-empty">No results for "${term}"</div>`)
+      + `<div class="search-viewall" data-viewall="${term}">View all results for "${term}"</div>`;
+    dropdown.classList.add('open');
+  };
+  input.addEventListener('input', ()=>render(input.value.trim()));
+  input.addEventListener('focus', ()=>{ if(input.value.trim()) render(input.value.trim()); });
+  input.addEventListener('keydown', e=>{ if(e.key==='Enter' && input.value.trim()) location.href='shop.html?q='+encodeURIComponent(input.value.trim()); });
+  dropdown.addEventListener('click', e=>{
+    const v = e.target.closest('[data-viewall]');
+    if(v) location.href='shop.html?q='+encodeURIComponent(v.dataset.viewall);
+  });
+  document.addEventListener('click', e=>{ if(!e.target.closest('.header-search')) dropdown.classList.remove('open'); });
+
+  // Mobile drawer search: simple Enter-to-navigate (no live dropdown needed in the drawer)
+  const mobileInput = document.getElementById('siteSearchMobile');
+  if(mobileInput){
+    if(params.get('q')) mobileInput.value = params.get('q');
+    mobileInput.addEventListener('keydown', e=>{
+      if(e.key==='Enter' && mobileInput.value.trim()) location.href='shop.html?q='+encodeURIComponent(mobileInput.value.trim());
+    });
+  }
+}
+
+// ===== Filtering + sorting (shop page) =====
+// Display order for the shop's category filter (any category not listed here is appended automatically)
+const CATEGORY_ORDER = ['Processors','Graphics Cards','Motherboards','Memory','Storage','Power Supplies','Cases','Cooling','Monitors','Gaming Gear','Accessories','Pre-Built PCs'];
+
+function initFiltering(){
+  const grid = document.getElementById('shopGrid');
+  const cards = () => document.querySelectorAll('[data-product-id]');
+  if(cards().length===0) return;
+  const state = { categories:new Set(), brands:new Set(), maxPrice:Infinity, sort:'popularity' };
+  const params = new URLSearchParams(location.search);
+  const q = (params.get('q')||'').toLowerCase();
+
+  const searchHeading = document.getElementById('searchHeading');
+  if(q && searchHeading){
+    searchHeading.style.display = 'flex';
+    searchHeading.querySelector('[data-search-term]').textContent = params.get('q');
+  }
+
+  const applySort = ()=>{
+    if(!grid) return;
+    const list = Array.from(cards());
+    list.sort((a,b)=>{
+      if(state.sort==='price-asc') return parseFloat(a.dataset.price) - parseFloat(b.dataset.price);
+      if(state.sort==='price-desc') return parseFloat(b.dataset.price) - parseFloat(a.dataset.price);
+      if(state.sort==='newest') return parseFloat(b.dataset.newest) - parseFloat(a.dataset.newest);
+      return parseFloat(b.dataset.rating) - parseFloat(a.dataset.rating); // popularity
+    });
+    list.forEach(el=>grid.appendChild(el));
+  };
+
+  const apply = ()=>{
+    let visible = 0;
+    cards().forEach(card=>{
+      const cat = card.dataset.category, price = parseFloat(card.dataset.price), brand = card.dataset.brand, name=(card.dataset.name||'').toLowerCase();
+      let show = true;
+      if(state.categories.size && !state.categories.has(cat)) show=false;
+      if(price > state.maxPrice) show=false;
+      if(state.brands.size && !state.brands.has(brand)) show=false;
+      if(q && !name.includes(q)) show=false;
+      card.style.display = show ? '' : 'none';
+      if(show) visible++;
+    });
+    const empty = document.getElementById('filterEmpty');
+    if(empty) empty.style.display = visible===0 ? 'block':'none';
+    const countEl = document.getElementById('resultCount');
+    if(countEl) countEl.textContent = visible;
+    const totalEl = document.getElementById('totalCount');
+    if(totalEl) totalEl.textContent = cards().length;
+  };
+
+  document.getElementById('sortSelect')?.addEventListener('change', (e)=>{
+    state.sort = e.target.value;
+    applySort();
+    apply();
+  });
+
+  // ---- Category + brand filters: multi-select checkboxes, generated from the catalog ----
+  const counts = {};
+  CATALOG.forEach(p=>{ counts[p.cat] = (counts[p.cat]||0) + 1; });
+  const ordered = [...CATEGORY_ORDER.filter(c=>counts[c]), ...Object.keys(counts).filter(c=>!CATEGORY_ORDER.includes(c))];
+  const brandCounts = {};
+  CATALOG.forEach(p=>{ brandCounts[p.brand] = (brandCounts[p.brand]||0) + 1; });
+  const brandsOrdered = Object.keys(brandCounts).sort((a,b)=> a.localeCompare(b, undefined, { sensitivity:'base' }));
+
+  const boxRow = (attrs, label, count)=>
+    `<li><label class="f-check cat-check"><input type="checkbox" ${attrs}><span class="cat-name">${label}</span><span class="filter-count">${count}</span></label></li>`;
+  const catList = document.getElementById('categoryFilterList');
+  if(catList){
+    catList.innerHTML = boxRow('id="catAll" checked', 'All Categories', CATALOG.length) +
+      ordered.map(c=> boxRow(`data-filter-category="${c}"`, c, counts[c])).join('');
+  }
+  const brandList = document.getElementById('brandFilterList');
+  if(brandList){
+    brandList.innerHTML = boxRow('id="brandAll" checked', 'All Brands', CATALOG.length) +
+      brandsOrdered.map(b=> boxRow(`data-filter-brand="${b}"`, b, brandCounts[b])).join('');
+  }
+  const catBoxes = ()=> Array.from(document.querySelectorAll('[data-filter-category]'));
+  const brandBoxes = ()=> Array.from(document.querySelectorAll('[data-filter-brand]'));
+  const catAll = document.getElementById('catAll');
+  const brandAll = document.getElementById('brandAll');
+  const clearCats = document.getElementById('clearCategories');
+  const clearBrands = document.getElementById('clearBrands');
+
+  const updateHeading = ()=>{
+    const sel = ordered.filter(c=>state.categories.has(c));
+    const brandSel = brandsOrdered.filter(b=>state.brands.has(b));
+    const titleEl = document.getElementById('shopTitle');
+    const subEl = document.getElementById('shopTitleSub');
+    let sub = sel.length===0 ? 'Every product across the catalog.' : sel.length===1 ? `Browsing ${sel[0]}` : sel.join(' · ');
+    if(brandSel.length) sub = (sel.length ? sub + ' — ' : '') + `Brand: ${brandSel.join(', ')}`;
+    if(titleEl) titleEl.textContent = sel.length===0 ? 'Shop All Products' : sel.length===1 ? sel[0] : `${sel.length} categories`;
+    if(subEl) subEl.textContent = sub;
+    if(catAll) catAll.checked = sel.length===0;
+    if(brandAll) brandAll.checked = brandSel.length===0;
+    if(clearCats) clearCats.style.display = sel.length ? '' : 'none';
+    if(clearBrands) clearBrands.style.display = brandSel.length ? '' : 'none';
+  };
+  const syncUrl = ()=>{
+    try{
+      const u = new URL(location.href);
+      const put = (key, set, order)=>{
+        if(set.size) u.searchParams.set(key, order.filter(x=>set.has(x)).join(','));
+        else u.searchParams.delete(key);
+      };
+      put('cat', state.categories, ordered);
+      put('brand', state.brands, brandsOrdered);
+      history.replaceState(null, '', u);
+    }catch(e){ /* e.g. file:// pages can't rewrite their URL; the filters still work */ }
+  };
+  const selectionChanged = ()=>{ updateHeading(); syncUrl(); apply(); };
+
+  // Wire one multi-select group (categories or brands)
+  const wireGroup = (boxes, set, datasetKey, allBox, clearLink)=>{
+    const clearAll = ()=>{
+      set.clear();
+      boxes().forEach(b=> b.checked = false);
+      selectionChanged();
+    };
+    boxes().forEach(box=>{
+      box.addEventListener('change', ()=>{
+        if(box.checked) set.add(box.dataset[datasetKey]);
+        else set.delete(box.dataset[datasetKey]);
+        selectionChanged();
+      });
+    });
+    allBox?.addEventListener('change', clearAll);
+    clearLink?.addEventListener('click', e=>{ e.preventDefault(); clearAll(); });
+  };
+  wireGroup(catBoxes, state.categories, 'filterCategory', catAll, clearCats);
+  wireGroup(brandBoxes, state.brands, 'filterBrand', brandAll, clearBrands);
+
+  // Pre-select from ?cat= and ?brand= (one or several, comma-separated), e.g. shop.html?cat=Monitors&brand=LG,ASUS
+  const fromParam = (key, valid)=> params.getAll(key).flatMap(v=>v.split(',')).map(s=>s.trim()).filter(x=>valid[x]);
+  fromParam('cat', counts).forEach(c=>{
+    state.categories.add(c);
+    const box = document.querySelector(`[data-filter-category="${c}"]`);
+    if(box) box.checked = true;
+  });
+  fromParam('brand', brandCounts).forEach(br=>{
+    state.brands.add(br);
+    const box = document.querySelector(`[data-filter-brand="${br}"]`);
+    if(box) box.checked = true;
+  });
+  updateHeading();
+
+  document.querySelectorAll('[data-filter-price]').forEach(el=>{
+    el.addEventListener('input', ()=>{
+      state.maxPrice = parseFloat(el.value);
+      const label = document.querySelector('[data-price-label]');
+      if(label) label.textContent = money(0) + ' — ' + money(el.value);
+      apply();
+    });
+  });
+  applySort();
+  apply();
+}
+
+// ===== Product details hydration =====
+function initProductDetails(){
+  const titleEl = document.querySelector('.pd-title');
+  if(!titleEl) return;
+  const id = new URLSearchParams(location.search).get('id');
+  const p = CATALOG.find(x=>x.id===id) || CATALOG[0];
+  const stock = stockInfo(p.stockQty);
+  const gallery = (p.gallery && p.gallery.length) ? p.gallery : [p.img, p.img, p.img];
+
+  document.querySelector('.pd-brand').textContent = p.brand;
+  titleEl.textContent = p.name;
+  document.querySelector('.pd-price').textContent = money(p.price);
+  document.querySelector('.pd-price-was').textContent = money(p.was);
+  document.querySelector('.pd-desc').textContent = p.desc;
+  document.querySelector('.pd-gallery-main img').src = gallery[0];
+  document.querySelector('.pd-gallery-main img').alt = p.name;
+  document.querySelectorAll('.pd-thumb').forEach((thumb, i)=>{
+    const img = thumb.querySelector('img');
+    img.src = gallery[i % gallery.length];
+    img.alt = p.name + ' view ' + (i+1);
+    thumb.setAttribute('aria-label', 'Show image ' + (i+1) + ' of ' + p.name);
+  });
+  const crumbCurrent = document.querySelector('.crumb-path b');
+  if(crumbCurrent) crumbCurrent.textContent = p.name;
+  document.title = p.name + ' — R. K. Computers';
+
+  const stockBadge = document.querySelector('.pd-stock');
+  if(stockBadge){ stockBadge.textContent = stock.label; stockBadge.className = 'badge pd-stock ' + stock.cls; }
+
+  const ratingEl = document.querySelector('.pd-rating');
+  if(ratingEl){ ratingEl.innerHTML = `<span class="stars-sm">${starsHTML(p.rating)}</span><span>${p.rating} &middot; ${p.reviewCount} reviews</span>`; }
+
+  const addBtn = document.querySelector('[data-add-to-cart-main]');
+  const notifyBox = document.getElementById('mainNotifyBox');
+  if(addBtn){
+    addBtn.dataset.id=p.id; addBtn.dataset.name=p.name; addBtn.dataset.price=p.price; addBtn.dataset.img=p.img;
+    addBtn.setAttribute('aria-label', 'Add ' + p.name + ' to cart');
+    if(!stock.canBuy){
+      addBtn.style.display = 'none';
+      const qtyBoxEl = document.querySelector('.qty-box');
+      if(qtyBoxEl) qtyBoxEl.style.display = 'none';
+      if(notifyBox){
+        notifyBox.style.display = 'flex';
+        notifyBox.dataset.productId = p.id;
+      }
+    }
+  }
+  const qtyBox = document.querySelector('.qty-box');
+  if(qtyBox && stock.canBuy && p.stockQty < 99){ qtyBox.dataset.maxQty = p.stockQty; }
+
+  const wishBtn = document.querySelector('[data-wish-main]');
+  if(wishBtn){
+    wishBtn.dataset.wish = p.id;
+    wishBtn.setAttribute('aria-label', (Wishlist.has(p.id)?'Remove from':'Add to') + ' wishlist');
+    if(Wishlist.has(p.id)) wishBtn.classList.add('active');
+  }
+  const compareBtn = document.querySelector('[data-compare-main]');
+  if(compareBtn){
+    compareBtn.dataset.compare = p.id;
+    compareBtn.setAttribute('aria-label', (Compare.has(p.id)?'Remove from':'Add to') + ' compare');
+    if(Compare.has(p.id)) compareBtn.classList.add('active');
+    compareBtn.addEventListener('click', ()=>{
+      const wasIn = Compare.has(p.id);
+      Compare.toggle(p.id);
+      compareBtn.classList.toggle('active');
+      syncCompareToggles();
+      showToast(wasIn ? 'Removed from compare' : `Added to compare (${Compare.get().length}/${Compare.MAX})`);
+    });
+  }
+
+  initEMI(p.price);
+  renderReviews(p);
+
+  renderGrid('relatedProducts', CATALOG.filter(x=>x.cat===p.cat && x.id!==p.id).slice(0,4).length ? CATALOG.filter(x=>x.cat===p.cat && x.id!==p.id).slice(0,4) : CATALOG.filter(x=>x.id!==p.id).slice(0,4));
+  bindProductGridEvents(document.getElementById('relatedProducts'));
+
+  // Recently viewed
+  RecentlyViewed.record(p.id);
+  const rvIds = RecentlyViewed.get().filter(x=>x!==p.id).slice(0,4);
+  const rvSection = document.getElementById('recentlyViewedSection');
+  if(rvIds.length){
+    renderGrid('recentlyViewedRoot', CATALOG.filter(x=>rvIds.includes(x.id)));
+    bindProductGridEvents(document.getElementById('recentlyViewedRoot'));
+    if(rvSection) rvSection.style.display = 'block';
+  } else if(rvSection){
+    rvSection.style.display = 'none';
+  }
+}
+
+// ===== EMI calculator =====
+function initEMI(price){
+  const select = document.getElementById('emiTenure');
+  const out = document.getElementById('emiAmount');
+  if(!select || !out) return;
+  const render = ()=>{
+    const months = parseInt(select.value, 10);
+    out.textContent = money(Math.ceil(price / months)) + ' / month';
+  };
+  select.addEventListener('change', render);
+  render();
+}
+
+// ===== Reviews =====
+function userReviewsKey(id){ return 'cf_reviews_' + id; }
+function getUserReviews(id){
+  try{ return JSON.parse(localStorage.getItem(userReviewsKey(id))) || []; }catch(e){ return []; }
+}
+function addUserReview(id, review){
+  const list = getUserReviews(id);
+  list.unshift(review);
+  try{ localStorage.setItem(userReviewsKey(id), JSON.stringify(list)); }catch(e){}
+}
+function renderReviews(product){
+  const root = document.getElementById('reviewsRoot');
+  if(!root) return;
+  const seeded = getReviews(product);
+  const userAdded = getUserReviews(product.id);
+  const all = [...userAdded, ...seeded];
+  const avg = (all.reduce((s,r)=>s+r.rating,0) / all.length).toFixed(1);
+
+  root.innerHTML = `
+    <div class="review-summary">
+      <div class="review-avg"><div class="review-avg-num">${avg}</div><div class="stars-sm">${starsHTML(parseFloat(avg))}</div><div class="review-avg-count">${all.length} reviews</div></div>
+      <button class="btn btn-outline" id="writeReviewBtn">Write a Review</button>
+    </div>
+    <div class="review-form" id="reviewForm" style="display:none;">
+      <div class="f-row">
+        <div class="f-group"><label class="f-label">Your Name</label><input class="f-control" id="rvName" placeholder="Your name"></div>
+        <div class="f-group"><label class="f-label">Rating</label>
+          <select class="f-control" id="rvRating"><option value="5">5 &ndash; Excellent</option><option value="4">4 &ndash; Good</option><option value="3">3 &ndash; Average</option><option value="2">2 &ndash; Poor</option><option value="1">1 &ndash; Bad</option></select>
+        </div>
+      </div>
+      <div class="f-group"><label class="f-label">Your Review</label><textarea class="f-control" id="rvText" placeholder="Share your experience with this product"></textarea></div>
+      <button class="btn btn-primary" id="submitReviewBtn">Submit Review</button>
+    </div>
+    <div class="review-list">
+      ${all.map(r=>`
+        <div class="review-card">
+          <div class="review-card-head">
+            <div class="review-avatar">${(r.name||'?').charAt(0)}</div>
+            <div><div class="review-name">${r.name}</div><div class="stars-sm">${starsHTML(r.rating)}</div></div>
+          </div>
+          <p class="review-text">${r.text}</p>
+        </div>`).join('')}
+    </div>`;
+
+  document.getElementById('writeReviewBtn')?.addEventListener('click', ()=>{
+    document.getElementById('reviewForm').style.display = 'block';
+  });
+  document.getElementById('submitReviewBtn')?.addEventListener('click', ()=>{
+    const name = document.getElementById('rvName').value.trim() || 'Anonymous';
+    const rating = parseInt(document.getElementById('rvRating').value, 10);
+    const text = document.getElementById('rvText').value.trim();
+    if(!text) return;
+    addUserReview(product.id, { name, rating, text });
+    renderReviews(product);
+  });
+}
+
+// ===== Cart page render =====
+function renderCartPage(){
+  const root = document.getElementById('cartRoot');
+  if(!root) return;
+  const items = Cart.get();
+  if(items.length===0){
+    root.innerHTML = `<div class="card" style="text-align:center; padding:60px 20px;">
+      <div style="font-size:17px; font-weight:700; margin-bottom:8px;">Your cart is empty</div>
+      <div style="font-size:13px; color:var(--muted); margin-bottom:20px;">Add some parts to get building.</div>
+      <a href="shop.html" class="btn btn-primary">Browse Products</a>
+    </div>`;
+    return;
+  }
+  const subtotal = items.reduce((s,i)=>s+i.price*i.qty,0);
+  const shipping = subtotal>2000 ? 0 : 249;
+  const tax = Math.round(subtotal*0.18);
+  const total = subtotal+shipping+tax;
+  const rows = items.map(i=>`
+    <tr data-id="${i.id}">
+      <td><div class="cart-prod"><div class="cart-thumb"><img src="${i.img}" alt="${i.name}"></div>
+        <div><div class="cart-name">${i.name}</div><div class="cart-remove" data-remove="${i.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6"/></svg>Remove</div></div>
+      </div></td>
+      <td>${money(i.price)}</td>
+      <td><div class="qty-box" data-qty-id="${i.id}"><button data-dir="-1">&minus;</button><span>${i.qty}</span><button data-dir="1">+</button></div></td>
+      <td style="font-weight:700;">${money(i.price*i.qty)}</td>
+    </tr>`).join('');
+
+  root.innerHTML = `<div class="shop-shell" style="grid-template-columns:1fr 340px;">
+    <div class="card">
+      <div class="card-head"><h3>Your Cart (${items.reduce((n,i)=>n+i.qty,0)})</h3></div>
+      <div style="overflow-x:auto;"><table class="cart-table"><thead><tr><th style="text-align:left; padding-bottom:10px; color:var(--muted); font-size:11.5px; text-transform:uppercase;">Product</th><th style="text-align:left; color:var(--muted); font-size:11.5px; text-transform:uppercase;">Price</th><th style="text-align:left; color:var(--muted); font-size:11.5px; text-transform:uppercase;">Qty</th><th style="text-align:left; color:var(--muted); font-size:11.5px; text-transform:uppercase;">Total</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <a href="shop.html" style="font-size:13px; font-weight:700; color:var(--primary-text); display:inline-block; margin-top:16px;">&larr; Continue Shopping</a>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Order Summary</h3></div>
+      <div class="summary-row"><span>Subtotal</span><span>${money(subtotal)}</span></div>
+      <div class="summary-row"><span>Shipping</span><span>${shipping===0?'Free':money(shipping)}</span></div>
+      <div class="summary-row"><span>GST (18%)</span><span>${money(tax)}</span></div>
+      <div class="summary-row total"><span>Total</span><span>${money(total)}</span></div>
+      <a href="checkout.html" class="btn btn-primary btn-block" style="margin-top:14px;">Proceed to Checkout</a>
+    </div>
+  </div>`;
+
+  root.querySelectorAll('[data-qty-id]').forEach(box=>{
+    const id = box.dataset.qtyId;
+    box.querySelectorAll('button').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const cur = Cart.get().find(i=>i.id===id);
+        Cart.updateQty(id, (cur?.qty||1)+parseInt(btn.dataset.dir,10));
+        Cart.updateBadge(); renderCartPage();
+      });
+    });
+  });
+  root.querySelectorAll('[data-remove]').forEach(el=>{
+    el.addEventListener('click', ()=>{ Cart.removeById(el.dataset.remove); renderCartPage(); });
+  });
+}
+
+// ===== Checkout page =====
+function renderCheckoutPage(){
+  const root = document.getElementById('checkoutRoot');
+  if(!root) return;
+  const items = Cart.get();
+  if(items.length===0){
+    root.innerHTML = `<div class="card" style="text-align:center; padding:60px 20px;">
+      <div style="font-size:17px; font-weight:700; margin-bottom:8px;">Nothing to check out</div>
+      <div style="font-size:13px; color:var(--muted); margin-bottom:20px;">Your cart is empty.</div>
+      <a href="shop.html" class="btn btn-primary">Browse Products</a>
+    </div>`;
+    return;
+  }
+  const subtotal = items.reduce((s,i)=>s+i.price*i.qty,0);
+  const shipping = subtotal>2000?0:249;
+  let discount = 0;
+  const rows = items.map(i=>`<div class="summary-row"><span>${i.name} &times; ${i.qty}</span><span>${money(i.price*i.qty)}</span></div>`).join('');
+
+  const user = Auth.get();
+  const savedAddr = Address.get();
+
+  const renderTotals = ()=>{
+    const taxable = subtotal - discount;
+    const tax = Math.round(taxable * 0.18);
+    const total = taxable + shipping + tax;
+    document.getElementById('sumDiscountRow').style.display = discount>0 ? 'flex' : 'none';
+    document.getElementById('sumDiscountVal').textContent = '-' + money(discount);
+    document.getElementById('sumShipping').textContent = shipping===0?'Free':money(shipping);
+    document.getElementById('sumTax').textContent = money(tax);
+    document.getElementById('sumTotal').textContent = money(total);
+    document.getElementById('placeOrderBtn').textContent = `Place Order — ${money(total)}`;
+    return { tax, total };
+  };
+
+  root.innerHTML = `<div class="shop-shell" style="grid-template-columns:1fr 340px;">
+    <form class="card" id="checkoutForm">
+      <div class="card-head"><h3>Shipping Details</h3></div>
+      <div class="f-row">
+        <div class="f-group"><label class="f-label">Full Name</label><input id="coName" class="f-control" required placeholder="Jordan Diaz" value="${user?.name || ''}"></div>
+        <div class="f-group"><label class="f-label">Phone</label><input id="coPhone" class="f-control" required placeholder="+91 90000 00000" value="${savedAddr?.phone || ''}"></div>
+      </div>
+      <div class="f-group"><label class="f-label">Email</label><input type="email" id="coEmail" class="f-control" required placeholder="you@example.com" value="${user?.email || ''}"></div>
+      <div class="f-group"><label class="f-label">Address</label><input id="coAddress" class="f-control" required placeholder="No. 838, Mount Road, Annasalai" value="${savedAddr?.address || ''}"></div>
+      <div class="f-row f-3">
+        <div class="f-group"><label class="f-label">City</label><input id="coCity" class="f-control" required placeholder="Chennai" value="${savedAddr?.city || ''}"></div>
+        <div class="f-group"><label class="f-label">PIN Code</label><input id="coPin" class="f-control" required placeholder="600002" value="${savedAddr?.pin || ''}"></div>
+        <div class="f-group"><label class="f-label">State</label><input id="coState" class="f-control" required placeholder="Tamil Nadu" value="${savedAddr?.state || ''}"></div>
+      </div>
+      <label class="f-check"><input type="checkbox" id="saveAddressChk" ${savedAddr?'checked':''}> Save this address for next time</label>
+
+      <div class="card-head" style="margin-top:18px;"><h3>Coupon Code</h3></div>
+      <div class="promo-row" style="display:flex; gap:10px; margin-bottom:8px;">
+        <input class="f-control" id="couponInput" placeholder="Try SAVE10" style="flex:1;">
+        <button type="button" class="btn btn-dark" id="couponApplyBtn">Apply</button>
+      </div>
+      <div id="couponMsg" style="font-size:12px; margin-bottom:14px;"></div>
+
+      <div class="card-head"><h3>Payment</h3></div>
+      <div class="f-row f-3" style="margin-bottom:14px;">
+        <label class="option-card" style="justify-content:center;"><input type="radio" name="pay" id="payUpi" value="upi" checked> UPI</label>
+        <label class="option-card" style="justify-content:center;"><input type="radio" name="pay" id="payCard" value="card"> Card</label>
+        <label class="option-card" style="justify-content:center;"><input type="radio" name="pay" id="payCod" value="cod"> Cash on Delivery</label>
+      </div>
+
+      <div id="upiFields" class="f-group">
+        <label class="f-label">UPI ID</label><input id="coUpi" class="f-control" placeholder="yourname@upi">
+      </div>
+      <div id="cardFields" style="display:none;">
+        <div class="f-group"><label class="f-label">Card Number</label><input id="coCardNumber" class="f-control" placeholder="1234 5678 9012 3456"></div>
+        <div class="f-row">
+          <div class="f-group"><label class="f-label">Expiry</label><input id="coCardExpiry" class="f-control" placeholder="MM/YY"></div>
+          <div class="f-group"><label class="f-label">CVV</label><input id="coCardCvv" class="f-control" placeholder="123"></div>
+        </div>
+      </div>
+      <div id="codFields" style="display:none; font-size:12.5px; color:var(--muted); margin-bottom:14px;">
+        Pay in cash when your order arrives. A small COD handling fee may apply.
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block" id="placeOrderBtn">Place Order &mdash; ${money(subtotal+shipping+Math.round(subtotal*0.18))}</button>
+    </form>
+    <div class="card">
+      <div class="card-head"><h3>Order Summary</h3></div>
+      ${rows}
+      <div class="summary-row"><span>Subtotal</span><span>${money(subtotal)}</span></div>
+      <div class="summary-row" id="sumDiscountRow" style="display:none; color:var(--success);"><span>Discount</span><span id="sumDiscountVal">-${money(0)}</span></div>
+      <div class="summary-row"><span>Shipping</span><span id="sumShipping">${shipping===0?'Free':money(shipping)}</span></div>
+      <div class="summary-row"><span>GST (18%)</span><span id="sumTax">${money(Math.round(subtotal*0.18))}</span></div>
+      <div class="summary-row total"><span>Total</span><span id="sumTotal">${money(subtotal+shipping+Math.round(subtotal*0.18))}</span></div>
+    </div>
+  </div>`;
+
+  // Payment method switching
+  const upiFields = document.getElementById('upiFields');
+  const cardFields = document.getElementById('cardFields');
+  const codFields = document.getElementById('codFields');
+  const syncPaymentFields = ()=>{
+    upiFields.style.display = document.getElementById('payUpi').checked ? 'block' : 'none';
+    cardFields.style.display = document.getElementById('payCard').checked ? 'block' : 'none';
+    codFields.style.display = document.getElementById('payCod').checked ? 'block' : 'none';
+  };
+  document.querySelectorAll('input[name="pay"]').forEach(radio=> radio.addEventListener('change', syncPaymentFields));
+  syncPaymentFields();
+
+  // Coupon
+  document.getElementById('couponApplyBtn').addEventListener('click', ()=>{
+    const code = document.getElementById('couponInput').value.trim().toUpperCase();
+    const msg = document.getElementById('couponMsg');
+    if(code === 'SAVE10'){
+      discount = Math.round(subtotal * 0.10);
+      msg.style.color = 'var(--success)';
+      msg.textContent = `SAVE10 applied — ${money(discount)} off`;
+      showToast('Coupon applied: 10% off');
+    } else if(code === ''){
+      discount = 0;
+      msg.textContent = '';
+    } else {
+      discount = 0;
+      msg.style.color = 'var(--primary-dark)';
+      msg.textContent = 'Invalid or expired code';
+    }
+    renderTotals();
+  });
+
+  root.querySelector('#checkoutForm').addEventListener('submit', e=>{
+    e.preventDefault();
+    const { tax, total } = renderTotals();
+    const name = document.getElementById('coName').value.trim() || 'Customer';
+    const email = document.getElementById('coEmail').value.trim();
+    const payMethod = document.querySelector('input[name="pay"]:checked')?.value || 'upi';
+
+    if(document.getElementById('saveAddressChk').checked){
+      Address.save({
+        phone: document.getElementById('coPhone').value.trim(),
+        address: document.getElementById('coAddress').value.trim(),
+        city: document.getElementById('coCity').value.trim(),
+        pin: document.getElementById('coPin').value.trim(),
+        state: document.getElementById('coState').value.trim()
+      });
+    }
+
+    const order = { number:'RK-'+Math.floor(10000+Math.random()*89999), date:new Date().toISOString(), items, subtotal, discount, shipping, tax, total, paymentMethod:payMethod, customerName:name, customerEmail:email };
+    try{ localStorage.setItem('cf_last_order', JSON.stringify(order)); }catch(err){}
+    Orders.add(order);
+    if(email && !Auth.isLoggedIn()) Auth.login(name, email);
+    Cart.clear();
+    location.href = 'order-confirmation.html';
+  });
+}
+
+// ===== Order confirmation =====
+function renderOrderConfirmation(){
+  const root = document.getElementById('confirmRoot');
+  if(!root) return;
+  let order=null;
+  try{ order = JSON.parse(localStorage.getItem('cf_last_order')); }catch(e){}
+  if(!order){
+    order = { number:'RK-48213', date:new Date().toISOString(), items:[{name:'AMD Ryzen 7 7800X3D',qty:1,price:34990}], subtotal:34990, shipping:0, tax:6298, total:41288 };
+  }
+  const dateStr = new Date(order.date).toLocaleDateString('en-IN',{year:'numeric',month:'long',day:'numeric'});
+  const rows = order.items.map(i=>`<tr><td>${i.name}</td><td style="text-align:center;">${i.qty}</td><td style="text-align:right; font-weight:700;">${money(i.price*i.qty)}</td></tr>`).join('');
+  root.innerHTML = `
+    <div class="card" style="text-align:center; padding:50px 24px; margin-bottom:20px;">
+      <div style="width:56px;height:56px;border-radius:50%; background:var(--success); color:#fff; display:flex; align-items:center; justify-content:center; margin:0 auto 18px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:26px;height:26px;"><path d="M20 6L9 17l-5-5"/></svg>
+      </div>
+      <div style="font-size:20px; font-weight:700; margin-bottom:8px;">Order Confirmed!</div>
+      <div style="font-size:13px; color:var(--muted);">Order #${order.number} &middot; placed ${dateStr}${order.paymentMethod ? ' &middot; ' + order.paymentMethod.toUpperCase() : ''}</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Order Summary</h3></div>
+      <div style="overflow-x:auto;"><table style="width:100%; border-collapse:collapse; margin-bottom:16px;"><tbody>${rows}</tbody></table></div>
+      <div class="summary-row"><span>Subtotal</span><span>${money(order.subtotal)}</span></div>
+      ${order.discount ? `<div class="summary-row" style="color:var(--success);"><span>Discount</span><span>-${money(order.discount)}</span></div>` : ''}
+      <div class="summary-row"><span>Shipping</span><span>${order.shipping===0?'Free':money(order.shipping)}</span></div>
+      <div class="summary-row"><span>GST</span><span>${money(order.tax)}</span></div>
+      <div class="summary-row total"><span>Total Paid</span><span>${money(order.total)}</span></div>
+      <a href="shop.html" class="btn btn-primary btn-block" style="margin-top:16px;">Continue Shopping</a>
+    </div>`;
+}
+
+// ===== Wishlist page =====
+function renderWishlistPage(){
+  const root = document.getElementById('wishlistRoot');
+  if(!root) return;
+  const ids = Wishlist.get();
+  const items = CATALOG.filter(p=>ids.includes(p.id));
+  if(items.length===0){
+    root.innerHTML = `<div class="card" style="text-align:center; padding:60px 20px;">
+      <div style="font-size:17px; font-weight:700; margin-bottom:8px;">Your wishlist is empty</div>
+      <div style="font-size:13px; color:var(--muted); margin-bottom:20px;">Tap the heart on any product to save it here.</div>
+      <a href="shop.html" class="btn btn-primary">Browse Products</a>
+    </div>`;
+    return;
+  }
+  root.innerHTML = `<div class="product-grid">${items.map(productCardHTML).join('')}</div>`;
+  bindProductGridEvents(root);
+}
+
+// ===== Bind add-to-cart / wishlist events within a container (re-bindable after re-render) =====
+// Elements that already have their handlers attached (so re-running the binder can never double up a click)
+const _boundEls = new WeakSet();
+function claim(el){
+  if(_boundEls.has(el)) return false;
+  _boundEls.add(el);
+  return true;
+}
+
+function bindProductGridEvents(scope){
+  const root = scope || document;
+
+  // Mini quantity steppers on product cards
+  root.querySelectorAll('[data-card-qty-box]').forEach(box=>{
+    if(!claim(box)) return;
+    const id = box.dataset.cardQtyBox;
+    const span = box.querySelector('span');
+    const addBtn = root.querySelector(`[data-add-to-cart][data-id="${id}"]`);
+    box.querySelectorAll('button').forEach(btn=>{
+      btn.addEventListener('click', e=>{
+        e.preventDefault(); e.stopPropagation();
+        let qty = parseInt(span.textContent, 10) || 1;
+        qty = Math.max(1, qty + parseInt(btn.dataset.dir, 10));
+        span.textContent = qty;
+        if(addBtn) addBtn.dataset.qty = qty;
+      });
+    });
+  });
+
+  root.querySelectorAll('[data-add-to-cart]').forEach(btn=>{
+    if(!claim(btn)) return;
+    btn.addEventListener('click', e=>{
+      e.preventDefault(); e.stopPropagation();
+      const qty = parseInt(btn.dataset.qty, 10) || 1;
+      for(let i=0;i<qty;i++){
+        Cart.add({ id:btn.dataset.id, name:btn.dataset.name, price:parseFloat(btn.dataset.price), img:btn.dataset.img });
+      }
+      const original = btn.innerHTML;
+      btn.innerHTML = '&#10003;';
+      showToast(`${qty>1?qty+'× ':''}${btn.dataset.name} added to cart`);
+      setTimeout(()=>{ btn.innerHTML = original; btn.dataset.qty = 1; const box=root.querySelector(`[data-card-qty-box="${btn.dataset.id}"] span`); if(box) box.textContent='1'; }, 1100);
+    });
+  });
+
+  root.querySelectorAll('[data-wish]:not([data-wish-main])').forEach(btn=>{
+    if(!claim(btn)) return;
+    btn.addEventListener('click', e=>{
+      e.preventDefault(); e.stopPropagation();
+      Wishlist.toggle(btn.dataset.wish);
+      const nowActive = btn.classList.toggle('active');
+      btn.querySelector('svg')?.setAttribute('fill', nowActive ? 'currentColor' : 'none');
+      btn.setAttribute('aria-label', (nowActive?'Remove from':'Add to') + ' wishlist');
+      showToast(nowActive ? 'Added to wishlist' : 'Removed from wishlist');
+    });
+    btn.addEventListener('keydown', e=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); btn.click(); } });
+  });
+
+  root.querySelectorAll('[data-compare]:not([data-compare-main])').forEach(btn=>{
+    if(!claim(btn)) return;
+    btn.addEventListener('click', e=>{
+      e.preventDefault(); e.stopPropagation();
+      const before = Compare.get();
+      const wasIn = before.includes(btn.dataset.compare);
+      const after = Compare.toggle(btn.dataset.compare);
+      syncCompareToggles();
+      if(wasIn){
+        showToast('Removed from compare');
+      } else if(before.length >= Compare.MAX && after.includes(btn.dataset.compare)){
+        showToast(`Compare list is limited to ${Compare.MAX} — oldest item swapped out`);
+      } else {
+        showToast(`Added to compare (${after.length}/${Compare.MAX})`);
+      }
+    });
+    btn.addEventListener('keydown', e=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); btn.click(); } });
+  });
+
+  root.querySelectorAll('[data-notify-submit]').forEach(btn=>{
+    if(!claim(btn)) return;
+    btn.addEventListener('click', e=>{
+      e.preventDefault(); e.stopPropagation();
+      const id = btn.dataset.notifySubmit;
+      const box = btn.closest('[data-notify-box]');
+      const input = box.querySelector('input[type="email"]');
+      const email = input.value.trim();
+      if(!email || !email.includes('@')){ input.focus(); return; }
+      NotifyRequests.add(id, email);
+      if(window.RKLive){ try{ RKLive.restockRequest(id, email); }catch(e){} }
+      box.outerHTML = `<div class="notify-confirmed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>We'll email you when it's back</div>`;
+      showToast("We'll notify you when it's back in stock");
+    });
+  });
+}
+
+// ===== Desk setups (bundles of catalog products) =====
+const DESK_SETUPS = [
+  { id:"streamer", name:"Streamer Desk", use:"Streaming & content", tagline:"Look sharp on camera and keep gameplay smooth.",
+    items:["lg-24gn650","logitech-c920","logitech-g305","keychron-k8"] },
+  { id:"esports", name:"Competitive Esports Desk", use:"Competitive gaming", tagline:"A fast QHD panel, a featherweight mouse and tactile keys.",
+    items:["asus-vg27aq","logitech-g-pro-x-superlight-2","keychron-k8"] },
+  { id:"home-office", name:"Home Office Desk", use:"Work from home", tagline:"Comfortable all-day typing and clicking, with a webcam for calls.",
+    items:["lg-24gn650","logitech-mx-master-3s","keychron-k8","logitech-c920"] },
+  { id:"creator-desk", name:"Creator Desk", use:"Design & video editing", tagline:"A sharp QHD display with precision peripherals.",
+    items:["asus-vg27aq","logitech-mx-master-3s","keychron-k8","logitech-c920"] },
+  { id:"student", name:"Student Starter Desk", use:"Study & online classes", tagline:"The essentials for class and homework without overspending.",
+    items:["lg-24gn650","logitech-m185","logitech-c920"] }
+];
+function setupItems(setup){ return setup.items.map(id=>CATALOG.find(p=>p.id===id)).filter(Boolean); }
+function setupTotal(setup){ return setupItems(setup).reduce((sum,p)=>sum+p.price, 0); }
+
+function renderSetupsPage(){
+  const root = document.getElementById('setupsRoot');
+  if(!root) return;
+  root.innerHTML = DESK_SETUPS.map(s=>{
+    const items = setupItems(s);
+    const canBuy = items.every(p=>stockInfo(p.stockQty).canBuy);
+    return `<div class="setup-card">
+      <div class="setup-head">
+        <div>
+          <div class="setup-use">${s.use}</div>
+          <div class="setup-name">${s.name}</div>
+          <div class="setup-tagline">${s.tagline}</div>
+        </div>
+        <div class="setup-total"><div class="setup-total-label">${items.length} items</div><div class="setup-total-val">${money(setupTotal(s))}</div></div>
+      </div>
+      <div class="setup-items">
+        ${items.map(p=>{
+          const st = stockInfo(p.stockQty);
+          return `<a class="setup-item" href="product.html?id=${p.id}">
+            <img src="${p.img}" alt="${p.name}" loading="lazy">
+            <div class="setup-item-info">
+              <div class="setup-item-cat">${p.cat}</div>
+              <div class="setup-item-name">${p.name}</div>
+              ${st.cls!=='in-stock' ? `<span class="setup-stock ${st.cls}">${st.label}</span>` : ''}
+            </div>
+            <div class="setup-item-price">${money(p.price)}</div>
+          </a>`;
+        }).join('')}
+      </div>
+      <div class="setup-actions">
+        <button type="button" class="btn btn-primary" data-add-setup="${s.id}" ${canBuy?'':'disabled'}>${canBuy ? 'Add whole setup to cart' : 'Part of this setup is out of stock'}</button>
+        <a class="btn btn-outline" href="pc-builder.html#presets">Pair with a PC build &rarr;</a>
+      </div>
+    </div>`;
+  }).join('');
+
+  root.querySelectorAll('[data-add-setup]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const s = DESK_SETUPS.find(x=>x.id===btn.dataset.addSetup);
+      setupItems(s).forEach(p=> Cart.add({ id:p.id, name:p.name, price:p.price, img:p.img }));
+      showToast(`${s.name} added to cart (${s.items.length} items)`);
+    });
+  });
+}
+
+// ===== PC Builder =====
+const BUILD_PRESETS = [
+  { id:"starter-1080p", name:"Starter 1080p", use:"gaming", tagline:"Smooth 1080p gaming without overspending.",
+    parts:{ cpu:"cpu-i3-12100f", motherboard:"mb-b760m", cooler:"cool-ak400", ram:"ram-16-5600", gpu:"gpu-7600", storage:"sto-500", case_:"case-q300l", psu:"psu-550" } },
+  { id:"mainstream-1440p", name:"Mainstream 1440p", use:"gaming", tagline:"High-refresh 1440p on AMD's AM5 platform, with room to upgrade.",
+    parts:{ cpu:"cpu-r5-7600", motherboard:"mb-b650m", cooler:"cool-ak400", ram:"ram-32-6000", gpu:"gpu-4070", storage:"sto-1tb", case_:"case-4000d", psu:"psu-650" } },
+  { id:"intel-value", name:"Intel Value Gaming", use:"gaming", tagline:"A strong all-rounder on the Intel platform.",
+    parts:{ cpu:"cpu-i5-14600k", motherboard:"mb-z790", cooler:"cool-ak620", ram:"ram-32-6000", gpu:"gpu-4060ti", storage:"sto-1tb", case_:"case-nzxt", psu:"psu-650" } },
+  { id:"enthusiast", name:"Enthusiast High-FPS", use:"gaming", tagline:"X3D gaming CPU paired with a 4K-class graphics card.",
+    parts:{ cpu:"cpu-7800x3d", motherboard:"mb-b650-aorus", cooler:"cool-h100i", ram:"ram-32-6000", gpu:"gpu-4080s", storage:"sto-2tb", case_:"case-o11", psu:"psu-850" } },
+  { id:"creator", name:"Creator Workstation", use:"creator", tagline:"16 cores and 64GB of RAM for rendering, editing and compiling.",
+    parts:{ cpu:"cpu-7950x", motherboard:"mb-x670e", cooler:"cool-h100i", ram:"ram-64-6000", gpu:"gpu-4070s", storage:"sto-990-2tb", case_:"case-nzxt", psu:"psu-850" } }
+];
+
+function builderPart(id){
+  for(const key in BUILDER_PARTS){
+    const found = BUILDER_PARTS[key].find(o=>o.id===id);
+    if(found) return found;
+  }
+  return null;
+}
+function presetTotal(preset){
+  return Object.values(preset.parts).reduce((sum,id)=> sum + builderPart(id).price, 0);
+}
+
+// Short warning label if an option conflicts with parts already picked
+function builderFlag(stepKey, o, sel){
+  const { cpu, motherboard:mobo, gpu, cooler, case_:cs, psu } = sel;
+  if(stepKey==='motherboard'){
+    if(cpu && o.socket !== cpu.socket) return 'socket mismatch';
+    if(cs && !cs.fits.includes(o.form)) return "won't fit your case";
+  }
+  if(stepKey==='cpu'){
+    if(mobo && o.socket !== mobo.socket) return 'socket mismatch';
+    if(cooler && o.watts > cooler.maxTdp) return 'cooler too weak';
+  }
+  if(stepKey==='cooler' && cpu && cpu.watts > o.maxTdp) return 'too weak for your CPU';
+  if(stepKey==='case_' && mobo && !o.fits.includes(mobo.form)) return "won't fit your board";
+  if(stepKey==='gpu' && cpu && psu && cpu.watts + o.watts + 75 > psu.wattage) return 'needs a bigger PSU';
+  if(stepKey==='psu' && cpu && gpu && o.wattage < cpu.watts + gpu.watts + 75) return 'underpowered';
+  return '';
+}
+
+function initBuilder(){
+  const root = document.getElementById('builderRoot');
+  if(!root) return;
+  const selection = {};
+
+  const renderSteps = ()=>{
+    root.innerHTML = BUILDER_STEPS.map((step, idx)=>{
+      const opts = BUILDER_PARTS[step.key];
+      const sel = selection[step.key];
+      return `<div class="build-step ${sel?'done':''}">
+        <div class="build-step-head">
+          <div class="build-step-num">${sel ? '&#10003;' : idx+1}</div>
+          <div class="build-step-title">${step.label}</div>
+          ${sel ? `<div class="build-step-selected">${sel.name}</div>` : ''}
+        </div>
+        <div class="option-row">
+          ${opts.map(o=>{
+            const flag = builderFlag(step.key, o, selection);
+            return `
+            <div class="option-card ${sel?.id===o.id?'selected':''} ${flag?'mismatch':''}" data-step="${step.key}" data-opt="${o.id}">
+              <img src="${o.img}" alt="${o.name}">
+              <div class="option-info"><div class="option-name">${o.name}</div><div class="option-meta">${o.meta}${flag?` &middot; <span class="mismatch-tag">${flag}</span>`:''}</div></div>
+              <div class="option-price">${money(o.price)}</div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+    }).join('');
+
+    root.querySelectorAll('.option-card').forEach(card=>{
+      card.addEventListener('click', ()=>{
+        const stepKey = card.dataset.step;
+        const opt = BUILDER_PARTS[stepKey].find(o=>o.id===card.dataset.opt);
+        selection[stepKey] = opt;
+        renderSteps();
+        renderSummary();
+      });
+    });
+  };
+
+  const renderSummary = ()=>{
+    const summary = document.getElementById('builderSummary');
+    if(!summary) return;
+    const chosen = BUILDER_STEPS.filter(s=>selection[s.key]);
+    const total = chosen.reduce((sum,s)=>sum+selection[s.key].price,0);
+    const lines = BUILDER_STEPS.map(s=>{
+      const sel = selection[s.key];
+      return sel
+        ? `<div class="summary-line"><span>${s.label}</span><span class="sv">${money(sel.price)}</span></div>`
+        : `<div class="summary-line empty"><span>${s.label}</span><span>&mdash;</span></div>`;
+    }).join('');
+
+    // Real compatibility checks
+    const issues = [];
+    const { cpu, motherboard:mobo, gpu, cooler, case_:cs, psu } = selection;
+    if(cpu && mobo && cpu.socket !== mobo.socket){
+      issues.push(`${cpu.name} uses ${cpu.socket}, but ${mobo.name} is a ${mobo.socket} board &mdash; pick a matching motherboard.`);
+    }
+    if(cpu && cooler && cpu.watts > cooler.maxTdp){
+      issues.push(`${cooler.name} is rated for ~${cooler.maxTdp}W, but ${cpu.name} can draw ~${cpu.watts}W &mdash; pick a stronger cooler.`);
+    }
+    if(mobo && cs && !cs.fits.includes(mobo.form)){
+      issues.push(`${cs.name} only fits ${cs.fits.join(' / ')} boards, but ${mobo.name} is ${mobo.form} &mdash; pick a larger case.`);
+    }
+    let requiredWatts = null;
+    if(cpu && gpu){
+      requiredWatts = cpu.watts + gpu.watts + 75; // 75W baseline for storage/fans/board
+      if(psu && psu.wattage < requiredWatts){
+        issues.push(`Estimated system draw is ~${requiredWatts}W, but ${psu.name} only supplies ${psu.wattage}W &mdash; choose a higher-wattage unit.`);
+      }
+    }
+
+    const complete = chosen.length === BUILDER_STEPS.length;
+    let noteHTML;
+    if(issues.length){
+      noteHTML = `<div class="compat-note warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><ul>${issues.map(i=>`<li>${i}</li>`).join('')}</ul></div>`;
+    } else if(complete){
+      noteHTML = `<div class="compat-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>All parts compatible${requiredWatts?` &mdash; est. draw ~${requiredWatts}W`:''}. Ready to build.</div>
+        <button class="btn btn-primary btn-block" style="margin-top:16px;" id="builderAddCart">Add Full Build to Cart</button>`;
+    } else {
+      noteHTML = `<div class="compat-note neutral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>Pick a part for every step to see your final build.</div>`;
+    }
+    const clearHTML = chosen.length ? `<button type="button" class="btn btn-dark btn-sm btn-block" id="builderClear" style="margin-top:12px;">Clear build</button>` : '';
+
+    summary.innerHTML = `${lines}<div class="summary-total"><span>Total</span><span>${money(total)}</span></div>${noteHTML}${clearHTML}`;
+    document.getElementById('builderAddCart')?.addEventListener('click', ()=>{
+      BUILDER_STEPS.forEach(s=>{
+        const sel = selection[s.key];
+        Cart.add({ id:sel.id, name:sel.name, price:sel.price, img:sel.img });
+      });
+      location.href = 'cart.html';
+    });
+    document.getElementById('builderClear')?.addEventListener('click', ()=>{
+      Object.keys(selection).forEach(k=> delete selection[k]);
+      renderSteps();
+      renderSummary();
+    });
+  };
+
+  const loadPreset = (preset)=>{
+    Object.keys(selection).forEach(k=> delete selection[k]);
+    BUILDER_STEPS.forEach(s=>{ selection[s.key] = builderPart(preset.parts[s.key]); });
+    renderSteps();
+    renderSummary();
+    root.scrollIntoView({ behavior:'smooth', block:'start' });
+    showToast(`Loaded "${preset.name}" — tweak any part below`);
+  };
+
+  // Ready-made builds
+  const presetRoot = document.getElementById('presetRoot');
+  if(presetRoot){
+    presetRoot.innerHTML = BUILD_PRESETS.map(pr=>{
+      const pt = pr.parts;
+      return `<div class="preset-card">
+        <div class="preset-top"><span class="preset-tag">${pr.use==='creator'?'Creator':'Gaming'}</span><span class="preset-price">${money(presetTotal(pr))}</span></div>
+        <div class="preset-name">${pr.name}</div>
+        <div class="preset-tagline">${pr.tagline}</div>
+        <ul class="preset-specs">
+          <li>${builderPart(pt.cpu).name}</li>
+          <li>${builderPart(pt.gpu).name}</li>
+          <li>${builderPart(pt.ram).name}</li>
+          <li>${builderPart(pt.storage).name}</li>
+        </ul>
+        <button type="button" class="btn btn-primary btn-block btn-sm" data-load-preset="${pr.id}">Load in builder</button>
+      </div>`;
+    }).join('');
+    presetRoot.querySelectorAll('[data-load-preset]').forEach(btn=>{
+      btn.addEventListener('click', ()=> loadPreset(BUILD_PRESETS.find(x=>x.id===btn.dataset.loadPreset)));
+    });
+  }
+
+  // Build by budget and use
+  const guidedRoot = document.getElementById('guidedRoot');
+  if(guidedRoot){
+    guidedRoot.innerHTML = `
+      <div class="guided-controls">
+        <div class="f-group" style="flex:2 1 260px; margin-bottom:0;">
+          <label class="f-label">Your budget: <b id="guidedBudgetLabel"></b></label>
+          <input type="range" id="guidedBudget" class="f-range" min="60000" max="250000" step="5000" value="120000">
+        </div>
+        <div class="f-group" style="flex:1 1 180px; margin-bottom:0;">
+          <label class="f-label">Mainly for</label>
+          <select id="guidedUse" class="f-control">
+            <option value="any">Anything</option>
+            <option value="gaming">Gaming</option>
+            <option value="creator">Creating &amp; rendering</option>
+          </select>
+        </div>
+      </div>
+      <div id="guidedResult"></div>`;
+    const budgetEl = document.getElementById('guidedBudget');
+    const useEl = document.getElementById('guidedUse');
+    const labelEl = document.getElementById('guidedBudgetLabel');
+    const resultEl = document.getElementById('guidedResult');
+
+    const suggest = ()=>{
+      const budget = parseInt(budgetEl.value, 10);
+      labelEl.textContent = money(budget);
+      const pool = BUILD_PRESETS.filter(pr => useEl.value==='any' || pr.use===useEl.value);
+      const affordable = pool.filter(pr => presetTotal(pr) <= budget).sort((a,b)=> presetTotal(b) - presetTotal(a));
+      let best, headline, sub;
+      if(affordable.length){
+        best = affordable[0];
+        headline = `Best match for ${money(budget)}`;
+        sub = `${best.tagline} You'd have ${money(budget - presetTotal(best))} left over.`;
+      } else {
+        best = pool.slice().sort((a,b)=> presetTotal(a) - presetTotal(b))[0];
+        headline = `Nothing fits ${money(budget)} yet`;
+        sub = `The most affordable option here is ${money(presetTotal(best))} — raise your budget a little, or load it and swap in cheaper parts.`;
+      }
+      resultEl.innerHTML = `<div class="guided-result">
+        <div>
+          <div class="guided-eyebrow">${headline}</div>
+          <div class="guided-name">${best.name} &mdash; ${money(presetTotal(best))}</div>
+          <div class="guided-sub">${sub}</div>
+        </div>
+        <button type="button" class="btn btn-primary" id="guidedLoadBtn">Load this build</button>
+      </div>`;
+      document.getElementById('guidedLoadBtn').addEventListener('click', ()=> loadPreset(best));
+    };
+    budgetEl.addEventListener('input', suggest);
+    useEl.addEventListener('change', suggest);
+    suggest();
+  }
+
+  renderSteps();
+  renderSummary();
+}
+
+// ===== Account page (login/register prompt OR profile + order history) =====
+function renderAccountPage(){
+  const root = document.getElementById('accountRoot');
+  if(!root) return;
+  const user = Auth.get();
+
+  if(!user){
+    root.innerHTML = `
+      <div class="card" style="max-width:420px; margin:0 auto; text-align:center; padding:48px 28px;">
+        <div style="font-size:17px; font-weight:700; margin-bottom:8px;">You're not signed in</div>
+        <div style="font-size:13px; color:var(--muted); margin-bottom:24px;">Log in to view your order history and saved details.</div>
+        <div style="display:flex; gap:10px;">
+          <a href="login.html" class="btn btn-primary" style="flex:1;">Log In</a>
+          <a href="register.html" class="btn btn-outline" style="flex:1;">Register</a>
+        </div>
+      </div>`;
+    return;
+  }
+
+  const orders = Orders.all();
+  root.innerHTML = `
+    <div class="shop-shell" style="grid-template-columns:280px 1fr;">
+      <div class="card" style="text-align:center;">
+        <div class="account-avatar">${(user.name||'?').charAt(0).toUpperCase()}</div>
+        <div style="font-weight:700; font-size:15px; margin-top:12px;">${user.name}</div>
+        <div style="font-size:12.5px; color:var(--muted); margin-bottom:20px;">${user.email}</div>
+        <button class="btn btn-outline btn-block" id="logoutBtn">Log Out</button>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Order History (${orders.length})</h3></div>
+        ${orders.length === 0 ? `
+          <div style="text-align:center; padding:30px; color:var(--muted); font-size:13px;">No orders yet. <a href="shop.html" style="color:var(--primary-text); font-weight:700;">Start shopping &rarr;</a></div>
+        ` : orders.map((o,idx)=>`
+          <div class="order-row" data-order-idx="${idx}">
+            <div class="order-row-head">
+              <div>
+                <div class="order-number">#${o.number}</div>
+                <div class="order-date">${new Date(o.date).toLocaleDateString('en-IN',{year:'numeric',month:'short',day:'numeric'})} &middot; ${o.items.length} item${o.items.length>1?'s':''}</div>
+              </div>
+              <div style="display:flex; align-items:center; gap:10px;">
+                <div class="order-total">${money(o.total)}</div>
+                <svg class="order-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+              </div>
+            </div>
+            <div class="order-detail">
+              ${o.items.map(i=>`<div class="order-item-line"><span>${i.name} &times; ${i.qty}</span><span>${money(i.price*i.qty)}</span></div>`).join('')}
+              <div class="order-item-line" style="color:var(--text); font-weight:700; border-top:1px solid var(--border); padding-top:8px; margin-top:4px;"><span>Total</span><span>${money(o.total)}</span></div>
+              <div class="order-detail-actions">
+                <button class="btn btn-primary btn-sm" data-reorder="${idx}">Reorder</button>
+                <a href="track-order.html" class="btn btn-outline btn-sm">Track Order</a>
+              </div>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+
+  document.getElementById('logoutBtn')?.addEventListener('click', ()=>{ Auth.logout(); renderAccountPage(); });
+
+  root.querySelectorAll('.order-row-head').forEach(head=>{
+    head.addEventListener('click', ()=>{
+      head.closest('.order-row').classList.toggle('open');
+    });
+  });
+  root.querySelectorAll('[data-reorder]').forEach(btn=>{
+    btn.addEventListener('click', e=>{
+      e.stopPropagation();
+      const order = orders[parseInt(btn.dataset.reorder, 10)];
+      order.items.forEach(i=>{
+        for(let n=0;n<i.qty;n++) Cart.add({ id:i.id||i.name, name:i.name, price:i.price, img:i.img||'' });
+      });
+      showToast(`${order.items.length} item${order.items.length>1?'s':''} added to cart`);
+    });
+  });
+}
+
+// ===== Login / Register forms =====
+function initAuthForms(){
+  const loginForm = document.getElementById('loginForm');
+  loginForm?.addEventListener('submit', e=>{
+    e.preventDefault();
+    const email = document.getElementById('loginEmail').value.trim();
+    const name = email.split('@')[0].replace(/[._]/g,' ').replace(/\b\w/g, c=>c.toUpperCase()) || 'Customer';
+    Auth.login(name, email);
+    location.href = 'account.html';
+  });
+  const registerForm = document.getElementById('registerForm');
+  registerForm?.addEventListener('submit', e=>{
+    e.preventDefault();
+    const name = document.getElementById('regName').value.trim() || 'Customer';
+    const email = document.getElementById('regEmail').value.trim();
+    Auth.login(name, email);
+    location.href = 'account.html';
+  });
+}
+
+// ===== Compare page =====
+function renderComparePage(){
+  const root = document.getElementById('compareRoot');
+  if(!root) return;
+  const items = Compare.items();
+  if(items.length===0){
+    root.innerHTML = `<div class="card" style="text-align:center; padding:60px 20px;">
+      <div style="font-size:17px; font-weight:700; margin-bottom:8px;">Nothing to compare yet</div>
+      <div style="font-size:13px; color:var(--muted); margin-bottom:20px;">Tap the compare icon on any product to add up to ${Compare.MAX} items here.</div>
+      <a href="shop.html" class="btn btn-primary">Browse Products</a>
+    </div>`;
+    return;
+  }
+
+  const multi = items.length > 1;
+  const minPrice = Math.min(...items.map(p=>p.price));
+  const maxRating = Math.max(...items.map(p=>p.rating));
+  const badge = (cond, text)=> (multi && cond) ? `<span class="compare-best">${text}</span>` : '';
+  const sameCat = items.every(p=>p.cat===items[0].cat);
+
+  const rows = [
+    { label:'Price', get:p=>`<b>${money(p.price)}</b>${badge(p.price===minPrice, 'Lowest price')}` },
+    { label:'You save', get:p=>`${money(p.was-p.price)} <span class="compare-sub">(${Math.round((1-p.price/p.was)*100)}% off ${money(p.was)})</span>` },
+    { label:'Brand', get:p=>p.brand },
+    { label:'Category', get:p=>p.cat },
+    { label:'Rating', get:p=>`${p.rating} / 5 <span class="compare-sub">(${p.reviewCount} reviews)</span>${badge(p.rating===maxRating, 'Top rated')}` },
+    { label:'Availability', get:p=>{ const s = stockInfo(p.stockQty); return `<span class="compare-stock ${s.cls}">${s.label}</span>`; } },
+    { label:'About', get:p=>`<span class="compare-desc">${p.desc}</span>` }
+  ];
+
+  root.innerHTML = `
+    ${sameCat ? '' : `<div class="compat-note neutral" style="margin:0 0 16px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>These products are in different categories, so some details may not be directly comparable.</div>`}
+    <div class="compare-table-wrap">
+      <table class="compare-table">
+        <thead><tr><th></th>${items.map(p=>{
+          const canBuy = stockInfo(p.stockQty).canBuy;
+          return `<th><div class="compare-col-head">
+            <a href="product.html?id=${p.id}"><img src="${p.img}" alt="${p.name}"></a>
+            <a class="compare-col-name" href="product.html?id=${p.id}">${p.name}</a>
+            <button type="button" class="btn btn-primary btn-sm" data-add-to-cart data-id="${p.id}" data-name="${p.name}" data-price="${p.price}" data-img="${p.img}" ${canBuy?'':'disabled'}>${canBuy?'Add to Cart':'Out of Stock'}</button>
+            <button type="button" class="compare-remove" data-compare-drop="${p.id}">Remove</button>
+          </div></th>`;
+        }).join('')}</tr></thead>
+        <tbody>
+          ${rows.map(r=>`<tr><td class="compare-row-label">${r.label}</td>${items.map(p=>`<td>${r.get(p)}</td>`).join('')}</tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div class="compare-footer">
+      ${items.length < Compare.MAX ? `<a href="shop.html" class="btn btn-outline btn-sm">+ Add another product</a>` : `<span class="compare-sub">Compare list is full (${Compare.MAX} items) &mdash; remove one to add another.</span>`}
+      <button type="button" class="btn btn-dark btn-sm" id="compareClearPage">Clear all</button>
+    </div>`;
+
+  bindProductGridEvents(root);
+  root.querySelectorAll('[data-compare-drop]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      Compare.toggle(btn.dataset.compareDrop);
+      showToast('Removed from compare');
+      renderComparePage();
+    });
+  });
+  document.getElementById('compareClearPage')?.addEventListener('click', ()=>{
+    Compare.set([]);
+    renderComparePage();
+  });
+}
+
+// ===== Track Order =====
+function initTrackOrder(){
+  const form = document.getElementById('trackForm');
+  if(!form) return;
+  form.addEventListener('submit', e=>{
+    e.preventDefault();
+    const number = document.getElementById('trackNumber').value.trim();
+    const result = document.getElementById('trackResult');
+    const order = Orders.find(number);
+    if(!order){
+      result.innerHTML = `<div class="compat-note warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>No order found for "${number}" on this device. Orders are only visible on the browser where they were placed.</div>`;
+      return;
+    }
+    const placed = new Date(order.date);
+    const steps = ['Order Placed','Packed','Shipped','Out for Delivery','Delivered'];
+    const activeStep = Math.min(steps.length-1, Math.floor((Date.now()-placed.getTime())/(1000*60*60*24)));
+    result.innerHTML = `
+      <div class="card" style="margin-top:20px;">
+        <div class="card-head"><h3>Order #${order.number}</h3></div>
+        <div style="font-size:12.5px; color:var(--muted); margin-bottom:20px;">Placed ${placed.toLocaleDateString('en-IN',{year:'numeric',month:'long',day:'numeric'})} &middot; ${money(order.total)}</div>
+        <div class="track-timeline">
+          ${steps.map((s,i)=>`<div class="track-step ${i<=activeStep?'done':''}"><div class="track-dot"></div><div class="track-label">${s}</div></div>`).join('')}
+        </div>
+      </div>`;
+  });
+}
+
+// ===== B2B / Bulk inquiry form =====
+function initB2BForm(){
+  const form = document.getElementById('b2bForm');
+  if(!form) return;
+  form.addEventListener('submit', e=>{
+    e.preventDefault();
+    form.style.display = 'none';
+    document.getElementById('b2bSuccess').style.display = 'block';
+  });
+}
+
+
+// ===== WhatsApp chat widget =====
+const WA_NUMBER = '919940338486'; // store's WhatsApp number in international format, no + or spaces
+function initWhatsApp(){
+  const toggle = document.getElementById('waToggle');
+  const panel = document.getElementById('waPanel');
+  const closeBtn = document.getElementById('waClose');
+  const startBtn = document.getElementById('waStartBtn');
+  const bodyEl = document.getElementById('waPanelBody');
+  if(!toggle || !panel || !startBtn) return;
+
+  const setMessage = ()=>{
+    let message = "Hi R. K. Computers! I'd like some help.";
+    const isProductPage = !!document.querySelector('.pd-title');
+
+    if(isProductPage){
+      const id = new URLSearchParams(location.search).get('id');
+      const p = CATALOG.find(x=>x.id===id) || CATALOG[0];
+      const stock = stockInfo(p.stockQty);
+      message = [
+        `Hi R. K. Computers! I have a question about this product:`,
+        ``,
+        `*${p.name}*`,
+        `Brand: ${p.brand}`,
+        `Price: ${money(p.price)}`,
+        `Availability: ${stock.label}`,
+        `Link: ${location.href}`,
+        ``,
+        `Could you help me with it?`
+      ].join('\n');
+      if(bodyEl) bodyEl.textContent = `Got a question about the ${p.name}? Price, stock, specs, compatibility — ask us directly and we'll reply with the details.`;
+    } else if(bodyEl){
+      bodyEl.textContent = "Hi there! Have a question about a product, your order, or need help picking parts? Message us directly on WhatsApp.";
+    }
+    startBtn.href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(message)}`;
+  };
+  setMessage();
+
+  const openPanel = ()=>{
+    panel.classList.add('open');
+    toggle.setAttribute('aria-expanded', 'true');
+  };
+  const closePanel = ()=>{
+    panel.classList.remove('open');
+    toggle.setAttribute('aria-expanded', 'false');
+  };
+  toggle.addEventListener('click', ()=> panel.classList.contains('open') ? closePanel() : openPanel());
+  closeBtn?.addEventListener('click', closePanel);
+  document.addEventListener('click', e=>{
+    if(!e.target.closest('.wa-widget')) closePanel();
+  });
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape') closePanel(); });
+}
+
+document.addEventListener('DOMContentLoaded', ()=>{
+  Cart.updateBadge();
+  Wishlist.updateBadge();
+  initSearch();
+
+  const mobileToggle = document.getElementById('mobileToggle');
+  const mobileNav = document.getElementById('mobileNav');
+  mobileToggle?.addEventListener('click', ()=> {
+    mobileNav?.classList.toggle('open');
+    mobileToggle.classList.toggle('active');
+    mobileToggle.setAttribute('aria-expanded', mobileNav?.classList.contains('open') ? 'true' : 'false');
+  });
+  mobileNav?.querySelectorAll('a').forEach(a=>{
+    a.addEventListener('click', ()=>{ mobileNav.classList.remove('open'); mobileToggle?.classList.remove('active'); });
+  });
+
+  // Shop page: full catalog grid render if placeholder exists
+  if(document.getElementById('shopGrid')){
+    renderGrid('shopGrid', CATALOG);
+    initFiltering();
+  }
+  // Home page top picks
+  if(document.getElementById('topPicksGrid')){
+    renderGrid('topPicksGrid', CATALOG.slice(0,4));
+  }
+
+  bindProductGridEvents(document);
+  initProductDetails();
+  renderCartPage();
+  renderCheckoutPage();
+  renderOrderConfirmation();
+  renderWishlistPage();
+  initBuilder();
+  renderGuideList();
+  renderGuideDetail();
+  renderAccountPage();
+  initAuthForms();
+  renderComparePage();
+  initTrackOrder();
+  initB2BForm();
+  Compare.updateBar();
+  syncCompareToggles();
+  initWhatsApp();
+  initNewsletter();
+  renderSetupsPage();
+
+  // Re-bind after any dynamic render (grid/related products use bindProductGridEvents already called above,
+  // but re-run once more after product-details related grid renders asynchronously in same tick)
+  bindProductGridEvents(document);
+});
+
+</script>
+</body>
+</html>
