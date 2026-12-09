@@ -216,6 +216,27 @@ async function runStep1() {
     if (r10.ok && Array.isArray(r10.data) && r10.data.length) add('crit', 'Visitors can read coupon codes', 'Your discount codes are public.', ORD_FIX);
     else add('pass', 'Coupon codes are private', 'Visitors can only test a code at checkout. This is correct.');
   }
+  // ---- Product content: details, real reviews, photo storage (optional until you run supabase-content.sql) ----
+  const CON_FIX = 'open Supabase → <b>SQL Editor</b>, paste the whole <code>supabase-content.sql</code> file and press <b>Run</b>, then check again.';
+  const c1 = await api('GET', '/rest/v1/products?select=warranty&limit=1');
+  if (!c1.ok) {
+    add('warn', 'Product content is not set up yet', 'Photos, product details and real reviews need one more script.', CON_FIX);
+  } else {
+    add('pass', 'Product details are set up', 'Warranty, highlights and specifications can be edited per product.');
+    const c2 = await api('POST', '/rest/v1/rpc/submit_review', { body: { p_product: 'x', p_name: '', p_email: '', p_rating: 5, p_body: '' } });
+    if (c2.status === 404 || ['PGRST202', '42883'].includes(code(c2))) add('fail', 'Reviews are not set up', 'The review function is missing.', CON_FIX);
+    else if (/name/i.test(msg(c2))) add('pass', 'Review form works', 'The review function is installed and checks its input (an empty test review was refused; nothing was created).');
+    else add('warn', 'Review form answered unexpectedly', esc(msg(c2)), CON_FIX);
+    const c3 = await api('GET', '/rest/v1/reviews?select=email&limit=1');
+    if (c3.ok) add('crit', 'Visitors can read reviewers\' emails', 'The private email column of reviews is public.', CON_FIX);
+    else add('pass', 'Reviewer emails are private', 'Visitors cannot read the email column. This is correct.');
+    try {
+      const c4 = await fetch(S.url + '/storage/v1/object/public/product-images/connection-check-probe.png', { headers: { apikey: S.key } });
+      const t4 = await c4.text();
+      if (/bucket not found/i.test(t4)) add('fail', 'Photo storage is missing', 'The product-images bucket does not exist, so photos cannot be uploaded.', CON_FIX);
+      else add('pass', 'Photo storage is ready', 'The product-images bucket exists. You can upload product photos from the admin.');
+    } catch (e) { add('warn', 'Could not check photo storage', 'Your browser could not reach the storage service.'); }
+  }
   finish();
 }
 function finish() {

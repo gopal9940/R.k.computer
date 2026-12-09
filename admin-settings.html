@@ -334,6 +334,21 @@ td.num, th.num{text-align:right;}
           </form>
         </div>
         <div class="panel">
+          <h3 style="margin-bottom:4px">Product page &amp; banner</h3>
+          <p class="muted" style="font-size:13px;margin-bottom:14px">Text shown on every product page and in the top banner of the website.</p>
+          <form id="pageForm" novalidate>
+            <div class="login-err" id="pageErr" role="alert" hidden></div>
+            <div class="field"><label for="setBanner">Top banner text</label><input class="in" id="setBanner" maxlength="160"><div class="hint">Leave empty to hide the banner.</div></div>
+            <div class="field"><label for="setDelivery">Delivery</label><input class="in" id="setDelivery" maxlength="160"></div>
+            <div class="field"><label for="setReturns">Returns</label><input class="in" id="setReturns" maxlength="160"></div>
+            <div class="field"><label for="setWarranty">Default warranty (optional)</label><input class="in" id="setWarranty" maxlength="120" placeholder="Shown when a product has no warranty of its own"></div>
+            <div class="field"><label for="setHighlights">Default highlights (one per line, up to 8)</label><textarea class="in" id="setHighlights" style="min-height:80px"></textarea></div>
+            <div class="field"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="setEmi"> Show an EMI box on product pages</label><div class="hint">Only switch this on if you really offer EMI. It shows an estimate per month.</div></div>
+            <div class="field"><label for="setEmiText">EMI box title</label><input class="in" id="setEmiText" maxlength="80"></div>
+            <button class="btn primary">Save product page text</button>
+          </form>
+        </div>
+        <div class="panel">
           <h3 style="margin-bottom:14px">Profile</h3>
           <form id="nameForm">
             <div class="field"><label for="setName">Your name</label><input class="in" id="setName" maxlength="40"></div>
@@ -576,10 +591,10 @@ function sampleOrders() {
   return out.sort((a, b) => new Date(b.date) - new Date(a.date));
 }
 const Data = {
-  _cat: [], _snap: {}, _news: [], _notify: [], _orders: [], _settings: { freeOver: 2000, ship: 249, gst: 18 }, _q: Promise.resolve(),
+  _cat: [], _snap: {}, _news: [], _notify: [], _orders: [], _reviews: [], _settings: { freeOver: 2000, ship: 249, gst: 18 }, _q: Promise.resolve(),
   // Loads products, subscribers and restock requests from your Supabase database
   async load() {
-    const [p, n, r, o, st] = await RKLive.admin.loadAll();
+    const [p, n, r, o, st, rv] = await RKLive.admin.loadAll();
     if (p.expired || p.status === 401) { Auth.logout(); location.replace('admin-login.html'); throw new Error('signed out'); }
     if (!p.ok) throw new Error(RKLive.errMsg(p));
     const known = DEFAULT_CATALOG.map(x => x.id), rank = id => known.indexOf(id);
@@ -596,7 +611,10 @@ const Data = {
       address: [x.address, x.city, x.state, x.pin_code].filter(Boolean).join(', '), sample: false
     }));
     const s0 = st.ok && Array.isArray(st.data) && st.data[0] ? st.data[0] : {};
-    this._settings = { freeOver: s0.free_shipping_over ?? 2000, ship: s0.shipping_fee ?? 249, gst: s0.gst_percent != null ? Number(s0.gst_percent) : 18 };
+    this._settings = { freeOver: s0.free_shipping_over ?? 2000, ship: s0.shipping_fee ?? 249, gst: s0.gst_percent != null ? Number(s0.gst_percent) : 18,
+      bannerText: s0.banner_text ?? '', deliveryText: s0.delivery_text ?? '', returnsText: s0.returns_text ?? '', defaultWarranty: s0.default_warranty ?? '',
+      defaultHighlights: Array.isArray(s0.default_highlights) ? s0.default_highlights : [], emiEnabled: !!s0.emi_enabled, emiText: s0.emi_text ?? '' };
+    this._reviews = rv.ok && Array.isArray(rv.data) ? rv.data : [];
   },
   catalog() { return this._cat.map(p => ({ ...p })); },
   // Called with the full list after every change; only what changed is sent to the database
@@ -634,7 +652,18 @@ const Data = {
   async saveSettings(v) {
     const r = await RKLive.admin.saveSettings(v);
     if (!r.ok) throw new Error(RKLive.errMsg(r));
-    this._settings = { ...v };
+    this._settings = { ...this._settings, ...v };
+  },
+  reviews() { return this._reviews.slice(); },
+  async setReviewStatus(id, status) {
+    const r = await RKLive.admin.setReviewStatus(id, status);
+    if (!r.ok) throw new Error(RKLive.errMsg(r));
+    const x = this._reviews.find(v => v.id === id); if (x) x.status = status;
+  },
+  async deleteReview(id) {
+    const r = await RKLive.admin.deleteReview(id);
+    if (!r.ok) throw new Error(RKLive.errMsg(r));
+    this._reviews = this._reviews.filter(v => v.id !== id);
   },
   newsletter() { return { sample: false, list: this._news.map(x => x.email) }; },
   notifyRequests() { return { sample: false, list: this._notify.map(x => ({ productId: x.product_id, email: x.email, date: x.created_at })) }; }
@@ -881,55 +910,99 @@ function initProducts() {
   stockSel.addEventListener('change', () => { state.stock = stockSel.value; render(); });
 
   const form = p => {
-    const v = p || { name: '', brand: '', cat: Data.categories()[0] || '', price: '', was: '', stockQty: 10, rating: 4.5, reviewCount: 0, img: '', desc: '' };
+    const v = p || { name: '', brand: '', cat: Data.categories()[0] || '', price: '', was: '', stockQty: 10, desc: '', warranty: '', highlights: [], specs: [] };
     return '<div class="field"><label for="fName">Product name</label><input class="in" id="fName" value="' + esc(v.name) + '"><div class="err" data-err="name"></div></div>' +
       '<div class="row2"><div class="field"><label for="fBrand">Brand</label><input class="in" id="fBrand" value="' + esc(v.brand) + '"><div class="err" data-err="brand"></div></div>' +
       '<div class="field"><label for="fCat">Category</label><input class="in" id="fCat" list="catList" value="' + esc(v.cat) + '"><datalist id="catList">' + Data.categories().map(c => '<option value="' + esc(c) + '">').join('') + '</datalist><div class="hint">Pick one or type a new category.</div><div class="err" data-err="cat"></div></div></div>' +
       '<div class="row3"><div class="field"><label for="fPrice">Price (₹)</label><input class="in" id="fPrice" inputmode="numeric" value="' + esc(v.price) + '"><div class="err" data-err="price"></div></div>' +
       '<div class="field"><label for="fWas">Original price (₹)</label><input class="in" id="fWas" inputmode="numeric" value="' + esc(v.was) + '"><div class="err" data-err="was"></div></div>' +
       '<div class="field"><label for="fStock">Stock quantity</label><input class="in" id="fStock" inputmode="numeric" value="' + esc(v.stockQty) + '"><div class="err" data-err="stock"></div></div></div>' +
-      '<div class="row2"><div class="field"><label for="fRating">Rating (0–5)</label><input class="in" id="fRating" inputmode="decimal" value="' + esc(v.rating) + '"><div class="err" data-err="rating"></div></div>' +
-      '<div class="field"><label for="fReviews">Number of reviews</label><input class="in" id="fReviews" inputmode="numeric" value="' + esc(v.reviewCount) + '"><div class="err" data-err="reviews"></div></div></div>' +
-      '<div class="field"><label for="fImg">Image URL</label><input class="in" id="fImg" value="' + esc(v.img) + '" placeholder="https://…"><div class="err" data-err="img"></div></div>' +
-      '<div class="field"><label for="fDesc">Description</label><textarea class="in" id="fDesc" maxlength="220">' + esc(v.desc) + '</textarea></div>';
+      '<div class="field"><label>Photos <span class="muted" style="font-weight:400">(the first one is the main photo)</span></label><div id="photoList" style="display:flex;gap:10px;flex-wrap:wrap;margin:6px 0"></div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="btn outline" id="photoAdd">Upload photo</button><input type="file" id="photoFile" accept="image/jpeg,image/png,image/webp" multiple hidden>' +
+      '<input class="in" id="fImgUrl" placeholder="…or paste an image link (https://…)" style="flex:1;min-width:180px"><button type="button" class="btn outline" id="photoUrlAdd">Add link</button></div>' +
+      '<div class="hint" id="photoMsg">Up to 4 photos (JPG, PNG or WebP). They are shrunk automatically.</div><div class="err" data-err="img"></div></div>' +
+      '<div class="field"><label for="fDesc">Description</label><textarea class="in" id="fDesc" maxlength="220">' + esc(v.desc) + '</textarea></div>' +
+      '<div class="field"><label for="fWarranty">Warranty <span class="muted" style="font-weight:400">(optional)</span></label><input class="in" id="fWarranty" maxlength="120" value="' + esc(v.warranty) + '" placeholder="e.g. 1 year manufacturer warranty"><div class="hint">Leave empty to use the store-wide warranty text from Settings.</div></div>' +
+      '<div class="field"><label for="fHighlights">Highlights <span class="muted" style="font-weight:400">(one per line, up to 8)</span></label><textarea class="in" id="fHighlights" placeholder="Free installation guide&#10;GST invoice included">' + esc((v.highlights || []).join('\n')) + '</textarea><div class="hint">Shown with ticks under the price. Leave empty to use the store defaults from Settings.</div><div class="err" data-err="highlights"></div></div>' +
+      '<div class="field"><label for="fSpecs">Specifications <span class="muted" style="font-weight:400">(one per line as Label: value)</span></label><textarea class="in" id="fSpecs" style="min-height:90px" placeholder="Socket: AM5&#10;Cores: 8">' + esc((v.specs || []).map(s => s.label + ': ' + s.value).join('\n')) + '</textarea><div class="hint">Shown in the details table on the product page.</div><div class="err" data-err="specs"></div></div>' +
+      '<div class="hint">Star ratings come from real customer reviews that you approve in Customers → Reviews.</div>';
   };
   const validate = root => {
     const g = id => $('#' + id, root).value.trim(), errs = {};
-    const name = g('fName'), brand = g('fBrand'), cat = g('fCat'), img = g('fImg');
-    const price = Number(g('fPrice')), was = g('fWas') === '' ? NaN : Number(g('fWas')), stock = Number(g('fStock')), rating = Number(g('fRating')), reviews = g('fReviews') === '' ? 0 : Number(g('fReviews'));
+    const name = g('fName'), brand = g('fBrand'), cat = g('fCat');
+    const price = Number(g('fPrice')), was = g('fWas') === '' ? NaN : Number(g('fWas')), stock = Number(g('fStock'));
     if (name.length < 3) errs.name = 'Enter a product name (3+ characters).';
     if (!brand) errs.brand = 'Enter a brand.';
     if (!cat) errs.cat = 'Choose or type a category.';
     if (!(price > 0) || !Number.isInteger(price)) errs.price = 'Enter a whole-number price above 0.';
     if (g('fWas') !== '' && (!(was >= price))) errs.was = 'Must be the same as or higher than the price.';
     if (!Number.isInteger(stock) || stock < 0 || g('fStock') === '') errs.stock = 'Enter a whole number, 0 or more.';
-    if (!(rating >= 0 && rating <= 5) || g('fRating') === '') errs.rating = 'Enter a rating from 0 to 5.';
-    if (!Number.isInteger(reviews) || reviews < 0) errs.reviews = 'Enter a whole number, 0 or more.';
-    if (img && !/^https?:\/\//i.test(img)) errs.img = 'Image link must start with http:// or https://';
-    return { errs, value: { name, brand, cat, price, was: isNaN(was) ? Math.round(price * 1.15) : was, stockQty: stock, rating: Math.round(rating * 10) / 10, reviewCount: reviews, img, desc: $('#fDesc', root).value.trim() } };
+    const highlights = $('#fHighlights', root).value.split('\n').map(x => x.trim()).filter(Boolean);
+    if (highlights.length > 8) errs.highlights = 'Use at most 8 highlights.';
+    else if (highlights.some(x => x.length > 100)) errs.highlights = 'Keep each highlight under 100 characters.';
+    const specs = []; let specErr = '';
+    $('#fSpecs', root).value.split('\n').map(x => x.trim()).filter(Boolean).forEach(line => {
+      const k = line.indexOf(':');
+      if (k < 1 || !line.slice(k + 1).trim()) { specErr = 'Each line needs a label, a colon and a value, like Socket: AM5.'; return; }
+      const label = line.slice(0, k).trim(), value = line.slice(k + 1).trim();
+      if (label.length > 40 || value.length > 120) specErr = 'Keep labels under 40 and values under 120 characters.';
+      specs.push({ label, value });
+    });
+    if (!specErr && specs.length > 25) specErr = 'Use at most 25 specification lines.';
+    if (specErr) errs.specs = specErr;
+    return { errs, value: { name, brand, cat, price, was: isNaN(was) ? Math.round(price * 1.15) : was, stockQty: stock, desc: $('#fDesc', root).value.trim(), warranty: g('fWarranty'), highlights, specs } };
   };
   const openForm = existing => {
     openModal({ title: existing ? 'Edit product' : 'Add product', wide: true, body: form(existing),
       footer: '<button class="btn outline" data-cancel>Cancel</button><button class="btn primary" data-save>' + (existing ? 'Save changes' : 'Add product') + '</button>',
       onMount: ({ body, foot, close }) => {
         $('#fName', body).focus();
+        // ---- photos ----
+        let imgs = ((existing && existing.gallery && existing.gallery.length) ? existing.gallery : (existing && existing.img ? [existing.img] : [])).filter(u => u && u !== RKLive.placeholder).slice(0, 4);
+        let busy = 0;
+        const photoBox = $('#photoList', body), msg = $('#photoMsg', body);
+        const drawPhotos = () => {
+          photoBox.innerHTML = imgs.length ? imgs.map((u, i) => '<div style="position:relative;width:76px;height:76px;border:1px solid rgba(255,255,255,.18);border-radius:10px;overflow:hidden;background:#fff"><img src="' + esc(u) + '" alt="" style="width:100%;height:100%;object-fit:contain">' +
+            (i === 0 ? '<span style="position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.65);color:#fff;font-size:10px;text-align:center;padding:1px 0">Main</span>' : '') +
+            '<button type="button" data-rm="' + i + '" aria-label="Remove photo" style="position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;cursor:pointer;line-height:1">×</button></div>').join('')
+            : '<div class="hint">No photos yet. Shoppers will see a "Photo coming soon" picture.</div>';
+        };
+        photoBox.addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b) { imgs.splice(Number(b.dataset.rm), 1); drawPhotos(); } });
+        $('#photoAdd', body).addEventListener('click', () => $('#photoFile', body).click());
+        $('#photoFile', body).addEventListener('change', async e => {
+          const files = Array.from(e.target.files || []); e.target.value = '';
+          for (const f of files) {
+            if (imgs.length >= 4) { msg.textContent = 'You can add up to 4 photos.'; break; }
+            busy++; msg.textContent = 'Uploading ' + f.name + '…';
+            const r = await RKLive.admin.uploadImage(f);
+            busy--;
+            if (r.ok) { imgs.push(r.url); msg.textContent = 'Photo added.'; drawPhotos(); } else { msg.textContent = 'Could not upload: ' + r.message; }
+          }
+        });
+        $('#photoUrlAdd', body).addEventListener('click', () => {
+          const u = $('#fImgUrl', body).value.trim();
+          if (!/^https:\/\/\S+$/i.test(u)) { msg.textContent = 'Paste a full image link starting with https://'; return; }
+          if (imgs.length >= 4) { msg.textContent = 'You can add up to 4 photos.'; return; }
+          imgs.push(u); $('#fImgUrl', body).value = ''; msg.textContent = 'Link added.'; drawPhotos();
+        });
+        drawPhotos();
         $('[data-cancel]', foot).addEventListener('click', close);
         $('[data-save]', foot).addEventListener('click', () => {
+          if (busy) { msg.textContent = 'Please wait for the photo to finish uploading.'; return; }
           const { errs, value } = validate(body);
           $$('[data-err]', body).forEach(el => { el.textContent = errs[el.dataset.err] || ''; });
           $$('.in', body).forEach(el => el.classList.remove('bad'));
-          const map = { name: 'fName', brand: 'fBrand', cat: 'fCat', price: 'fPrice', was: 'fWas', stock: 'fStock', rating: 'fRating', reviews: 'fReviews', img: 'fImg' };
+          const map = { name: 'fName', brand: 'fBrand', cat: 'fCat', price: 'fPrice', was: 'fWas', stock: 'fStock', highlights: 'fHighlights', specs: 'fSpecs' };
           Object.keys(errs).forEach(k => $('#' + map[k], body).classList.add('bad'));
           if (Object.keys(errs).length) { $('#' + map[Object.keys(errs)[0]], body).focus(); return; }
+          const img = imgs[0] || RKLive.placeholder, gallery = imgs.length ? imgs.slice() : [RKLive.placeholder];
           if (existing) {
             const i = list.findIndex(p => p.id === existing.id);
-            const img = value.img || existing.img;
-            list[i] = { ...existing, ...value, img, gallery: existing.img === img ? existing.gallery : [img, img, img] };
+            list[i] = { ...existing, ...value, img, gallery };
             toast('Saved ' + value.name);
           } else {
             let id = slugify(value.name), k = 2; while (list.some(p => p.id === id)) id = slugify(value.name) + '-' + k++;
-            const img = value.img || 'https://codervent.com/fobia/demo/ltr/assets/images/products/12.png';
-            list.unshift({ id, ...value, img, gallery: [img, img, img] });
+            list.unshift({ id, ...value, rating: 0, reviewCount: 0, img, gallery });
             toast('Added ' + value.name);
           }
           persist(); fillCats(); render(); close();
@@ -957,7 +1030,7 @@ function initProducts() {
 // ---------- customers ----------
 function initCustomers() {
   const orders = Data.orders(), notify = Data.notifyRequests();
-  const tabs = $$('.tab'), panes = { customers: $('#tabCustomers'), news: $('#tabNews'), notify: $('#tabNotify') };
+  const tabs = $$('.tab'), panes = { customers: $('#tabCustomers'), news: $('#tabNews'), notify: $('#tabNotify'), reviews: $('#tabReviews') };
   const sampleNote = '<div class="banner" style="margin-bottom:14px"><span>Showing sample data. Nothing real has been collected in this browser yet.</span></div>';
   const byCust = {};
   orders.list.forEach(o => { const k = (o.customerEmail || o.customerName).toLowerCase(); (byCust[k] = byCust[k] || { name: o.customerName, email: o.customerEmail, orders: 0, spent: 0, last: 0 }); const c = byCust[k]; c.orders++; if (o.status !== 'Cancelled') c.spent += o.total; c.last = Math.max(c.last, new Date(o.date).getTime()); });
@@ -968,12 +1041,30 @@ function initCustomers() {
     const nl = Data.newsletter();
     panes.news.innerHTML = (nl.sample ? sampleNote : '') + '<div class="table-wrap"><table><thead><tr><th>Email</th><th class="num"></th></tr></thead><tbody>' +
       (nl.list.length ? nl.list.map(em => '<tr><td>' + esc(em) + '</td><td class="num">' + (nl.sample ? '' : '<button class="btn danger sm" data-unsub="' + esc(em) + '">Remove</button>') + '</td></tr>').join('') : '<tr><td colspan="2"><div class="empty">No subscribers yet.</div></td></tr>') + '</tbody></table></div>';
+    panes.reviews.innerHTML = (() => {
+      const rv = Data.reviews(), nameOf = id => { const p = Data.catalog().find(x => x.id === id); return p ? p.name : id; };
+      const badge = s => '<span class="badge ' + (s === 'approved' ? 'ok' : s === 'rejected' ? 'bad' : 'warn') + '">' + (s === 'approved' ? 'Approved' : s === 'rejected' ? 'Rejected' : 'Pending') + '</span>';
+      return '<div class="table-wrap"><table><thead><tr><th>Product</th><th>Reviewer</th><th>Rating</th><th>Review</th><th>Status</th><th class="num"></th></tr></thead><tbody>' +
+        (rv.length ? rv.map(r => '<tr><td>' + esc(nameOf(r.product_id)) + '</td><td><b>' + esc(r.name) + '</b>' + (r.verified ? ' <span class="muted" style="font-size:11px">✓ verified buyer</span>' : '') + '<div class="muted" style="font-size:11.5px">' + esc(r.email) + '</div></td><td>' + '★'.repeat(r.rating) + '<span class="muted">' + '★'.repeat(5 - r.rating) + '</span></td><td style="max-width:320px;white-space:normal">' + esc(r.body) + '</td><td>' + badge(r.status) + '</td><td class="num" style="white-space:nowrap">' +
+          (r.status !== 'approved' ? '<button class="btn primary sm" data-rv-approve="' + r.id + '">Approve</button> ' : '') + (r.status === 'pending' ? '<button class="btn outline sm" data-rv-reject="' + r.id + '">Reject</button> ' : '') + (r.status === 'approved' ? '<button class="btn outline sm" data-rv-reject="' + r.id + '">Hide</button> ' : '') + '<button class="btn danger sm" data-rv-del="' + r.id + '">Delete</button></td></tr>').join('')
+          : '<tr><td colspan="6"><div class="empty">No reviews yet. Customers can leave one on any product page; it appears on the shop only after you approve it here.</div></td></tr>') + '</tbody></table></div>';
+    })();
+    const pend = Data.reviews().filter(r => r.status === 'pending').length;
+    const rt = $('[data-tab="reviews"]'); if (rt) rt.textContent = pend ? 'Reviews (' + pend + ' new)' : 'Reviews';
     panes.notify.innerHTML = (notify.sample ? sampleNote : '') + '<div class="table-wrap"><table><thead><tr><th>Product</th><th>Email</th><th>Requested</th></tr></thead><tbody>' +
       (notify.list.length ? notify.list.map(n => { const p = DEFAULT_CATALOG.find(x => x.id === n.productId); return '<tr><td>' + esc(p ? p.name : n.productId) + '</td><td>' + esc(n.email) + '</td><td>' + fmtDate(n.date) + '</td></tr>'; }).join('') : '<tr><td colspan="3"><div class="empty">No restock requests yet.</div></td></tr>') + '</tbody></table></div>';
   };
   let active = 'customers';
   const show = k => { active = k; tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === k)); Object.keys(panes).forEach(p => { panes[p].hidden = p !== k; }); };
   tabs.forEach(t => t.addEventListener('click', () => show(t.dataset.tab)));
+  panes.reviews.addEventListener('click', async e => {
+    const a = e.target.closest('[data-rv-approve]'), rj = e.target.closest('[data-rv-reject]'), d = e.target.closest('[data-rv-del]');
+    try {
+      if (a) { await Data.setReviewStatus(Number(a.dataset.rvApprove), 'approved'); draw(); toast('Review approved. It is now on the product page.'); }
+      else if (rj) { await Data.setReviewStatus(Number(rj.dataset.rvReject), 'rejected'); draw(); toast('Review hidden'); }
+      else if (d && await confirmDialog('Delete this review permanently?', 'Delete', true)) { await Data.deleteReview(Number(d.dataset.rvDel)); draw(); toast('Review deleted'); }
+    } catch (err) { toast('Could not update: ' + err.message, 'err'); }
+  });
   panes.news.addEventListener('click', async e => {
     const b = e.target.closest('[data-unsub]'); if (!b) return;
     if (await confirmDialog('Remove ' + b.dataset.unsub + ' from the newsletter list?', 'Remove', true)) {
@@ -1002,6 +1093,18 @@ function initSettings() {
     if (![v.freeOver, v.ship, v.gst].every(Number.isFinite) || v.freeOver < 0 || v.ship < 0) return fail('Enter valid amounts (zero or more).');
     if (v.gst < 0 || v.gst > 40) return fail('GST must be between 0 and 40.');
     try { await Data.saveSettings(v); err.hidden = true; toast('Store settings saved'); } catch (x) { fail('Not saved: ' + x.message); }
+  });
+  const pv = Data.settings();
+  $('#setBanner').value = pv.bannerText ?? ''; $('#setDelivery').value = pv.deliveryText ?? ''; $('#setReturns').value = pv.returnsText ?? ''; $('#setWarranty').value = pv.defaultWarranty ?? '';
+  $('#setHighlights').value = (pv.defaultHighlights || []).join('\n'); $('#setEmi').checked = !!pv.emiEnabled; $('#setEmiText').value = pv.emiText ?? '';
+  $('#pageForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const err = $('#pageErr'), fail = m => { err.textContent = m; err.hidden = false; };
+    const hl = $('#setHighlights').value.split('\n').map(x => x.trim()).filter(Boolean);
+    if (hl.length > 8 || hl.some(x => x.length > 100)) return fail('Use at most 8 highlights, each under 100 characters.');
+    const v = { bannerText: $('#setBanner').value.trim(), deliveryText: $('#setDelivery').value.trim(), returnsText: $('#setReturns').value.trim(), defaultWarranty: $('#setWarranty').value.trim(), defaultHighlights: hl, emiEnabled: $('#setEmi').checked, emiText: $('#setEmiText').value.trim() };
+    if (v.emiEnabled && !v.emiText) return fail('Enter a title for the EMI box, for example: EMI available on cards.');
+    try { await Data.saveSettings(v); err.hidden = true; toast('Product page text saved'); } catch (x) { fail('Not saved: ' + x.message); }
   });
   $('#nameForm').addEventListener('submit', e => { e.preventDefault(); Auth.rename($('#setName').value); $$('[data-admin-name]').forEach(el => { el.textContent = Auth.cred().name; }); const av = $('#adminAvatar'); if (av) av.textContent = initials(Auth.cred().name); toast('Name updated'); });
   $('#pwForm').addEventListener('submit', async e => {

@@ -1075,7 +1075,7 @@ main{ padding-bottom:36px; }
           <button class="btn btn-dark" id="mainNotifySubmit">Notify Me</button>
         </div>
 
-        <div class="emi-box">
+        <div class="emi-box" id="emiBox" style="display:none;">
           <div><div class="emi-label">No-cost EMI available</div><div class="emi-value" id="emiAmount">&#8377;0 / month</div></div>
           <select class="f-control" id="emiTenure" style="margin-left:auto;">
             <option value="3">3 months</option>
@@ -1086,18 +1086,9 @@ main{ padding-bottom:36px; }
           </select>
         </div>
 
-        <div style="font-size:12px; color:var(--muted); display:flex; flex-direction:column; gap:7px; margin-bottom:24px;">
-          <div>&#10003; Cash on delivery available over &#8377;2,000</div>
-          <div>&#10003; 3-year manufacturer warranty</div>
-          <div>&#10003; GST invoice included</div>
-        </div>
+        <div id="pdHighlights" style="font-size:12px; color:var(--muted); display:flex; flex-direction:column; gap:7px; margin-bottom:24px;"></div>
 
-        <table class="spec-table">
-          <tr><td>Category</td><td>Component</td></tr>
-          <tr><td>Warranty</td><td>3 Years Manufacturer Warranty</td></tr>
-          <tr><td>Delivery</td><td>2&ndash;4 business days across India</td></tr>
-          <tr><td>Returns</td><td>7-day easy return if unopened</td></tr>
-        </table>
+        <table class="spec-table" id="pdSpecs"></table>
       </div>
     </div>
 
@@ -1563,22 +1554,6 @@ function starsHTML(rating){
   return out;
 }
 
-// ===== Reviews (generated from a small pool so every product has a few) =====
-const REVIEW_POOL = [
-  { name:"Arjun R.", text:"Exactly as described, arrived well packaged and worked right out of the box." },
-  { name:"Meera S.", text:"Great value for the price. Would buy from R. K. Computers again." },
-  { name:"Karthik V.", text:"Performance matches the listing. Delivery was faster than expected." },
-  { name:"Divya N.", text:"Solid build quality. Had a small doubt and support responded quickly." },
-  { name:"Rahul P.", text:"Does exactly what I needed for my build. No complaints so far." },
-  { name:"Sneha K.", text:"Genuine product with proper invoice. Packaging could be a bit sturdier." }
-];
-function getReviews(product){
-  const seed = product.id.length + product.reviewCount;
-  const picks = [REVIEW_POOL[seed % 6], REVIEW_POOL[(seed+2) % 6], REVIEW_POOL[(seed+4) % 6]];
-  return picks.map((r,i)=>({ ...r, rating: Math.max(3, Math.min(5, Math.round(product.rating) - (i===2?1:0))) }));
-}
-
-
 // ===== Build guides (original content) =====
 const GUIDES = [
   {
@@ -1678,7 +1653,7 @@ function productCardHTML(p){
     <div class="product-body">
       <div class="product-brand">${p.brand}</div>
       <a href="product.html?id=${p.id}" style="color:inherit;"><div class="product-name">${p.name}</div></a>
-      <div class="mini-rating"><span class="stars-sm">${starsHTML(p.rating)}</span><span class="mini-rating-num">${p.rating}</span></div>
+      <div class="mini-rating">${p.reviewCount>0 ? `<span class="stars-sm">${starsHTML(p.rating)}</span><span class="mini-rating-num">${p.rating}</span><span>(${p.reviewCount})</span>` : `<span>No reviews yet</span>`}</div>
       <div class="price-row"><span class="price-now">${money(p.price)}</span><span class="price-was">${money(p.was)}</span></div>
       <div class="product-foot">
         ${stock.canBuy ? `
@@ -1928,7 +1903,8 @@ function initProductDetails(){
   document.querySelector('.pd-gallery-main img').alt = p.name;
   document.querySelectorAll('.pd-thumb').forEach((thumb, i)=>{
     const img = thumb.querySelector('img');
-    img.src = gallery[i % gallery.length];
+    if(i >= gallery.length){ thumb.style.display = 'none'; return; }
+    img.src = gallery[i];
     img.alt = p.name + ' view ' + (i+1);
     thumb.setAttribute('aria-label', 'Show image ' + (i+1) + ' of ' + p.name);
   });
@@ -1940,7 +1916,7 @@ function initProductDetails(){
   if(stockBadge){ stockBadge.textContent = stock.label; stockBadge.className = 'badge pd-stock ' + stock.cls; }
 
   const ratingEl = document.querySelector('.pd-rating');
-  if(ratingEl){ ratingEl.innerHTML = `<span class="stars-sm">${starsHTML(p.rating)}</span><span>${p.rating} &middot; ${p.reviewCount} reviews</span>`; }
+  if(ratingEl){ ratingEl.innerHTML = p.reviewCount>0 ? `<span class="stars-sm">${starsHTML(p.rating)}</span><span>${p.rating} &middot; ${p.reviewCount} review${p.reviewCount===1?'':'s'}</span>` : '<span>No reviews yet</span>'; }
 
   const addBtn = document.querySelector('[data-add-to-cart-main]');
   const notifyBox = document.getElementById('mainNotifyBox');
@@ -1981,6 +1957,8 @@ function initProductDetails(){
   }
 
   initEMI(p.price);
+  renderProductInfo(p);
+  if(window.RKLive && RKLive.onSettings) RKLive.onSettings(()=>renderProductInfo(p));
   renderReviews(p);
 
   renderGrid('relatedProducts', CATALOG.filter(x=>x.cat===p.cat && x.id!==p.id).slice(0,4).length ? CATALOG.filter(x=>x.cat===p.cat && x.id!==p.id).slice(0,4) : CATALOG.filter(x=>x.id!==p.id).slice(0,4));
@@ -2012,60 +1990,82 @@ function initEMI(price){
   render();
 }
 
-// ===== Reviews =====
-function userReviewsKey(id){ return 'cf_reviews_' + id; }
-function getUserReviews(id){
-  try{ return JSON.parse(localStorage.getItem(userReviewsKey(id))) || []; }catch(e){ return []; }
+
+// ===== Product page info: highlights + details table (editable from the admin) =====
+function renderProductInfo(p){
+  const box = document.getElementById('pdHighlights'), table = document.getElementById('pdSpecs'), emi = document.getElementById('emiBox');
+  const S = (window.RKLive && RKLive.store) || {};
+  if(emi){
+    emi.style.display = S.emiEnabled ? '' : 'none';
+    const lbl = emi.querySelector('.emi-label'); if(lbl && S.emiText) lbl.textContent = S.emiText;
+  }
+  if(box){
+    const hl = (p.highlights && p.highlights.length) ? p.highlights : (S.defaultHighlights || []);
+    box.innerHTML = hl.map(t=>`<div>&#10003; ${escHTML(t)}</div>`).join('');
+    box.style.display = hl.length ? 'flex' : 'none';
+  }
+  if(table){
+    const rows = [['Category', p.cat], ['Brand', p.brand]];
+    const w = p.warranty || S.defaultWarranty; if(w) rows.push(['Warranty', w]);
+    (p.specs || []).forEach(s=>{ if(s && s.label && s.value) rows.push([s.label, s.value]); });
+    if(S.deliveryText) rows.push(['Delivery', S.deliveryText]);
+    if(S.returnsText) rows.push(['Returns', S.returnsText]);
+    table.innerHTML = rows.map(r=>`<tr><td>${escHTML(r[0])}</td><td>${escHTML(r[1])}</td></tr>`).join('');
+  }
 }
-function addUserReview(id, review){
-  const list = getUserReviews(id);
-  list.unshift(review);
-  try{ localStorage.setItem(userReviewsKey(id), JSON.stringify(list)); }catch(e){}
-}
-function renderReviews(product){
+
+// ===== Reviews (real customer reviews; they appear after the shop owner approves them) =====
+function escHTML(x){ return String(x==null?'':x).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+async function renderReviews(product){
   const root = document.getElementById('reviewsRoot');
   if(!root) return;
-  const seeded = getReviews(product);
-  const userAdded = getUserReviews(product.id);
-  const all = [...userAdded, ...seeded];
-  const avg = (all.reduce((s,r)=>s+r.rating,0) / all.length).toFixed(1);
-
+  root.innerHTML = '<div style="font-size:13px; color:var(--muted); padding:8px 0;">Loading reviews…</div>';
+  const res = window.RKLive ? await RKLive.getReviews(product.id) : { ok:false };
+  const list = res.ok ? res.list : [];
+  const avg = list.length ? (list.reduce((s,r)=>s+r.rating,0) / list.length) : 0;
   root.innerHTML = `
     <div class="review-summary">
-      <div class="review-avg"><div class="review-avg-num">${avg}</div><div class="stars-sm">${starsHTML(parseFloat(avg))}</div><div class="review-avg-count">${all.length} reviews</div></div>
+      ${list.length
+        ? `<div class="review-avg"><div class="review-avg-num">${avg.toFixed(1)}</div><div class="stars-sm">${starsHTML(avg)}</div><div class="review-avg-count">${list.length} review${list.length===1?'':'s'}</div></div>`
+        : `<div style="font-size:13.5px; color:var(--muted);">${res.ok ? 'No reviews yet. Be the first to review this product.' : "Reviews couldn't be loaded right now."}</div>`}
       <button class="btn btn-outline" id="writeReviewBtn">Write a Review</button>
     </div>
     <div class="review-form" id="reviewForm" style="display:none;">
       <div class="f-row">
-        <div class="f-group"><label class="f-label">Your Name</label><input class="f-control" id="rvName" placeholder="Your name"></div>
-        <div class="f-group"><label class="f-label">Rating</label>
-          <select class="f-control" id="rvRating"><option value="5">5 &ndash; Excellent</option><option value="4">4 &ndash; Good</option><option value="3">3 &ndash; Average</option><option value="2">2 &ndash; Poor</option><option value="1">1 &ndash; Bad</option></select>
-        </div>
+        <div class="f-group"><label class="f-label">Your Name</label><input class="f-control" id="rvName" maxlength="60" placeholder="Shown with your review"></div>
+        <div class="f-group"><label class="f-label">Email (kept private)</label><input class="f-control" id="rvEmail" type="email" placeholder="Never shown publicly"></div>
       </div>
-      <div class="f-group"><label class="f-label">Your Review</label><textarea class="f-control" id="rvText" placeholder="Share your experience with this product"></textarea></div>
+      <div class="f-group"><label class="f-label">Rating</label>
+        <select class="f-control" id="rvRating"><option value="5">5 &ndash; Excellent</option><option value="4">4 &ndash; Good</option><option value="3">3 &ndash; Average</option><option value="2">2 &ndash; Poor</option><option value="1">1 &ndash; Bad</option></select>
+      </div>
+      <div class="f-group"><label class="f-label">Your Review</label><textarea class="f-control" id="rvText" maxlength="1000" placeholder="Share your experience with this product"></textarea></div>
+      <div id="rvMsg" role="alert" style="display:none; font-size:13px; margin-bottom:10px;"></div>
       <button class="btn btn-primary" id="submitReviewBtn">Submit Review</button>
+      <div style="font-size:11.5px; color:var(--muted); margin-top:8px;">Reviews are checked by our team before they appear.</div>
     </div>
     <div class="review-list">
-      ${all.map(r=>`
+      ${list.map(r=>`
         <div class="review-card">
           <div class="review-card-head">
-            <div class="review-avatar">${(r.name||'?').charAt(0)}</div>
-            <div><div class="review-name">${r.name}</div><div class="stars-sm">${starsHTML(r.rating)}</div></div>
+            <div class="review-avatar">${escHTML((r.name||'?').charAt(0).toUpperCase())}</div>
+            <div><div class="review-name">${escHTML(r.name)}${r.verified ? ' <span style="font-size:11px; color:var(--success); font-weight:600;">&#10003; Verified buyer</span>' : ''}</div><div class="stars-sm">${starsHTML(r.rating)}</div></div>
           </div>
-          <p class="review-text">${r.text}</p>
+          <p class="review-text">${escHTML(r.body)}</p>
         </div>`).join('')}
     </div>`;
 
   document.getElementById('writeReviewBtn')?.addEventListener('click', ()=>{
     document.getElementById('reviewForm').style.display = 'block';
   });
-  document.getElementById('submitReviewBtn')?.addEventListener('click', ()=>{
-    const name = document.getElementById('rvName').value.trim() || 'Anonymous';
-    const rating = parseInt(document.getElementById('rvRating').value, 10);
-    const text = document.getElementById('rvText').value.trim();
-    if(!text) return;
-    addUserReview(product.id, { name, rating, text });
-    renderReviews(product);
+  document.getElementById('submitReviewBtn')?.addEventListener('click', async ()=>{
+    const btn = document.getElementById('submitReviewBtn'), msg = document.getElementById('rvMsg');
+    const show = (t, ok)=>{ msg.textContent = t; msg.style.display = 'block'; msg.style.color = ok ? 'var(--success)' : 'var(--primary-dark)'; };
+    btn.disabled = true; show('Sending…', true);
+    const r = window.RKLive ? await RKLive.submitReview(product.id, document.getElementById('rvName').value, document.getElementById('rvEmail').value, parseInt(document.getElementById('rvRating').value,10), document.getElementById('rvText').value)
+                            : { ok:false, message:'The store connection is missing. Please try again later.' };
+    btn.disabled = false;
+    if(!r.ok) return show(r.message, false);
+    document.getElementById('reviewForm').innerHTML = '<div style="font-size:14px; font-weight:600; color:var(--success); padding:8px 0;">Thank you! Your review was received and will appear once it has been approved.</div>';
   });
 }
 
@@ -2818,7 +2818,7 @@ function renderComparePage(){
     { label:'You save', get:p=>`${money(p.was-p.price)} <span class="compare-sub">(${Math.round((1-p.price/p.was)*100)}% off ${money(p.was)})</span>` },
     { label:'Brand', get:p=>p.brand },
     { label:'Category', get:p=>p.cat },
-    { label:'Rating', get:p=>`${p.rating} / 5 <span class="compare-sub">(${p.reviewCount} reviews)</span>${badge(p.rating===maxRating, 'Top rated')}` },
+    { label:'Rating', get:p=>p.reviewCount>0 ? `${p.rating} / 5 <span class="compare-sub">(${p.reviewCount} reviews)</span>${badge(p.rating===maxRating && maxRating>0, 'Top rated')}` : '<span class="compare-sub">No reviews yet</span>' },
     { label:'Availability', get:p=>{ const s = stockInfo(p.stockQty); return `<span class="compare-stock ${s.cls}">${s.label}</span>`; } },
     { label:'About', get:p=>`<span class="compare-desc">${p.desc}</span>` }
   ];

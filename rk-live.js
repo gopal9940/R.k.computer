@@ -20,6 +20,18 @@
   var CACHE_KEY = 'rk_live_catalog_v1';
   var SESSION_KEY = 'rk_sb';
 
+  /* ---------- clean placeholder for any photo that is missing or fails to load ---------- */
+  var PLACEHOLDER = 'data:image/svg+xml,' + encodeURIComponent(
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'><rect width='400' height='400' fill='#eceffc'/>" +
+    "<g fill='none' stroke='#9aa0c8' stroke-width='10' stroke-linecap='round' stroke-linejoin='round'><rect x='110' y='125' width='180' height='125' rx='14'/><path d='M170 290h60M200 250v40'/></g>" +
+    "<text x='200' y='345' font-family='sans-serif' font-size='22' text-anchor='middle' fill='#9aa0c8'>Photo coming soon</text></svg>");
+  if (typeof document !== 'undefined') {
+    document.addEventListener('error', function (e) {
+      var t = e.target;
+      if (t && t.tagName === 'IMG' && t.src !== PLACEHOLDER && !t.getAttribute('data-rkfb')) { t.setAttribute('data-rkfb', '1'); t.src = PLACEHOLDER; }
+    }, true);
+  }
+
   /* ---------- tiny REST helper (no library needed) ---------- */
   function req(method, path, o) {
     o = o || {};
@@ -49,27 +61,33 @@
 
   /* ---------- row <-> product mapping ---------- */
   function fromRow(r) {
-    var img = r.image || '';
+    var img = r.image || PLACEHOLDER;
+    var gal = Array.isArray(r.gallery) ? r.gallery.filter(Boolean) : [];
     return {
       id: r.id, name: r.name, brand: r.brand, cat: r.category,
       price: Number(r.price), was: Number(r.original_price), img: img,
       stockQty: Number(r.stock_qty), rating: Number(r.rating), reviewCount: Number(r.review_count),
-      gallery: (Array.isArray(r.gallery) && r.gallery.length) ? r.gallery : [img, img, img],
+      gallery: gal.length ? gal : [img],
       desc: r.description || '',
+      warranty: r.warranty || '',
+      highlights: Array.isArray(r.highlights) ? r.highlights : [],
+      specs: Array.isArray(r.specs) ? r.specs : [],
       _hidden: r.is_active === false ? true : undefined
     };
   }
   function toRow(p) {
+    // rating and review_count are NOT sent: the database calculates them from approved reviews
     return {
       id: p.id, name: p.name, brand: p.brand, category: p.cat,
-      price: p.price, original_price: p.was, image: p.img || '',
-      gallery: p.gallery || [], stock_qty: p.stockQty, rating: p.rating,
-      review_count: p.reviewCount || 0, description: p.desc || '', is_active: !p._hidden
+      price: p.price, original_price: p.was, image: p.img === PLACEHOLDER ? '' : (p.img || ''),
+      gallery: (p.gallery || []).filter(function (x) { return x && x !== PLACEHOLDER; }), stock_qty: p.stockQty,
+      description: p.desc || '', warranty: p.warranty || '',
+      highlights: p.highlights || [], specs: p.specs || [], is_active: !p._hidden
     };
   }
   function sigOf(list) {
     return JSON.stringify((list || []).map(function (p) {
-      return [p.id, p.name, p.brand, p.cat, p.price, p.was, p.img, p.stockQty, p.rating, p.reviewCount, p.desc, (p.gallery || []).join('|')];
+      return [p.id, p.name, p.brand, p.cat, p.price, p.was, p.img, p.stockQty, p.rating, p.reviewCount, p.desc, (p.gallery || []).join('|'), p.warranty || '', JSON.stringify(p.highlights || []), JSON.stringify(p.specs || [])];
     }));
   }
 
@@ -79,13 +97,28 @@
   var live = { base: [], catalog: null, sig: '', started: false, lastFetch: 0 };
   var SETTINGS_KEY = 'rk_live_settings_v1';
   // shipping + GST used for the cart/checkout estimate (the database does the real calculation)
-  var store = { freeOver: 2000, ship: 249, gst: 18 };
-  try { var cs = JSON.parse(localStorage.getItem(SETTINGS_KEY)); if (cs && isFinite(cs.freeOver) && isFinite(cs.ship) && isFinite(cs.gst)) { store.freeOver = +cs.freeOver; store.ship = +cs.ship; store.gst = +cs.gst; } } catch (e) { /* defaults */ }
+  var store = { freeOver: 2000, ship: 249, gst: 18, deliveryText: '2–4 business days across India', returnsText: '7-day easy return if unopened',
+                defaultWarranty: '', defaultHighlights: ['Cash on delivery available', 'GST invoice included'], emiEnabled: false, emiText: 'No-cost EMI available', bannerText: null };
+  var settingsListeners = [];
+  try { var cs = JSON.parse(localStorage.getItem(SETTINGS_KEY)); if (cs && isFinite(cs.freeOver) && isFinite(cs.ship) && isFinite(cs.gst)) { for (var k0 in store) { if (cs[k0] !== undefined) store[k0] = cs[k0]; } } } catch (e) { /* defaults */ }
+  function applyBanner() {
+    var el = document.querySelector('.topbanner');
+    if (!el || store.bannerText === null) return;
+    if (store.bannerText === '') el.style.display = 'none'; else { el.style.display = ''; el.textContent = store.bannerText; }
+  }
+  settingsListeners.push(applyBanner);
   function refreshSettings() {
-    return req('GET', '/rest/v1/store_settings?select=free_shipping_over,shipping_fee,gst_percent&id=eq.1').then(function (r) {
+    return req('GET', '/rest/v1/store_settings?select=*&id=eq.1').then(function (r) {
       if (!r.ok || !Array.isArray(r.data) || !r.data[0]) return;
-      store.freeOver = +r.data[0].free_shipping_over; store.ship = +r.data[0].shipping_fee; store.gst = +r.data[0].gst_percent;
+      var d = r.data[0];
+      store.freeOver = +d.free_shipping_over; store.ship = +d.shipping_fee; store.gst = +d.gst_percent;
+      if (d.delivery_text !== undefined) {
+        store.deliveryText = d.delivery_text; store.returnsText = d.returns_text; store.defaultWarranty = d.default_warranty || '';
+        store.defaultHighlights = Array.isArray(d.default_highlights) ? d.default_highlights : []; store.emiEnabled = !!d.emi_enabled;
+        store.emiText = d.emi_text; store.bannerText = d.banner_text;
+      }
       try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(store)); } catch (e) { /* ignore */ }
+      settingsListeners.forEach(function (f) { try { f(); } catch (e) { /* ignore */ } });
     });
   }
 
@@ -179,6 +212,7 @@
     if (cached) applyList(CATALOG, cached); else live.sig = sigOf(CATALOG);
 
     var boot = function () {
+      applyBanner();
       refreshSettings();
       refresh(CATALOG);
       listenRealtime(CATALOG);
@@ -207,6 +241,19 @@
       var m = (r.data && r.data.message) || '';
       // show our friendly messages; hide technical ones
       return { ok: false, message: (r.data && r.data.code === 'P0001' && m) ? m : 'Something went wrong placing your order. Please try again, or call us.' };
+    });
+  }
+  function getReviews(productId) {
+    return req('GET', '/rest/v1/reviews?select=name,rating,body,verified,created_at&product_id=eq.' + encodeURIComponent(productId) + '&order=created_at.desc&limit=50').then(function (r) {
+      return (r.ok && Array.isArray(r.data)) ? { ok: true, list: r.data } : { ok: false };
+    });
+  }
+  function submitReview(productId, name, email, rating, body) {
+    return req('POST', '/rest/v1/rpc/submit_review', { body: { p_product: productId, p_name: name, p_email: email, p_rating: rating, p_body: body }, timeout: 15000 }).then(function (r) {
+      if (r.ok) return { ok: true, verified: !!(r.data && r.data.verified) };
+      if (r.network) return { ok: false, message: "We couldn't reach the store. Please try again." };
+      var m = (r.data && r.data.message) || '';
+      return { ok: false, message: (r.data && r.data.code === 'P0001' && m) ? m : 'Something went wrong. Please try again.' };
     });
   }
   function checkCoupon(code) {
@@ -307,7 +354,8 @@
         admin.call('GET', '/rest/v1/newsletter_subscribers?select=email,created_at&order=created_at.desc'),
         admin.call('GET', '/rest/v1/restock_requests?select=product_id,email,created_at&order=created_at.desc'),
         admin.call('GET', '/rest/v1/orders?select=*&order=created_at.desc&limit=2000'),
-        admin.call('GET', '/rest/v1/store_settings?select=*&id=eq.1')
+        admin.call('GET', '/rest/v1/store_settings?select=*&id=eq.1'),
+        admin.call('GET', '/rest/v1/reviews?select=*&order=created_at.desc&limit=500')
       ]);
     },
     saveProducts: function (list) {
@@ -323,7 +371,53 @@
       return admin.call('PATCH', '/rest/v1/orders?number=eq.' + encodeURIComponent(number), { body: { status: status }, prefer: 'return=minimal' });
     },
     saveSettings: function (v) {
-      return admin.call('PATCH', '/rest/v1/store_settings?id=eq.1', { body: { free_shipping_over: v.freeOver, shipping_fee: v.ship, gst_percent: v.gst, updated_at: new Date().toISOString() }, prefer: 'return=minimal' });
+      var map = { freeOver: 'free_shipping_over', ship: 'shipping_fee', gst: 'gst_percent', defaultWarranty: 'default_warranty', deliveryText: 'delivery_text',
+                  returnsText: 'returns_text', defaultHighlights: 'default_highlights', emiEnabled: 'emi_enabled', emiText: 'emi_text', bannerText: 'banner_text' };
+      var body = { updated_at: new Date().toISOString() };
+      Object.keys(map).forEach(function (k) { if (v[k] !== undefined) body[map[k]] = v[k]; });
+      return admin.call('PATCH', '/rest/v1/store_settings?id=eq.1', { body: body, prefer: 'return=minimal' });
+    },
+    setReviewStatus: function (id, status) {
+      return admin.call('PATCH', '/rest/v1/reviews?id=eq.' + encodeURIComponent(id), { body: { status: status }, prefer: 'return=minimal' });
+    },
+    deleteReview: function (id) {
+      return admin.call('DELETE', '/rest/v1/reviews?id=eq.' + encodeURIComponent(id), { prefer: 'return=minimal' });
+    },
+    // shrink a photo to max 1200px and upload it to your product-images bucket; resolves {ok,url} or {ok:false,message}
+    uploadImage: function (file) {
+      function shrink() {
+        return new Promise(function (resolve, reject) {
+          var u = URL.createObjectURL(file), im = new Image();
+          im.onload = function () {
+            var sc = Math.min(1, 1200 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+            c.width = Math.max(1, Math.round(im.width * sc)); c.height = Math.max(1, Math.round(im.height * sc));
+            c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+            c.toBlob(function (b) {
+              if (b && b.type === 'image/webp') return resolve(b);
+              c.toBlob(function (b2) { resolve(b2 || file); }, file.type === 'image/png' ? 'image/png' : 'image/jpeg', 0.88);
+            }, 'image/webp', 0.86);
+          };
+          im.onerror = function () { URL.revokeObjectURL(u); reject(new Error('unreadable')); };
+          im.src = u;
+        });
+      }
+      if (!file || !/^image\/(jpeg|png|webp)$/.test(file.type)) return Promise.resolve({ ok: false, message: 'Please choose a JPG, PNG or WebP photo.' });
+      return admin.token().then(function (t) {
+        if (!t) return { ok: false, message: 'Your session expired. Sign in again.' };
+        return shrink().then(function (blob) {
+          var ext = blob.type === 'image/webp' ? 'webp' : blob.type === 'image/png' ? 'png' : 'jpg';
+          var path = 'p/' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
+          return fetch(CFG.url + '/storage/v1/object/product-images/' + path, {
+            method: 'POST', body: blob,
+            headers: { apikey: CFG.key, Authorization: 'Bearer ' + t, 'Content-Type': blob.type, 'cache-control': 'max-age=31536000', 'x-upsert': 'false' }
+          }).then(function (res) {
+            if (res.ok) return { ok: true, url: CFG.url + '/storage/v1/object/public/product-images/' + path };
+            return res.json().catch(function () { return {}; }).then(function (d) {
+              return { ok: false, message: (d && (d.message || d.error)) || ('Upload failed (HTTP ' + res.status + ')') };
+            });
+          }, function () { return { ok: false, message: "Can't reach Supabase. Check your internet connection." }; });
+        }, function () { return { ok: false, message: 'That file could not be read as an image.' }; });
+      });
     },
     deleteSubscriber: function (email) {
       return admin.call('DELETE', '/rest/v1/newsletter_subscribers?email=eq.' + encodeURIComponent(email), { prefer: 'return=minimal' });
@@ -333,6 +427,6 @@
   w.RKLive = {
     cfg: CFG, req: req, errMsg: errMsg, fromRow: fromRow, toRow: toRow, sigOf: sigOf,
     start: start, subscribeEmail: subscribeEmail, restockRequest: restockRequest, admin: admin,
-    store: store, placeOrder: placeOrder, checkCoupon: checkCoupon, trackOrder: trackOrder
+    store: store, placeholder: PLACEHOLDER, onSettings: function (f) { settingsListeners.push(f); }, getReviews: getReviews, submitReview: submitReview, placeOrder: placeOrder, checkCoupon: checkCoupon, trackOrder: trackOrder
   };
 })(window);
