@@ -77,6 +77,17 @@
      WEBSITE SIDE
      ===================================================================== */
   var live = { base: [], catalog: null, sig: '', started: false, lastFetch: 0 };
+  var SETTINGS_KEY = 'rk_live_settings_v1';
+  // shipping + GST used for the cart/checkout estimate (the database does the real calculation)
+  var store = { freeOver: 2000, ship: 249, gst: 18 };
+  try { var cs = JSON.parse(localStorage.getItem(SETTINGS_KEY)); if (cs && isFinite(cs.freeOver) && isFinite(cs.ship) && isFinite(cs.gst)) { store.freeOver = +cs.freeOver; store.ship = +cs.ship; store.gst = +cs.gst; } } catch (e) { /* defaults */ }
+  function refreshSettings() {
+    return req('GET', '/rest/v1/store_settings?select=free_shipping_over,shipping_fee,gst_percent&id=eq.1').then(function (r) {
+      if (!r.ok || !Array.isArray(r.data) || !r.data[0]) return;
+      store.freeOver = +r.data[0].free_shipping_over; store.ship = +r.data[0].shipping_fee; store.gst = +r.data[0].gst_percent;
+      try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(store)); } catch (e) { /* ignore */ }
+    });
+  }
 
   function readCache() {
     try {
@@ -168,6 +179,7 @@
     if (cached) applyList(CATALOG, cached); else live.sig = sigOf(CATALOG);
 
     var boot = function () {
+      refreshSettings();
       refresh(CATALOG);
       listenRealtime(CATALOG);
       document.addEventListener('visibilitychange', function () {
@@ -185,6 +197,29 @@
   function restockRequest(productId, email) {
     return req('POST', '/rest/v1/restock_requests', { body: { product_id: productId, email: String(email).trim() }, prefer: 'return=minimal' })
       .then(function (r) { return r.ok; });
+  }
+
+  // Place a cash-on-delivery order. The database works out the real prices, stock, shipping and GST.
+  function placeOrder(items, customer, coupon) {
+    return req('POST', '/rest/v1/rpc/place_order', { body: { p_items: items, p_customer: customer, p_coupon: coupon || null }, timeout: 20000 }).then(function (r) {
+      if (r.ok && r.data && r.data.number) return { ok: true, order: r.data };
+      if (r.network) return { ok: false, message: "We couldn't reach the store. Check your internet connection and try again. Your cart is safe." };
+      var m = (r.data && r.data.message) || '';
+      // show our friendly messages; hide technical ones
+      return { ok: false, message: (r.data && r.data.code === 'P0001' && m) ? m : 'Something went wrong placing your order. Please try again, or call us.' };
+    });
+  }
+  function checkCoupon(code) {
+    return req('POST', '/rest/v1/rpc/check_coupon', { body: { p_code: code } }).then(function (r) {
+      if (r.ok && r.data && r.data.valid) return { ok: true, percent: +r.data.percent };
+      return { ok: false, network: !!r.network };
+    });
+  }
+  function trackOrder(number, email) {
+    return req('POST', '/rest/v1/rpc/track_order', { body: { p_number: number, p_email: email } }).then(function (r) {
+      if (r.network) return { ok: false, network: true };
+      return { ok: r.ok, order: r.ok ? r.data : null };
+    });
   }
 
   /* =====================================================================
@@ -270,7 +305,9 @@
       return Promise.all([
         admin.call('GET', '/rest/v1/products?select=*&order=created_at.desc,id.asc'),
         admin.call('GET', '/rest/v1/newsletter_subscribers?select=email,created_at&order=created_at.desc'),
-        admin.call('GET', '/rest/v1/restock_requests?select=product_id,email,created_at&order=created_at.desc')
+        admin.call('GET', '/rest/v1/restock_requests?select=product_id,email,created_at&order=created_at.desc'),
+        admin.call('GET', '/rest/v1/orders?select=*&order=created_at.desc&limit=2000'),
+        admin.call('GET', '/rest/v1/store_settings?select=*&id=eq.1')
       ]);
     },
     saveProducts: function (list) {
@@ -282,6 +319,12 @@
       var q = ids.map(function (i) { return '"' + String(i).replace(/"/g, '') + '"'; }).join(',');
       return admin.call('DELETE', '/rest/v1/products?id=in.(' + encodeURIComponent(q) + ')', { prefer: 'return=minimal' });
     },
+    setOrderStatus: function (number, status) {
+      return admin.call('PATCH', '/rest/v1/orders?number=eq.' + encodeURIComponent(number), { body: { status: status }, prefer: 'return=minimal' });
+    },
+    saveSettings: function (v) {
+      return admin.call('PATCH', '/rest/v1/store_settings?id=eq.1', { body: { free_shipping_over: v.freeOver, shipping_fee: v.ship, gst_percent: v.gst, updated_at: new Date().toISOString() }, prefer: 'return=minimal' });
+    },
     deleteSubscriber: function (email) {
       return admin.call('DELETE', '/rest/v1/newsletter_subscribers?email=eq.' + encodeURIComponent(email), { prefer: 'return=minimal' });
     }
@@ -289,6 +332,7 @@
 
   w.RKLive = {
     cfg: CFG, req: req, errMsg: errMsg, fromRow: fromRow, toRow: toRow, sigOf: sigOf,
-    start: start, subscribeEmail: subscribeEmail, restockRequest: restockRequest, admin: admin
+    start: start, subscribeEmail: subscribeEmail, restockRequest: restockRequest, admin: admin,
+    store: store, placeOrder: placeOrder, checkCoupon: checkCoupon, trackOrder: trackOrder
   };
 })(window);

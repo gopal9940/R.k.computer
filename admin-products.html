@@ -542,10 +542,10 @@ function sampleOrders() {
   return out.sort((a, b) => new Date(b.date) - new Date(a.date));
 }
 const Data = {
-  _cat: [], _snap: {}, _news: [], _notify: [], _q: Promise.resolve(),
+  _cat: [], _snap: {}, _news: [], _notify: [], _orders: [], _settings: { freeOver: 2000, ship: 249, gst: 18 }, _q: Promise.resolve(),
   // Loads products, subscribers and restock requests from your Supabase database
   async load() {
-    const [p, n, r] = await RKLive.admin.loadAll();
+    const [p, n, r, o, st] = await RKLive.admin.loadAll();
     if (p.expired || p.status === 401) { Auth.logout(); location.replace('admin-login.html'); throw new Error('signed out'); }
     if (!p.ok) throw new Error(RKLive.errMsg(p));
     const known = DEFAULT_CATALOG.map(x => x.id), rank = id => known.indexOf(id);
@@ -554,6 +554,15 @@ const Data = {
     this._cat = items.filter(x => rank(x.id) < 0).concat(items.filter(x => rank(x.id) >= 0).sort((a, b) => rank(a.id) - rank(b.id)));
     this._snap = {}; this._cat.forEach(x => { this._snap[x.id] = RKLive.sigOf([x]); });
     this._news = n.ok && Array.isArray(n.data) ? n.data : []; this._notify = r.ok && Array.isArray(r.data) ? r.data : [];
+    this._orders = (o.ok && Array.isArray(o.data) ? o.data : []).map(x => ({
+      number: x.number, date: x.created_at, status: x.status, paymentMethod: x.payment_method,
+      items: (x.items || []).map(i => ({ id: i.id, name: i.name, qty: i.qty || 1, price: i.price || 0, img: i.img || '' })),
+      subtotal: x.subtotal, discount: x.discount, shipping: x.shipping, tax: x.tax, total: x.total, coupon: x.coupon_code || '',
+      customerName: x.customer_name, customerEmail: x.customer_email, phone: x.customer_phone,
+      address: [x.address, x.city, x.state, x.pin_code].filter(Boolean).join(', '), sample: false
+    }));
+    const s0 = st.ok && Array.isArray(st.data) && st.data[0] ? st.data[0] : {};
+    this._settings = { freeOver: s0.free_shipping_over ?? 2000, ship: s0.shipping_fee ?? 249, gst: s0.gst_percent != null ? Number(s0.gst_percent) : 18 };
   },
   catalog() { return this._cat.map(p => ({ ...p })); },
   // Called with the full list after every change; only what changed is sent to the database
@@ -577,24 +586,27 @@ const Data = {
     this._news = this._news.filter(x => x.email !== email);
   },
   categories() { const cats = this.catalog().map(p => p.cat); return [...CATEGORY_ORDER.filter(c => cats.includes(c)), ...[...new Set(cats)].filter(c => !CATEGORY_ORDER.includes(c))]; },
-  statusMap() { return store.get('rk_admin_order_status', {}); },
-  setStatus(num, st) { const m = this.statusMap(); m[num] = st; store.set('rk_admin_order_status', m); },
-  orders() {
-    const real = store.get('cf_orders', []), map = this.statusMap();
-    const norm = (o, sample) => ({
-      number: o.number, date: o.date, items: (o.items || []).map(i => ({ id: i.id, name: i.name, qty: i.qty || 1, price: i.price || 0, img: i.img || '' })),
-      subtotal: o.subtotal || 0, discount: o.discount || 0, shipping: o.shipping || 0, tax: o.tax || 0, total: o.total || 0,
-      paymentMethod: o.paymentMethod || 'upi', customerName: o.customerName || 'Customer', customerEmail: o.customerEmail || '',
-      status: map[o.number] || o.status || 'New', sample
-    });
-    if (Array.isArray(real) && real.length) return { sample: false, list: real.map(o => norm(o, false)).sort((a, b) => new Date(b.date) - new Date(a.date)) };
-    return { sample: true, list: sampleOrders().map(o => norm(o, true)) };
+  setStatus(num, st) {
+    const o = this._orders.find(x => x.number === num); if (o) o.status = st;
+    this._q = this._q.then(async () => {
+      const r = await RKLive.admin.setOrderStatus(num, st);
+      if (!r.ok) throw r;
+      if (st === 'Cancelled') toast('Cancelled ' + num + '. Its items were put back in stock.');
+    }).catch(r => { toast('Not saved: ' + RKLive.errMsg(r) + ' Reloading…', 'err'); setTimeout(() => location.reload(), 2600); });
+    return this._q;
+  },
+  orders() { return { sample: false, list: this._orders }; },
+  settings() { return { ...this._settings }; },
+  async saveSettings(v) {
+    const r = await RKLive.admin.saveSettings(v);
+    if (!r.ok) throw new Error(RKLive.errMsg(r));
+    this._settings = { ...v };
   },
   newsletter() { return { sample: false, list: this._news.map(x => x.email) }; },
   notifyRequests() { return { sample: false, list: this._notify.map(x => ({ productId: x.product_id, email: x.email, date: x.created_at })) }; }
 };
 const live = list => list.filter(o => o.status !== 'Cancelled');
-const paymentLabel = p => ({ upi: 'UPI', card: 'Card', cod: 'Cash on delivery' }[p] || String(p).toUpperCase());
+const paymentLabel = p => ({ upi: 'UPI', card: 'Card', cod: 'Cash on delivery', online: 'Paid online' }[p] || String(p).toUpperCase());
 function stockBadge(q) {
   if (q <= 0) return '<span class="badge red">Out of stock</span>';
   if (q <= 5) return '<span class="badge amber">Only ' + q + ' left</span>';
@@ -796,7 +808,7 @@ function initOrders() {
     const b = e.target.closest('[data-view]'); if (!b) return;
     const o = list.find(x => x.number === b.dataset.view); if (!o) return;
     openModal({ title: 'Order ' + o.number, wide: true,
-      body: '<div class="row2" style="margin-bottom:16px"><div><div class="muted" style="font-size:12px">Customer</div><div><b>' + esc(o.customerName) + '</b></div><div class="muted">' + esc(o.customerEmail || 'no email') + '</div></div><div><div class="muted" style="font-size:12px">Placed</div><div><b>' + fmtDate(o.date) + '</b></div><div class="muted">' + esc(paymentLabel(o.paymentMethod)) + '</div></div></div>' +
+      body: '<div class="row2" style="margin-bottom:16px"><div><div class="muted" style="font-size:12px">Customer</div><div><b>' + esc(o.customerName) + '</b></div><div class="muted">' + esc(o.customerEmail || 'no email') + '</div>' + (o.phone ? '<div class="muted">' + esc(o.phone) + '</div>' : '') + (o.address ? '<div class="muted" style="margin-top:4px">' + esc(o.address) + '</div>' : '') + '</div><div><div class="muted" style="font-size:12px">Placed</div><div><b>' + fmtDate(o.date) + '</b></div><div class="muted">' + esc(paymentLabel(o.paymentMethod)) + '</div></div></div>' +
         '<div class="table-wrap"><table style="min-width:0"><thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Total</th></tr></thead><tbody>' +
         o.items.map(i => '<tr><td>' + esc(i.name) + '</td><td class="num">' + i.qty + '</td><td class="num">' + inr(i.price) + '</td><td class="num">' + inr(i.price * i.qty) + '</td></tr>').join('') + '</tbody></table></div>' +
         '<div style="margin-top:12px"><div class="sum-row"><span>Subtotal</span><span>' + inr(o.subtotal) + '</span></div>' + (o.discount ? '<div class="sum-row"><span>Discount</span><span>−' + inr(o.discount) + '</span></div>' : '') + '<div class="sum-row"><span>Shipping</span><span>' + (o.shipping ? inr(o.shipping) : 'Free') + '</span></div><div class="sum-row"><span>GST</span><span>' + inr(o.tax) + '</span></div><div class="sum-row total"><span>Total</span><span>' + inr(o.total) + '</span></div></div>',

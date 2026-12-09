@@ -196,6 +196,26 @@ async function runStep1() {
     if (r6.data.disable_signup) add('pass', 'Public sign-ups are switched off', 'Strangers cannot create accounts. This is correct.');
     else add('warn', 'Anyone can still create an account', 'They would not be admins and could not change anything, but it is safer to switch sign-ups off.', 'Supabase → Authentication → Sign In / Providers → turn off <b>Allow new users to sign up</b> and press Save.');
   }
+  // ---- Stage 2: orders (optional until you run supabase-orders.sql) ----
+  const ORD_FIX = 'open Supabase → <b>SQL Editor</b>, paste the whole <code>supabase-orders.sql</code> file and press <b>Run</b>, then check again.';
+  const r7 = await api('POST', '/rest/v1/rpc/place_order', { body: { p_items: [], p_customer: {} } });   // an empty order: it only proves the function exists, nothing is created
+  const fnMissing = r7.status === 404 || ['PGRST202', '42883'].includes(code(r7));
+  if (fnMissing) {
+    add('warn', 'Orders are not set up yet', 'The checkout function is missing, so the website cannot take orders until you run the orders script.', ORD_FIX);
+  } else {
+    if (/name/i.test(msg(r7))) add('pass', 'Checkout works', 'The order function is installed and checks its input (an empty test order was refused; nothing was created).');
+    else add('warn', 'Checkout answered unexpectedly', esc(msg(r7)), ORD_FIX);
+    const r8 = await api('GET', '/rest/v1/orders?select=number&limit=1');
+    if (r8.ok && Array.isArray(r8.data) && r8.data.length) add('crit', 'Visitors can read customer orders', 'Anyone can see names, phone numbers and addresses.', ORD_FIX);
+    else if (r8.ok) add('warn', 'Could not confirm orders are private', 'The orders list looks empty to visitors. That is fine if no orders exist yet, but run the orders script again to be sure the privacy rules are in place.');
+    else add('pass', 'Visitors cannot read orders', 'Customer details are private. This is correct.');
+    const r9 = await api('GET', '/rest/v1/store_settings?select=gst_percent&id=eq.1');
+    if (r9.ok && Array.isArray(r9.data) && r9.data.length) add('pass', 'Shipping and GST settings are readable', 'GST is ' + esc(r9.data[0].gst_percent) + '%. You can change these in the admin under Settings.');
+    else add('fail', 'Store settings are missing', 'The cart could not read the shipping and GST settings.', ORD_FIX);
+    const r10 = await api('GET', '/rest/v1/coupons?select=code&limit=1');
+    if (r10.ok && Array.isArray(r10.data) && r10.data.length) add('crit', 'Visitors can read coupon codes', 'Your discount codes are public.', ORD_FIX);
+    else add('pass', 'Coupon codes are private', 'Visitors can only test a code at checkout. This is correct.');
+  }
   finish();
 }
 function finish() {

@@ -983,7 +983,7 @@ main{ padding-bottom:36px; }
 </head>
 <body>
 
-<div class="topbanner">Free delivery on prepaid orders &middot; 100% genuine, authorised stock &middot; No-cost EMI from &#8377;999/mo</div>
+<div class="topbanner">Cash on delivery available &middot; 100% genuine, authorised stock &middot; No-cost EMI from &#8377;999/mo</div>
 
 <header class="site-header">
   <div class="wrap header-row">
@@ -1207,6 +1207,8 @@ const CATALOG = [
 ];
 // Live products from Supabase (falls back to the list above if Supabase can't be reached)
 if(window.RKLive){ try{ RKLive.start(CATALOG); }catch(e){} }
+// Shipping + GST settings (from your admin); defaults match the original site
+const STORE = (window.RKLive && RKLive.store) || { freeOver:2000, ship:249, gst:18 };
 
 // PC Builder catalog — grouped by step (socket/watts power draw used for real compatibility checks)
 const BUILDER_PARTS = {
@@ -1985,10 +1987,13 @@ function renderReviews(product){
 }
 
 // ===== Cart page render =====
+// Cart lines with today's name/price/image (the cart stores what was true when it was added)
+function cartLines(){ return Cart.get().map(i=>{ const p = CATALOG.find(x=>x.id===i.id); return p ? { ...i, name:p.name, price:p.price, img:p.img } : i; }); }
+
 function renderCartPage(){
   const root = document.getElementById('cartRoot');
   if(!root) return;
-  const items = Cart.get();
+  const items = cartLines();
   if(items.length===0){
     root.innerHTML = `<div class="card" style="text-align:center; padding:60px 20px;">
       <div style="font-size:17px; font-weight:700; margin-bottom:8px;">Your cart is empty</div>
@@ -1998,8 +2003,8 @@ function renderCartPage(){
     return;
   }
   const subtotal = items.reduce((s,i)=>s+i.price*i.qty,0);
-  const shipping = subtotal>2000 ? 0 : 249;
-  const tax = Math.round(subtotal*0.18);
+  const shipping = subtotal>STORE.freeOver ? 0 : STORE.ship;
+  const tax = Math.round(subtotal*STORE.gst/100);
   const total = subtotal+shipping+tax;
   const rows = items.map(i=>`
     <tr data-id="${i.id}">
@@ -2021,7 +2026,7 @@ function renderCartPage(){
       <div class="card-head"><h3>Order Summary</h3></div>
       <div class="summary-row"><span>Subtotal</span><span>${money(subtotal)}</span></div>
       <div class="summary-row"><span>Shipping</span><span>${shipping===0?'Free':money(shipping)}</span></div>
-      <div class="summary-row"><span>GST (18%)</span><span>${money(tax)}</span></div>
+      <div class="summary-row"><span>GST (${STORE.gst}%)</span><span>${money(tax)}</span></div>
       <div class="summary-row total"><span>Total</span><span>${money(total)}</span></div>
       <a href="checkout.html" class="btn btn-primary btn-block" style="margin-top:14px;">Proceed to Checkout</a>
     </div>
@@ -2046,7 +2051,7 @@ function renderCartPage(){
 function renderCheckoutPage(){
   const root = document.getElementById('checkoutRoot');
   if(!root) return;
-  const items = Cart.get();
+  const items = cartLines();
   if(items.length===0){
     root.innerHTML = `<div class="card" style="text-align:center; padding:60px 20px;">
       <div style="font-size:17px; font-weight:700; margin-bottom:8px;">Nothing to check out</div>
@@ -2056,7 +2061,7 @@ function renderCheckoutPage(){
     return;
   }
   const subtotal = items.reduce((s,i)=>s+i.price*i.qty,0);
-  const shipping = subtotal>2000?0:249;
+  const shipping = subtotal>STORE.freeOver ? 0 : STORE.ship;
   let discount = 0;
   const rows = items.map(i=>`<div class="summary-row"><span>${i.name} &times; ${i.qty}</span><span>${money(i.price*i.qty)}</span></div>`).join('');
 
@@ -2065,7 +2070,7 @@ function renderCheckoutPage(){
 
   const renderTotals = ()=>{
     const taxable = subtotal - discount;
-    const tax = Math.round(taxable * 0.18);
+    const tax = Math.round(taxable * STORE.gst / 100);
     const total = taxable + shipping + tax;
     document.getElementById('sumDiscountRow').style.display = discount>0 ? 'flex' : 'none';
     document.getElementById('sumDiscountVal').textContent = '-' + money(discount);
@@ -2100,27 +2105,11 @@ function renderCheckoutPage(){
       <div id="couponMsg" style="font-size:12px; margin-bottom:14px;"></div>
 
       <div class="card-head"><h3>Payment</h3></div>
-      <div class="f-row f-3" style="margin-bottom:14px;">
-        <label class="option-card" style="justify-content:center;"><input type="radio" name="pay" id="payUpi" value="upi" checked> UPI</label>
-        <label class="option-card" style="justify-content:center;"><input type="radio" name="pay" id="payCard" value="card"> Card</label>
-        <label class="option-card" style="justify-content:center;"><input type="radio" name="pay" id="payCod" value="cod"> Cash on Delivery</label>
-      </div>
+      <label class="option-card" style="justify-content:flex-start; margin-bottom:10px;"><input type="radio" name="pay" id="payCod" value="cod" checked> Cash on Delivery</label>
+      <div id="codFields" style="font-size:12.5px; color:var(--muted); margin-bottom:14px;">Pay in cash when your order arrives. Nothing is charged online.</div>
+      <div id="placeOrderErr" role="alert" style="display:none; font-size:13px; color:var(--primary-dark); margin-bottom:12px;"></div>
 
-      <div id="upiFields" class="f-group">
-        <label class="f-label">UPI ID</label><input id="coUpi" class="f-control" placeholder="yourname@upi">
-      </div>
-      <div id="cardFields" style="display:none;">
-        <div class="f-group"><label class="f-label">Card Number</label><input id="coCardNumber" class="f-control" placeholder="1234 5678 9012 3456"></div>
-        <div class="f-row">
-          <div class="f-group"><label class="f-label">Expiry</label><input id="coCardExpiry" class="f-control" placeholder="MM/YY"></div>
-          <div class="f-group"><label class="f-label">CVV</label><input id="coCardCvv" class="f-control" placeholder="123"></div>
-        </div>
-      </div>
-      <div id="codFields" style="display:none; font-size:12.5px; color:var(--muted); margin-bottom:14px;">
-        Pay in cash when your order arrives. A small COD handling fee may apply.
-      </div>
-
-      <button type="submit" class="btn btn-primary btn-block" id="placeOrderBtn">Place Order &mdash; ${money(subtotal+shipping+Math.round(subtotal*0.18))}</button>
+      <button type="submit" class="btn btn-primary btn-block" id="placeOrderBtn">Place Order &mdash; ${money(subtotal+shipping+Math.round(subtotal*STORE.gst/100))}</button>
     </form>
     <div class="card">
       <div class="card-head"><h3>Order Summary</h3></div>
@@ -2128,64 +2117,64 @@ function renderCheckoutPage(){
       <div class="summary-row"><span>Subtotal</span><span>${money(subtotal)}</span></div>
       <div class="summary-row" id="sumDiscountRow" style="display:none; color:var(--success);"><span>Discount</span><span id="sumDiscountVal">-${money(0)}</span></div>
       <div class="summary-row"><span>Shipping</span><span id="sumShipping">${shipping===0?'Free':money(shipping)}</span></div>
-      <div class="summary-row"><span>GST (18%)</span><span id="sumTax">${money(Math.round(subtotal*0.18))}</span></div>
-      <div class="summary-row total"><span>Total</span><span id="sumTotal">${money(subtotal+shipping+Math.round(subtotal*0.18))}</span></div>
+      <div class="summary-row"><span>GST (${STORE.gst}%)</span><span id="sumTax">${money(Math.round(subtotal*STORE.gst/100))}</span></div>
+      <div class="summary-row total"><span>Total</span><span id="sumTotal">${money(subtotal+shipping+Math.round(subtotal*STORE.gst/100))}</span></div>
     </div>
   </div>`;
 
-  // Payment method switching
-  const upiFields = document.getElementById('upiFields');
-  const cardFields = document.getElementById('cardFields');
-  const codFields = document.getElementById('codFields');
-  const syncPaymentFields = ()=>{
-    upiFields.style.display = document.getElementById('payUpi').checked ? 'block' : 'none';
-    cardFields.style.display = document.getElementById('payCard').checked ? 'block' : 'none';
-    codFields.style.display = document.getElementById('payCod').checked ? 'block' : 'none';
-  };
-  document.querySelectorAll('input[name="pay"]').forEach(radio=> radio.addEventListener('change', syncPaymentFields));
-  syncPaymentFields();
-
   // Coupon
-  document.getElementById('couponApplyBtn').addEventListener('click', ()=>{
+  let appliedCode = '';
+  document.getElementById('couponApplyBtn').addEventListener('click', async ()=>{
     const code = document.getElementById('couponInput').value.trim().toUpperCase();
     const msg = document.getElementById('couponMsg');
-    if(code === 'SAVE10'){
-      discount = Math.round(subtotal * 0.10);
+    if(code === ''){ discount = 0; appliedCode = ''; msg.textContent = ''; renderTotals(); return; }
+    msg.style.color = 'var(--muted)'; msg.textContent = 'Checking…';
+    const res = window.RKLive ? await RKLive.checkCoupon(code) : { ok:false };
+    if(res.ok){
+      discount = Math.round(subtotal * res.percent / 100); appliedCode = code;
       msg.style.color = 'var(--success)';
-      msg.textContent = `SAVE10 applied — ${money(discount)} off`;
-      showToast('Coupon applied: 10% off');
-    } else if(code === ''){
-      discount = 0;
-      msg.textContent = '';
+      msg.textContent = `${code} applied — ${money(discount)} off`;
+      showToast(`Coupon applied: ${res.percent}% off`);
     } else {
-      discount = 0;
+      discount = 0; appliedCode = '';
       msg.style.color = 'var(--primary-dark)';
-      msg.textContent = 'Invalid or expired code';
+      msg.textContent = res.network ? "Couldn't check the code right now. Please try again." : 'Invalid or expired code';
     }
     renderTotals();
   });
 
-  root.querySelector('#checkoutForm').addEventListener('submit', e=>{
+  root.querySelector('#checkoutForm').addEventListener('submit', async e=>{
     e.preventDefault();
-    const { tax, total } = renderTotals();
-    const name = document.getElementById('coName').value.trim() || 'Customer';
-    const email = document.getElementById('coEmail').value.trim();
-    const payMethod = document.querySelector('input[name="pay"]:checked')?.value || 'upi';
-
+    const btn = document.getElementById('placeOrderBtn');
+    const errBox = document.getElementById('placeOrderErr');
+    const label = btn.innerHTML;
+    errBox.style.display = 'none';
+    const customer = {
+      name: document.getElementById('coName').value.trim(),
+      email: document.getElementById('coEmail').value.trim(),
+      phone: document.getElementById('coPhone').value.trim(),
+      address: document.getElementById('coAddress').value.trim(),
+      city: document.getElementById('coCity').value.trim(),
+      pin: document.getElementById('coPin').value.trim(),
+      state: document.getElementById('coState').value.trim()
+    };
     if(document.getElementById('saveAddressChk').checked){
-      Address.save({
-        phone: document.getElementById('coPhone').value.trim(),
-        address: document.getElementById('coAddress').value.trim(),
-        city: document.getElementById('coCity').value.trim(),
-        pin: document.getElementById('coPin').value.trim(),
-        state: document.getElementById('coState').value.trim()
-      });
+      Address.save({ phone: customer.phone, address: customer.address, city: customer.city, pin: customer.pin, state: customer.state });
     }
-
-    const order = { number:'RK-'+Math.floor(10000+Math.random()*89999), date:new Date().toISOString(), items, subtotal, discount, shipping, tax, total, paymentMethod:payMethod, customerName:name, customerEmail:email };
+    btn.disabled = true; btn.textContent = 'Placing your order…';
+    const res = window.RKLive
+      ? await RKLive.placeOrder(items.map(i=>({ id:i.id, qty:i.qty })), customer, appliedCode)
+      : { ok:false, message:'The store connection is missing. Please try again later.' };
+    if(!res.ok){
+      errBox.textContent = res.message; errBox.style.display = 'block';
+      btn.disabled = false; btn.innerHTML = label;
+      return;
+    }
+    const o = res.order;
+    const order = { number:o.number, date:o.created_at, items:o.items, subtotal:o.subtotal, discount:o.discount, shipping:o.shipping, tax:o.tax, total:o.total, paymentMethod:'cod', customerName:o.customer_name, customerEmail:o.customer_email, status:o.status };
     try{ localStorage.setItem('cf_last_order', JSON.stringify(order)); }catch(err){}
     Orders.add(order);
-    if(email && !Auth.isLoggedIn()) Auth.login(name, email);
+    if(customer.email && !Auth.isLoggedIn()) Auth.login(customer.name || 'Customer', customer.email);
     Cart.clear();
     location.href = 'order-confirmation.html';
   });
@@ -2208,7 +2197,7 @@ function renderOrderConfirmation(){
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:26px;height:26px;"><path d="M20 6L9 17l-5-5"/></svg>
       </div>
       <div style="font-size:20px; font-weight:700; margin-bottom:8px;">Order Confirmed!</div>
-      <div style="font-size:13px; color:var(--muted);">Order #${order.number} &middot; placed ${dateStr}${order.paymentMethod ? ' &middot; ' + order.paymentMethod.toUpperCase() : ''}</div>
+      <div style="font-size:13px; color:var(--muted);">Order #${order.number} &middot; placed ${dateStr}${order.paymentMethod ? ' &middot; ' + (order.paymentMethod==='cod' ? 'Cash on delivery' : order.paymentMethod.toUpperCase()) : ''}</div>
     </div>
     <div class="card">
       <div class="card-head"><h3>Order Summary</h3></div>
@@ -2217,7 +2206,7 @@ function renderOrderConfirmation(){
       ${order.discount ? `<div class="summary-row" style="color:var(--success);"><span>Discount</span><span>-${money(order.discount)}</span></div>` : ''}
       <div class="summary-row"><span>Shipping</span><span>${order.shipping===0?'Free':money(order.shipping)}</span></div>
       <div class="summary-row"><span>GST</span><span>${money(order.tax)}</span></div>
-      <div class="summary-row total"><span>Total Paid</span><span>${money(order.total)}</span></div>
+      <div class="summary-row total"><span>${order.paymentMethod==='cod' ? 'Total to pay on delivery' : 'Total Paid'}</span><span>${money(order.total)}</span></div>
       <a href="shop.html" class="btn btn-primary btn-block" style="margin-top:16px;">Continue Shopping</a>
     </div>`;
 }
@@ -2792,22 +2781,31 @@ function renderComparePage(){
 function initTrackOrder(){
   const form = document.getElementById('trackForm');
   if(!form) return;
-  form.addEventListener('submit', e=>{
+  form.addEventListener('submit', async e=>{
     e.preventDefault();
+    const esc = x=>String(x).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const number = document.getElementById('trackNumber').value.trim();
+    const email = document.getElementById('trackEmail').value.trim();
     const result = document.getElementById('trackResult');
-    const order = Orders.find(number);
-    if(!order){
-      result.innerHTML = `<div class="compat-note warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>No order found for "${number}" on this device. Orders are only visible on the browser where they were placed.</div>`;
+    const warn = msg => { result.innerHTML = `<div class="compat-note warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>${msg}</div>`; };
+    if(!window.RKLive) return warn('The store connection is missing. Please try again later.');
+    result.innerHTML = '<div class="card" style="margin-top:20px; font-size:13px; color:var(--muted);">Looking up your order…</div>';
+    const r = await RKLive.trackOrder(number, email);
+    if(r.network) return warn("Couldn't reach the store. Check your connection and try again.");
+    if(!r.order) return warn(`No order found for "${esc(number)}" with that email. Check the order number and the email you used at checkout.`);
+    const order = r.order;
+    const placed = new Date(order.created_at);
+    const placedStr = placed.toLocaleDateString('en-IN',{year:'numeric',month:'long',day:'numeric'});
+    if(order.status === 'Cancelled'){
+      result.innerHTML = `<div class="card" style="margin-top:20px;"><div class="card-head"><h3>Order #${esc(order.number)}</h3></div><div style="font-size:12.5px; color:var(--muted);">Placed ${placedStr} &middot; ${money(order.total)}</div><div style="margin-top:14px; font-weight:700;">This order was cancelled.</div></div>`;
       return;
     }
-    const placed = new Date(order.date);
     const steps = ['Order Placed','Packed','Shipped','Out for Delivery','Delivered'];
-    const activeStep = Math.min(steps.length-1, Math.floor((Date.now()-placed.getTime())/(1000*60*60*24)));
+    const activeStep = { New:0, Processing:1, Shipped:2, Delivered:4 }[order.status] ?? 0;
     result.innerHTML = `
       <div class="card" style="margin-top:20px;">
-        <div class="card-head"><h3>Order #${order.number}</h3></div>
-        <div style="font-size:12.5px; color:var(--muted); margin-bottom:20px;">Placed ${placed.toLocaleDateString('en-IN',{year:'numeric',month:'long',day:'numeric'})} &middot; ${money(order.total)}</div>
+        <div class="card-head"><h3>Order #${esc(order.number)}</h3></div>
+        <div style="font-size:12.5px; color:var(--muted); margin-bottom:20px;">Placed ${placedStr} &middot; ${money(order.total)} &middot; Cash on delivery</div>
         <div class="track-timeline">
           ${steps.map((s,i)=>`<div class="track-step ${i<=activeStep?'done':''}"><div class="track-dot"></div><div class="track-label">${s}</div></div>`).join('')}
         </div>
