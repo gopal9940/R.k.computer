@@ -509,6 +509,56 @@ footer.site-footer{background:var(--surface); border-top:1px solid var(--border)
 .review-avg-count{font-size:12px; color:var(--muted);}
 .review-form{background:var(--surface2); border:1px solid var(--border); border-radius:14px; padding:18px; margin-bottom:20px;}
 .review-list{display:flex; flex-direction:column; gap:16px;}
+/* ===== Ratings & reviews: interactive + responsive ===== */
+.rv-top{display:flex; align-items:center; gap:28px; flex-wrap:wrap; margin-bottom:22px;}
+.rv-score{display:flex; flex-direction:column; gap:4px; min-width:110px;}
+.rv-bars{flex:1; min-width:220px; max-width:520px; display:flex; flex-direction:column; gap:2px;}
+.rv-bar{display:flex; align-items:center; gap:10px; width:100%; background:none; border:0; border-radius:8px; padding:4px 8px; cursor:pointer; color:var(--muted); font:inherit; font-size:12px; text-align:left; transition:background .15s, color .15s;}
+.rv-bar:hover:not([disabled]), .rv-bar:focus-visible{background:var(--surface2); color:var(--text); outline:none;}
+.rv-bar:focus-visible{box-shadow:0 0 0 2px var(--primary);}
+.rv-bar.active{background:var(--primary-tint); color:var(--text);}
+.rv-bar[disabled]{opacity:.45; cursor:default;}
+.rv-bar-label{width:34px; flex-shrink:0;}
+.rv-bar-n{width:26px; text-align:right; flex-shrink:0;}
+.rv-track{flex:1; height:8px; border-radius:99px; background:var(--surface2); overflow:hidden;}
+.rv-fill{display:block; height:100%; background:var(--warning); border-radius:99px; transition:width .35s ease;}
+.rv-empty{flex:1; min-width:200px; font-size:13.5px; color:var(--muted);}
+.rv-write{margin-left:auto; cursor:pointer;}
+.rv-toolbar{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px; font-size:12.5px; color:var(--muted);}
+.rv-toolbar select{width:auto; min-width:160px; margin-left:auto;}
+.rv-clear{background:none; border:0; padding:4px 6px; color:var(--primary-text); font:inherit; font-size:12.5px; font-weight:700; cursor:pointer; border-radius:6px;}
+.rv-clear:hover{text-decoration:underline;}
+.star-picker{display:flex; align-items:center; gap:2px; flex-wrap:wrap;}
+.star-btn{background:none; border:0; padding:6px; cursor:pointer; color:#47508b; border-radius:10px; line-height:0; transition:transform .12s ease, color .12s ease;}
+.star-btn svg{width:32px; height:32px; display:block;}
+.star-btn:hover{transform:scale(1.15);}
+.star-btn.on{color:var(--warning);}
+.star-btn:focus-visible{outline:2px solid var(--primary); outline-offset:2px;}
+.star-hint{margin-left:10px; font-size:13px; color:var(--muted);}
+.rv-count{text-align:right; font-size:11.5px; color:var(--muted); margin-top:4px;}
+.rv-actions{display:flex; gap:10px; flex-wrap:wrap;}
+.rv-thanks{font-size:14px; color:var(--success); padding:8px 0;}
+.review-form[hidden], #reviewsRoot [hidden]{display:none !important;}
+.review-card{transition:border-color .15s ease, transform .15s ease;}
+.review-card:hover{border-color:var(--primary);}
+.rv-who{min-width:0;}
+.rv-meta{display:flex; align-items:center; gap:8px; font-size:11.5px; color:var(--muted); flex-wrap:wrap;}
+.rv-verified{font-size:11px; color:var(--success); font-weight:600; white-space:nowrap;}
+.review-text{overflow-wrap:anywhere; white-space:pre-line;}
+.rv-more-wrap{text-align:center; margin-top:16px;}
+.pd-rating[role="link"]{cursor:pointer;}
+.pd-rating[role="link"]:hover{color:var(--text); text-decoration:underline;}
+@media(max-width:640px){
+  .rv-top{gap:16px;}
+  .rv-score{flex-direction:row; align-items:center; gap:12px; flex-wrap:wrap;}
+  .rv-bars{min-width:100%; max-width:none;}
+  .rv-write{margin-left:0; width:100%;}
+  .rv-toolbar select{margin-left:0; width:100%;}
+  .rv-actions .btn{flex:1;}
+  .star-btn{padding:4px;} .star-btn svg{width:38px; height:38px;}
+  .star-hint{width:100%; margin:4px 0 0;}
+}
+
 .review-card{border:1px solid var(--border); border-radius:14px; padding:16px 18px;}
 .review-card-head{display:flex; align-items:center; gap:10px; margin-bottom:8px;}
 .review-avatar{
@@ -1916,7 +1966,7 @@ function initProductDetails(){
   if(stockBadge){ stockBadge.textContent = stock.label; stockBadge.className = 'badge pd-stock ' + stock.cls; }
 
   const ratingEl = document.querySelector('.pd-rating');
-  if(ratingEl){ ratingEl.innerHTML = p.reviewCount>0 ? `<span class="stars-sm">${starsHTML(p.rating)}</span><span>${p.rating} &middot; ${p.reviewCount} review${p.reviewCount===1?'':'s'}</span>` : '<span>No reviews yet</span>'; }
+  if(ratingEl){ ratingEl.setAttribute('role','link'); ratingEl.setAttribute('tabindex','0'); ratingEl.title = 'See reviews'; const goRv = ()=>document.getElementById('reviewsRoot')?.scrollIntoView({behavior:'smooth', block:'start'}); ratingEl.addEventListener('click', goRv); ratingEl.addEventListener('keydown', e=>{ if(e.key==='Enter') goRv(); }); ratingEl.innerHTML = p.reviewCount>0 ? `<span class="stars-sm">${starsHTML(p.rating)}</span><span>${p.rating} &middot; ${p.reviewCount} review${p.reviewCount===1?'':'s'}</span>` : '<span>No reviews yet</span>'; }
 
   const addBtn = document.querySelector('[data-add-to-cart-main]');
   const notifyBox = document.getElementById('mainNotifyBox');
@@ -2021,51 +2071,111 @@ async function renderReviews(product){
   if(!root) return;
   root.innerHTML = '<div style="font-size:13px; color:var(--muted); padding:8px 0;">Loading reviews…</div>';
   const res = window.RKLive ? await RKLive.getReviews(product.id) : { ok:false };
-  const list = res.ok ? res.list : [];
-  const avg = list.length ? (list.reduce((s,r)=>s+r.rating,0) / list.length) : 0;
-  root.innerHTML = `
-    <div class="review-summary">
-      ${list.length
-        ? `<div class="review-avg"><div class="review-avg-num">${avg.toFixed(1)}</div><div class="stars-sm">${starsHTML(avg)}</div><div class="review-avg-count">${list.length} review${list.length===1?'':'s'}</div></div>`
-        : `<div style="font-size:13.5px; color:var(--muted);">${res.ok ? 'No reviews yet. Be the first to review this product.' : "Reviews couldn't be loaded right now."}</div>`}
-      <button class="btn btn-outline" id="writeReviewBtn">Write a Review</button>
-    </div>
-    <div class="review-form" id="reviewForm" style="display:none;">
-      <div class="f-row">
-        <div class="f-group"><label class="f-label">Your Name</label><input class="f-control" id="rvName" maxlength="60" placeholder="Shown with your review"></div>
-        <div class="f-group"><label class="f-label">Email (kept private)</label><input class="f-control" id="rvEmail" type="email" placeholder="Never shown publicly"></div>
-      </div>
-      <div class="f-group"><label class="f-label">Rating</label>
-        <select class="f-control" id="rvRating"><option value="5">5 &ndash; Excellent</option><option value="4">4 &ndash; Good</option><option value="3">3 &ndash; Average</option><option value="2">2 &ndash; Poor</option><option value="1">1 &ndash; Bad</option></select>
-      </div>
-      <div class="f-group"><label class="f-label">Your Review</label><textarea class="f-control" id="rvText" maxlength="1000" placeholder="Share your experience with this product"></textarea></div>
-      <div id="rvMsg" role="alert" style="display:none; font-size:13px; margin-bottom:10px;"></div>
-      <button class="btn btn-primary" id="submitReviewBtn">Submit Review</button>
-      <div style="font-size:11.5px; color:var(--muted); margin-top:8px;">Reviews are checked by our team before they appear.</div>
-    </div>
-    <div class="review-list">
-      ${list.map(r=>`
-        <div class="review-card">
-          <div class="review-card-head">
-            <div class="review-avatar">${escHTML((r.name||'?').charAt(0).toUpperCase())}</div>
-            <div><div class="review-name">${escHTML(r.name)}${r.verified ? ' <span style="font-size:11px; color:var(--success); font-weight:600;">&#10003; Verified buyer</span>' : ''}</div><div class="stars-sm">${starsHTML(r.rating)}</div></div>
-          </div>
-          <p class="review-text">${escHTML(r.body)}</p>
-        </div>`).join('')}
-    </div>`;
+  const all = res.ok ? res.list : [];
+  const avg = all.length ? (all.reduce((s,r)=>s+r.rating,0) / all.length) : 0;
+  const counts = [0,0,0,0,0,0]; all.forEach(r=>{ counts[r.rating]++; });
+  const LABELS = ['', 'Bad', 'Poor', 'Average', 'Good', 'Excellent'];
+  const STAR = '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M12 2l3 6.5 7 .9-5.1 4.9 1.3 7-6.2-3.4-6.2 3.4 1.3-7L2 9.4l7-.9z"/></svg>';
+  const st = { filter:0, shown:5, sort:'new', rating:0 };
 
-  document.getElementById('writeReviewBtn')?.addEventListener('click', ()=>{
-    document.getElementById('reviewForm').style.display = 'block';
+  root.innerHTML = `
+    <div class="rv-top">
+      ${all.length ? `
+      <div class="rv-score"><div class="review-avg-num">${avg.toFixed(1)}</div><div class="stars-sm">${starsHTML(avg)}</div><div class="review-avg-count">${all.length} review${all.length===1?'':'s'}</div></div>
+      <div class="rv-bars" role="group" aria-label="Filter reviews by rating">
+        ${[5,4,3,2,1].map(n=>`<button type="button" class="rv-bar" data-star="${n}" ${counts[n]?'':'disabled'} aria-pressed="false" aria-label="${n} star reviews: ${counts[n]}"><span class="rv-bar-label">${n} &#9733;</span><span class="rv-track"><span class="rv-fill" style="width:${Math.round(counts[n]/all.length*100)}%"></span></span><span class="rv-bar-n">${counts[n]}</span></button>`).join('')}
+      </div>` : `<div class="rv-empty">${res.ok ? 'No reviews yet. Be the first to review this product.' : "Reviews couldn't be loaded right now."}</div>`}
+      <button type="button" class="btn btn-primary rv-write" id="writeReviewBtn" aria-expanded="false" aria-controls="reviewForm">Write a Review</button>
+    </div>
+    <div class="review-form" id="reviewForm" hidden>
+      <div class="f-row">
+        <div class="f-group"><label class="f-label" for="rvName">Your name</label><input class="f-control" id="rvName" maxlength="60" autocomplete="name" placeholder="Shown with your review"></div>
+        <div class="f-group"><label class="f-label" for="rvEmail">Email (kept private)</label><input class="f-control" id="rvEmail" type="email" autocomplete="email" placeholder="Never shown publicly"></div>
+      </div>
+      <div class="f-group"><span class="f-label" id="rvRateLabel">Your rating</span>
+        <div class="star-picker" id="starPicker" role="radiogroup" aria-labelledby="rvRateLabel">
+          ${[1,2,3,4,5].map(n=>`<button type="button" class="star-btn" role="radio" aria-checked="false" data-v="${n}" aria-label="${n} star${n>1?'s':''}, ${LABELS[n]}">${STAR}</button>`).join('')}
+          <span class="star-hint" id="starHint">Tap a star to rate</span>
+        </div>
+      </div>
+      <div class="f-group"><label class="f-label" for="rvText">Your review</label><textarea class="f-control" id="rvText" maxlength="1000" placeholder="What did you like or dislike? How are you using it?"></textarea><div class="rv-count"><span id="rvCount">0</span>/1000</div></div>
+      <div id="rvMsg" role="alert" style="display:none; font-size:13px; margin-bottom:10px;"></div>
+      <div class="rv-actions"><button type="button" class="btn btn-primary" id="submitReviewBtn">Submit Review</button><button type="button" class="btn btn-outline" id="cancelReviewBtn">Cancel</button></div>
+      <div style="font-size:11.5px; color:var(--muted); margin-top:10px;">Reviews are checked by our team before they appear.</div>
+    </div>
+    ${all.length ? `
+    <div class="rv-toolbar">
+      <span id="rvShowing" aria-live="polite"></span>
+      <button type="button" class="rv-clear" id="rvClear" hidden>Clear filter</button>
+      <select class="f-control" id="rvSort" aria-label="Sort reviews"><option value="new">Newest first</option><option value="high">Highest rated</option><option value="low">Lowest rated</option></select>
+    </div>
+    <div class="review-list" id="rvList"></div>
+    <div class="rv-more-wrap"><button type="button" class="btn btn-outline" id="rvMore" hidden>Show more reviews</button></div>` : ''}`;
+
+  const $r = id => document.getElementById(id);
+
+  // ----- list: filter, sort, show more -----
+  const drawList = ()=>{
+    if(!all.length) return;
+    let list = all.filter(r=>!st.filter || r.rating===st.filter);
+    if(st.sort==='high') list = list.slice().sort((a,b)=>b.rating-a.rating);
+    if(st.sort==='low') list = list.slice().sort((a,b)=>a.rating-b.rating);
+    $r('rvList').innerHTML = list.slice(0, st.shown).map(r=>`
+      <article class="review-card">
+        <div class="review-card-head">
+          <div class="review-avatar">${escHTML((r.name||'?').charAt(0).toUpperCase())}</div>
+          <div class="rv-who"><div class="review-name">${escHTML(r.name)}${r.verified ? ' <span class="rv-verified">&#10003; Verified buyer</span>' : ''}</div><div class="rv-meta"><span class="stars-sm">${starsHTML(r.rating)}</span><span>${new Date(r.created_at).toString()==='Invalid Date' ? '' : new Date(r.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</span></div></div>
+        </div>
+        <p class="review-text">${escHTML(r.body)}</p>
+      </article>`).join('');
+    $r('rvShowing').textContent = st.filter ? `Showing ${Math.min(st.shown,list.length)} of ${list.length} ${st.filter}-star review${list.length===1?'':'s'}` : `Showing ${Math.min(st.shown,list.length)} of ${list.length} review${list.length===1?'':'s'}`;
+    $r('rvClear').hidden = !st.filter;
+    $r('rvMore').hidden = list.length <= st.shown;
+    root.querySelectorAll('.rv-bar').forEach(b=>{ const on = parseInt(b.dataset.star,10)===st.filter; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
+  };
+  root.querySelectorAll('.rv-bar').forEach(b=>b.addEventListener('click', ()=>{ const n = parseInt(b.dataset.star,10); st.filter = st.filter===n ? 0 : n; st.shown = 5; drawList(); }));
+  $r('rvClear')?.addEventListener('click', ()=>{ st.filter = 0; st.shown = 5; drawList(); });
+  $r('rvSort')?.addEventListener('change', e=>{ st.sort = e.target.value; st.shown = 5; drawList(); });
+  $r('rvMore')?.addEventListener('click', ()=>{ st.shown += 5; drawList(); });
+  drawList();
+
+  // ----- write a review -----
+  const form = $r('reviewForm'), openBtn = $r('writeReviewBtn');
+  const setOpen = open=>{ form.hidden = !open; openBtn.setAttribute('aria-expanded', open); openBtn.textContent = open ? 'Close' : 'Write a Review'; if(open){ form.scrollIntoView({behavior:'smooth', block:'nearest'}); setTimeout(()=>$r('rvName').focus({preventScroll:true}), 250); } };
+  openBtn.addEventListener('click', ()=>setOpen(form.hidden));
+  $r('cancelReviewBtn').addEventListener('click', ()=>{ setOpen(false); openBtn.focus(); });
+
+  // star picker: hover previews, click selects, arrow keys work
+  const picker = $r('starPicker'), stars = [...picker.querySelectorAll('.star-btn')], hint = $r('starHint');
+  const paint = n=>{ stars.forEach((b,i)=>b.classList.toggle('on', i<n)); hint.textContent = n ? `${n} — ${LABELS[n]}` : 'Tap a star to rate'; };
+  const choose = n=>{ st.rating = n; stars.forEach((b,i)=>{ b.setAttribute('aria-checked', i+1===n); b.tabIndex = (i+1===n || (!n && i===0)) ? 0 : -1; }); paint(n); };
+  stars.forEach((b,i)=>{
+    b.addEventListener('mouseenter', ()=>paint(i+1));
+    b.addEventListener('focus', ()=>paint(i+1));
+    b.addEventListener('click', ()=>choose(i+1));
+    b.addEventListener('keydown', e=>{
+      const k = e.key; let n = null;
+      if(k==='ArrowRight' || k==='ArrowUp') n = Math.min(5, (st.rating||i+1)+ (st.rating?1:0));
+      if(k==='ArrowLeft' || k==='ArrowDown') n = Math.max(1, (st.rating||i+1)-1);
+      if(n){ e.preventDefault(); choose(n); stars[n-1].focus(); }
+    });
   });
-  document.getElementById('submitReviewBtn')?.addEventListener('click', async ()=>{
-    const btn = document.getElementById('submitReviewBtn'), msg = document.getElementById('rvMsg');
+  picker.addEventListener('mouseleave', ()=>paint(st.rating));
+  picker.addEventListener('focusout', ()=>setTimeout(()=>{ if(!picker.contains(document.activeElement)) paint(st.rating); }, 0));
+  choose(0);
+  $r('rvText').addEventListener('input', e=>{ $r('rvCount').textContent = e.target.value.length; });
+
+  $r('submitReviewBtn').addEventListener('click', async ()=>{
+    const btn = $r('submitReviewBtn'), msg = $r('rvMsg');
     const show = (t, ok)=>{ msg.textContent = t; msg.style.display = 'block'; msg.style.color = ok ? 'var(--success)' : 'var(--primary-dark)'; };
+    if(!st.rating) { show('Please tap a star to choose your rating.', false); stars[0].focus(); return; }
     btn.disabled = true; show('Sending…', true);
-    const r = window.RKLive ? await RKLive.submitReview(product.id, document.getElementById('rvName').value, document.getElementById('rvEmail').value, parseInt(document.getElementById('rvRating').value,10), document.getElementById('rvText').value)
+    const r = window.RKLive ? await RKLive.submitReview(product.id, $r('rvName').value, $r('rvEmail').value, st.rating, $r('rvText').value)
                             : { ok:false, message:'The store connection is missing. Please try again later.' };
     btn.disabled = false;
     if(!r.ok) return show(r.message, false);
-    document.getElementById('reviewForm').innerHTML = '<div style="font-size:14px; font-weight:600; color:var(--success); padding:8px 0;">Thank you! Your review was received and will appear once it has been approved.</div>';
+    form.innerHTML = '<div class="rv-thanks"><b>Thank you!</b> Your review was received and will appear once it has been approved.</div>';
+    openBtn.hidden = true;
   });
 }
 
