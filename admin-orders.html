@@ -301,6 +301,7 @@ td.num, th.num{text-align:right;}
       <a class="side-link " href="admin.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</a>
       <a class="side-link active" href="admin-orders.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2l1.5 4h9L18 2M4 6h16l-1.5 14h-13z"/></svg>Orders</a>
       <a class="side-link " href="admin-products.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>Products</a>
+      <a class="side-link " href="admin-builds.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v4M15 1v4M9 19v4M15 19v4M1 9h4M1 15h4M19 9h4M19 15h4"/></svg>PC Builds</a>
       <a class="side-link " href="admin-customers.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M22 21c0-3-2-5-5-5.7"/></svg>Customers</a>
     </nav>
     <div class="side-sep"></div>
@@ -373,7 +374,7 @@ const store = {
 const fmtDate = iso => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 const initials = n => String(n || 'RK').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase() || 'RK';
 const currentFile = () => location.pathname.split('/').pop() || 'admin.html';
-const ADMIN_PAGES = ['admin.html', 'admin-orders.html', 'admin-products.html', 'admin-customers.html', 'admin-settings.html'];
+const ADMIN_PAGES = ['admin.html', 'admin-orders.html', 'admin-products.html', 'admin-builds.html', 'admin-customers.html', 'admin-settings.html'];
 const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 
 function toast(msg, type) {
@@ -541,10 +542,10 @@ function sampleOrders() {
   return out.sort((a, b) => new Date(b.date) - new Date(a.date));
 }
 const Data = {
-  _cat: [], _snap: {}, _news: [], _notify: [], _orders: [], _reviews: [], _settings: { freeOver: 2000, ship: 249, gst: 18 }, _q: Promise.resolve(),
+  _cat: [], _snap: {}, _news: [], _notify: [], _orders: [], _reviews: [], _presets: [], _settings: { freeOver: 2000, ship: 249, gst: 18 }, _q: Promise.resolve(),
   // Loads products, subscribers and restock requests from your Supabase database
   async load() {
-    const [p, n, r, o, st, rv] = await RKLive.admin.loadAll();
+    const [p, n, r, o, st, rv, pr] = await RKLive.admin.loadAll();
     if (p.expired || p.status === 401) { Auth.logout(); location.replace('admin-login.html'); throw new Error('signed out'); }
     if (!p.ok) throw new Error(RKLive.errMsg(p));
     const known = DEFAULT_CATALOG.map(x => x.id), rank = id => known.indexOf(id);
@@ -565,6 +566,7 @@ const Data = {
       bannerText: s0.banner_text ?? '', deliveryText: s0.delivery_text ?? '', returnsText: s0.returns_text ?? '', defaultWarranty: s0.default_warranty ?? '',
       defaultHighlights: Array.isArray(s0.default_highlights) ? s0.default_highlights : [], emiEnabled: !!s0.emi_enabled, emiText: s0.emi_text ?? '' };
     this._reviews = rv.ok && Array.isArray(rv.data) ? rv.data : [];
+    this._presets = pr.ok && Array.isArray(pr.data) ? pr.data.map(x => ({ id: x.id, name: x.name, use: x.use_case, tagline: x.tagline || '', parts: x.parts || {}, sort: x.sort_order, active: x.is_active })) : [];
   },
   catalog() { return this._cat.map(p => ({ ...p })); },
   // Called with the full list after every change; only what changed is sent to the database
@@ -603,6 +605,19 @@ const Data = {
     const r = await RKLive.admin.saveSettings(v);
     if (!r.ok) throw new Error(RKLive.errMsg(r));
     this._settings = { ...this._settings, ...v };
+  },
+  presets() { return this._presets.map(p => ({ ...p, parts: { ...p.parts } })); },
+  async savePreset(p) {
+    const r = await RKLive.admin.savePreset(p);
+    if (!r.ok) throw new Error(RKLive.errMsg(r));
+    const i = this._presets.findIndex(x => x.id === p.id);
+    if (i < 0) this._presets.push({ ...p }); else this._presets[i] = { ...p };
+    this._presets.sort((a, b) => (a.sort || 0) - (b.sort || 0));
+  },
+  async deletePreset(id) {
+    const r = await RKLive.admin.deletePreset(id);
+    if (!r.ok) throw new Error(RKLive.errMsg(r));
+    this._presets = this._presets.filter(x => x.id !== id);
   },
   reviews() { return this._reviews.slice(); },
   async setReviewStatus(id, status) {
@@ -837,6 +852,20 @@ function initOrders() {
 
 // ---------- products ----------
 const slugify = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'product';
+// ----- PC Builder helpers (shared by the product form and the PC Builds page) -----
+const BUILD_SLOTS = [['cpu', 'Processor (CPU)'], ['motherboard', 'Motherboard'], ['cooler', 'CPU cooler'], ['ram', 'Memory (RAM)'], ['gpu', 'Graphics card'], ['storage', 'Storage'], ['case', 'Case'], ['psu', 'Power supply']];
+const BUILD_FORMS = ['ITX', 'mATX', 'ATX', 'E-ATX'];
+// Checks a set of chosen parts the same way the website's PC Builder does. parts = { cpu: product, ... }
+function buildCheck(parts) {
+  const { cpu, motherboard: mb, cooler, ram, gpu, case: cs, psu } = parts, w = [];
+  const b = p => (p && p.builder) || {};
+  if (cpu && mb && b(cpu).socket !== b(mb).socket) w.push(cpu.name + ' is ' + b(cpu).socket + ' but ' + mb.name + ' is ' + b(mb).socket + '.');
+  if (mb && ram && b(mb).ramType && b(ram).ramType && b(mb).ramType !== b(ram).ramType) w.push(ram.name + ' is ' + b(ram).ramType + ' but ' + mb.name + ' takes ' + b(mb).ramType + '.');
+  if (cpu && cooler && b(cpu).watts > b(cooler).maxTdp) w.push(cooler.name + ' is too weak for ' + cpu.name + '.');
+  if (mb && cs && !(b(cs).fits || []).includes(b(mb).form)) w.push(cs.name + ' does not fit a ' + b(mb).form + ' board.');
+  if (cpu && gpu && psu && b(psu).wattage < b(cpu).watts + b(gpu).watts + 75) w.push(psu.name + ' is too small (needs about ' + (b(cpu).watts + b(gpu).watts + 75) + 'W).');
+  return w;
+}
 function initProducts() {
   let list = Data.catalog();
   const params = new URLSearchParams(location.search);
@@ -850,7 +879,7 @@ function initProducts() {
   const persist = () => { Data.saveCatalog(list); };
   const render = () => {
     const rows = filtered();
-    $('#pbody').innerHTML = rows.length ? rows.map(p => '<tr><td><div class="cell-prod"><img src="' + esc(p.img) + '" alt=""><div><div class="nm">' + esc(p.name) + '</div><div class="sb">' + esc(p.brand) + '</div></div></div></td><td>' + esc(p.cat) + '</td><td class="num"><b>' + inr(p.price) + '</b><div class="muted" style="font-size:11px;text-decoration:line-through">' + inr(p.was) + '</div></td><td>' + stockBadge(p.stockQty) + '</td><td>' + (+p.rating).toFixed(1) + ' <span class="muted">(' + (p.reviewCount || 0) + ')</span></td><td class="num" style="white-space:nowrap"><button class="btn outline sm" data-edit="' + esc(p.id) + '">Edit</button> <button class="btn danger sm" data-del="' + esc(p.id) + '">Delete</button></td></tr>').join('')
+    $('#pbody').innerHTML = rows.length ? rows.map(p => '<tr><td><div class="cell-prod"><img src="' + esc(p.img) + '" alt=""><div><div class="nm">' + esc(p.name) + '</div><div class="sb">' + esc(p.brand) + (p.builderSlot ? ' <span class="badge blue">PC Builder</span>' : '') + '</div></div></div></td><td>' + esc(p.cat) + '</td><td class="num"><b>' + inr(p.price) + '</b><div class="muted" style="font-size:11px;text-decoration:line-through">' + inr(p.was) + '</div></td><td>' + stockBadge(p.stockQty) + '</td><td>' + (+p.rating).toFixed(1) + ' <span class="muted">(' + (p.reviewCount || 0) + ')</span></td><td class="num" style="white-space:nowrap"><button class="btn outline sm" data-edit="' + esc(p.id) + '">Edit</button> <button class="btn danger sm" data-del="' + esc(p.id) + '">Delete</button></td></tr>').join('')
       : '<tr><td colspan="6"><div class="empty">No products match your filters.</div></td></tr>';
     $('#pcount').textContent = rows.length + ' of ' + list.length + ' products';
     $('#editedNote').hidden = !Data.hasCatalogEdits();
@@ -860,12 +889,12 @@ function initProducts() {
   stockSel.addEventListener('change', () => { state.stock = stockSel.value; render(); });
 
   const form = p => {
-    const v = p || { name: '', brand: '', cat: Data.categories()[0] || '', price: '', was: '', stockQty: 10, desc: '', warranty: '', highlights: [], specs: [] };
+    const v = p || { name: '', brand: '', cat: Data.categories()[0] || '', price: '', was: '', stockQty: 10, desc: '', warranty: '', highlights: [], specs: [], builderSlot: '', builder: {} };
     return '<div class="field"><label for="fName">Product name</label><input class="in" id="fName" value="' + esc(v.name) + '"><div class="err" data-err="name"></div></div>' +
       '<div class="row2"><div class="field"><label for="fBrand">Brand</label><input class="in" id="fBrand" value="' + esc(v.brand) + '"><div class="err" data-err="brand"></div></div>' +
       '<div class="field"><label for="fCat">Category</label><input class="in" id="fCat" list="catList" value="' + esc(v.cat) + '"><datalist id="catList">' + Data.categories().map(c => '<option value="' + esc(c) + '">').join('') + '</datalist><div class="hint">Pick one or type a new category.</div><div class="err" data-err="cat"></div></div></div>' +
       '<div class="row3"><div class="field"><label for="fPrice">Price (₹)</label><input class="in" id="fPrice" inputmode="numeric" value="' + esc(v.price) + '"><div class="err" data-err="price"></div></div>' +
-      '<div class="field"><label for="fWas">Original price (₹)</label><input class="in" id="fWas" inputmode="numeric" value="' + esc(v.was) + '"><div class="err" data-err="was"></div></div>' +
+      '<div class="field"><label for="fWas">Original price (₹)</label><input class="in" id="fWas" inputmode="numeric" value="' + esc(v.was) + '"><div class="hint">Leave empty for no discount.</div><div class="err" data-err="was"></div></div>' +
       '<div class="field"><label for="fStock">Stock quantity</label><input class="in" id="fStock" inputmode="numeric" value="' + esc(v.stockQty) + '"><div class="err" data-err="stock"></div></div></div>' +
       '<div class="field"><label>Photos <span class="muted" style="font-weight:400">(the first one is the main photo)</span></label><div id="photoList" style="display:flex;gap:10px;flex-wrap:wrap;margin:6px 0"></div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="btn outline" id="photoAdd">Upload photo</button><input type="file" id="photoFile" accept="image/jpeg,image/png,image/webp" multiple hidden>' +
@@ -875,8 +904,43 @@ function initProducts() {
       '<div class="field"><label for="fWarranty">Warranty <span class="muted" style="font-weight:400">(optional)</span></label><input class="in" id="fWarranty" maxlength="120" value="' + esc(v.warranty) + '" placeholder="e.g. 1 year manufacturer warranty"><div class="hint">Leave empty to use the store-wide warranty text from Settings.</div></div>' +
       '<div class="field"><label for="fHighlights">Highlights <span class="muted" style="font-weight:400">(one per line, up to 8)</span></label><textarea class="in" id="fHighlights" placeholder="Free installation guide&#10;GST invoice included">' + esc((v.highlights || []).join('\n')) + '</textarea><div class="hint">Shown with ticks under the price. Leave empty to use the store defaults from Settings.</div><div class="err" data-err="highlights"></div></div>' +
       '<div class="field"><label for="fSpecs">Specifications <span class="muted" style="font-weight:400">(one per line as Label: value)</span></label><textarea class="in" id="fSpecs" style="min-height:90px" placeholder="Socket: AM5&#10;Cores: 8">' + esc((v.specs || []).map(s => s.label + ': ' + s.value).join('\n')) + '</textarea><div class="hint">Shown in the details table on the product page.</div><div class="err" data-err="specs"></div></div>' +
+      '<div class="field" style="border-top:1px solid var(--line2);padding-top:14px;margin-top:4px"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="fBuild"' + (v.builderSlot ? ' checked' : '') + '> Show this product in the PC Builder</label><div class="hint">Tick this for parts people can pick when building a PC (processor, motherboard, graphics card…). Its price and stock stay the same as in the shop.</div>' +
+      '<div id="buildBox"' + (v.builderSlot ? '' : ' hidden') + ' style="margin-top:10px"><div class="field"><label for="fSlot">Part type</label><select class="in" id="fSlot">' + BUILD_SLOTS.map(s => '<option value="' + s[0] + '"' + (v.builderSlot === s[0] ? ' selected' : '') + '>' + s[1] + '</option>').join('') + '</select></div><div id="buildFields"></div></div></div>' +
       '<div class="hint">Star ratings come from real customer reviews that you approve in Customers → Reviews.</div>';
   };
+    const sockets = Array.from(new Set(['AM4', 'AM5', 'LGA1700', 'LGA1851'].concat(Data.catalog().map(x => x.builder && x.builder.socket).filter(Boolean))));
+    const buildFieldsHTML = (slot, b) => {
+      b = b || {};
+      const num = (id, label, val, hint) => '<div class="field"><label for="' + id + '">' + label + '</label><input class="in" id="' + id + '" inputmode="numeric" value="' + esc(val == null ? '' : val) + '">' + (hint ? '<div class="hint">' + hint + '</div>' : '') + '<div class="err" data-err="' + id + '"></div></div>';
+      const sock = '<div class="field"><label for="bSocket">CPU socket</label><input class="in" id="bSocket" list="sockList" maxlength="20" value="' + esc(b.socket || '') + '" placeholder="e.g. AM5"><datalist id="sockList">' + sockets.map(x => '<option value="' + esc(x) + '">').join('') + '</datalist><div class="err" data-err="bSocket"></div></div>';
+      const ramSel = '<div class="field"><label for="bRam">Memory type</label><select class="in" id="bRam"><option value="">Not set</option><option value="DDR4"' + (b.ramType === 'DDR4' ? ' selected' : '') + '>DDR4</option><option value="DDR5"' + (b.ramType === 'DDR5' ? ' selected' : '') + '>DDR5</option></select><div class="hint">If set on both the board and the memory, the builder warns about a mismatch.</div><div class="err" data-err="bRam"></div></div>';
+      let h = '<div class="field"><label for="bMeta">Short description shown in the builder</label><input class="in" id="bMeta" maxlength="80" value="' + esc(b.meta || '') + '" placeholder="e.g. 6C/12T · AM5"></div>';
+      if (slot === 'cpu') h += '<div class="row2">' + sock + num('bWatts', 'Max power draw (W)', b.watts, 'Used to size the cooler and power supply.') + '</div>';
+      if (slot === 'motherboard') h += '<div class="row2">' + sock + '<div class="field"><label for="bForm">Board size</label><select class="in" id="bForm">' + BUILD_FORMS.map(x => '<option' + (b.form === x ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></div></div>' + ramSel;
+      if (slot === 'cooler') h += num('bMaxTdp', 'Handles a CPU up to (W)', b.maxTdp);
+      if (slot === 'ram') h += ramSel;
+      if (slot === 'gpu') h += num('bWatts', 'Power draw (W)', b.watts);
+      if (slot === 'case') h += '<div class="field"><label>Board sizes it fits</label><div id="bFits" style="display:flex;gap:14px;flex-wrap:wrap">' + BUILD_FORMS.map(x => '<label style="display:flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" data-fit="' + x + '"' + ((b.fits || []).includes(x) ? ' checked' : '') + '> ' + x + '</label>').join('') + '</div><div class="err" data-err="bFits"></div></div>';
+      if (slot === 'psu') h += num('bWattage', 'Wattage (W)', b.wattage);
+      return h;
+    };
+    // read the builder inputs into an object (raw = no validation, used when switching part type)
+    const readBuild = (root, raw) => {
+      const errs = {}, b = {}, g = id => { const e = $('#' + id, root); return e ? e.value.trim() : null; };
+      const slot = $('#fSlot', root).value;
+      const meta = g('bMeta'); if (meta) b.meta = meta;
+      const sk = g('bSocket'); if (sk !== null) { if (sk) b.socket = sk; else if (!raw) errs.bSocket = 'Enter the CPU socket, like AM5.'; }
+      const fm = g('bForm'); if (fm) b.form = fm;
+      const rt = g('bRam'); if (rt) b.ramType = rt;
+      [['bWatts', 'watts'], ['bMaxTdp', 'maxTdp'], ['bWattage', 'wattage']].forEach(([id, key]) => {
+        const v = g(id); if (v === null) return;
+        const n = Number(v);
+        if (raw) { if (v !== '' && Number.isFinite(n)) b[key] = n; return; }
+        if (v === '' || !Number.isInteger(n) || n <= 0) errs[id] = 'Enter a whole number above 0.'; else b[key] = n;
+      });
+      const fits = $$('[data-fit]', root); if (fits.length) { b.fits = fits.filter(x => x.checked).map(x => x.dataset.fit); if (!raw && !b.fits.length) errs.bFits = 'Choose at least one board size.'; }
+      return { slot, b, errs };
+    };
   const validate = root => {
     const g = id => $('#' + id, root).value.trim(), errs = {};
     const name = g('fName'), brand = g('fBrand'), cat = g('fCat');
@@ -900,7 +964,10 @@ function initProducts() {
     });
     if (!specErr && specs.length > 25) specErr = 'Use at most 25 specification lines.';
     if (specErr) errs.specs = specErr;
-    return { errs, value: { name, brand, cat, price, was: isNaN(was) ? Math.round(price * 1.15) : was, stockQty: stock, desc: $('#fDesc', root).value.trim(), warranty: g('fWarranty'), highlights, specs } };
+    const bchk = $('#fBuild', root).checked, bres = bchk ? readBuild(root, false) : { slot: '', b: {}, errs: {} };
+    bres.slot_ = bchk ? bres.slot : '';
+    Object.assign(errs, bres.errs);
+    return { errs, value: { name, brand, cat, price, was: isNaN(was) ? price : was, builderSlot: bres.slot_, builder: bres.b, stockQty: stock, desc: $('#fDesc', root).value.trim(), warranty: g('fWarranty'), highlights, specs } };
   };
   const openForm = existing => {
     openModal({ title: existing ? 'Edit product' : 'Add product', wide: true, body: form(existing),
@@ -935,6 +1002,15 @@ function initProducts() {
           if (imgs.length >= 4) { msg.textContent = 'You can add up to 4 photos.'; return; }
           imgs.push(u); $('#fImgUrl', body).value = ''; msg.textContent = 'Link added.'; drawPhotos();
         });
+        // ---- PC Builder section ----
+        const bChk = $('#fBuild', body), bBox = $('#buildBox', body), bFields = $('#buildFields', body), bSlot = $('#fSlot', body);
+        let bState = Object.assign({}, existing && existing.builder);
+        const drawBuild = () => { bBox.hidden = !bChk.checked; if (bChk.checked) bFields.innerHTML = buildFieldsHTML(bSlot.value, bState); };
+        bChk.addEventListener('change', drawBuild);
+        bSlot.addEventListener('mousedown', () => { Object.assign(bState, readBuild(body, true).b); });
+        bSlot.addEventListener('focus', () => { Object.assign(bState, readBuild(body, true).b); });
+        bSlot.addEventListener('change', () => { drawBuild(); });
+        drawBuild();
         drawPhotos();
         $('[data-cancel]', foot).addEventListener('click', close);
         $('[data-save]', foot).addEventListener('click', () => {
@@ -943,8 +1019,8 @@ function initProducts() {
           $$('[data-err]', body).forEach(el => { el.textContent = errs[el.dataset.err] || ''; });
           $$('.in', body).forEach(el => el.classList.remove('bad'));
           const map = { name: 'fName', brand: 'fBrand', cat: 'fCat', price: 'fPrice', was: 'fWas', stock: 'fStock', highlights: 'fHighlights', specs: 'fSpecs' };
-          Object.keys(errs).forEach(k => $('#' + map[k], body).classList.add('bad'));
-          if (Object.keys(errs).length) { $('#' + map[Object.keys(errs)[0]], body).focus(); return; }
+          Object.keys(errs).forEach(k => { const el = $('#' + (map[k] || k), body); if (el) el.classList.add('bad'); });
+          if (Object.keys(errs).length) { const el0 = $('#' + (map[Object.keys(errs)[0]] || Object.keys(errs)[0]), body); if (el0 && el0.focus) el0.focus(); return; }
           const img = imgs[0] || RKLive.placeholder, gallery = imgs.length ? imgs.slice() : [RKLive.placeholder];
           if (existing) {
             const i = list.findIndex(p => p.id === existing.id);
@@ -993,7 +1069,7 @@ function initCustomers() {
       (nl.list.length ? nl.list.map(em => '<tr><td>' + esc(em) + '</td><td class="num">' + (nl.sample ? '' : '<button class="btn danger sm" data-unsub="' + esc(em) + '">Remove</button>') + '</td></tr>').join('') : '<tr><td colspan="2"><div class="empty">No subscribers yet.</div></td></tr>') + '</tbody></table></div>';
     panes.reviews.innerHTML = (() => {
       const rv = Data.reviews(), nameOf = id => { const p = Data.catalog().find(x => x.id === id); return p ? p.name : id; };
-      const badge = s => '<span class="badge ' + (s === 'approved' ? 'ok' : s === 'rejected' ? 'bad' : 'warn') + '">' + (s === 'approved' ? 'Approved' : s === 'rejected' ? 'Rejected' : 'Pending') + '</span>';
+      const badge = s => '<span class="badge ' + (s === 'approved' ? 'green' : s === 'rejected' ? 'red' : 'amber') + '">' + (s === 'approved' ? 'Approved' : s === 'rejected' ? 'Rejected' : 'Pending') + '</span>';
       return '<div class="table-wrap"><table><thead><tr><th>Product</th><th>Reviewer</th><th>Rating</th><th>Review</th><th>Status</th><th class="num"></th></tr></thead><tbody>' +
         (rv.length ? rv.map(r => '<tr><td>' + esc(nameOf(r.product_id)) + '</td><td><b>' + esc(r.name) + '</b>' + (r.verified ? ' <span class="muted" style="font-size:11px">✓ verified buyer</span>' : '') + '<div class="muted" style="font-size:11.5px">' + esc(r.email) + '</div></td><td>' + '★'.repeat(r.rating) + '<span class="muted">' + '★'.repeat(5 - r.rating) + '</span></td><td style="max-width:320px;white-space:normal">' + esc(r.body) + '</td><td>' + badge(r.status) + '</td><td class="num" style="white-space:nowrap">' +
           (r.status !== 'approved' ? '<button class="btn primary sm" data-rv-approve="' + r.id + '">Approve</button> ' : '') + (r.status === 'pending' ? '<button class="btn outline sm" data-rv-reject="' + r.id + '">Reject</button> ' : '') + (r.status === 'approved' ? '<button class="btn outline sm" data-rv-reject="' + r.id + '">Hide</button> ' : '') + '<button class="btn danger sm" data-rv-del="' + r.id + '">Delete</button></td></tr>').join('')
@@ -1057,6 +1133,85 @@ function initSettings() {
 }
 
 // ---------- login ----------
+function initBuilds() {
+  const parts = Data.catalog().filter(p => p.builderSlot);
+  const prod = id => Data.catalog().find(p => p.id === id);
+  let presets = Data.presets();
+  const note = $('#buildNote');
+  if (!parts.length) { note.hidden = false; note.querySelector('span').innerHTML = 'No products are set up for the PC Builder yet. Run <b>supabase-builder.sql</b> in Supabase, or edit a product and tick <b>Show this product in the PC Builder</b>.'; }
+  const state = el => el;
+  const info = pr => {
+    const picked = {}, problems = []; let total = 0;
+    BUILD_SLOTS.forEach(([slot, label]) => {
+      const p = prod(pr.parts[slot]);
+      if (!p) { problems.push(label + ' is missing or the product was deleted.'); return; }
+      picked[slot] = p; total += p.price;
+      if (p.stockQty <= 0) problems.push(p.name + ' is out of stock.');
+      if (p.builderSlot !== slot) problems.push(p.name + ' is no longer set up as a ' + label.toLowerCase() + '.');
+    });
+    return { total, problems: problems.concat(buildCheck(picked)) };
+  };
+  const useLabel = { gaming: 'Gaming', creator: 'Creator', office: 'Office & study' };
+  const render = () => {
+    $('#bbody').innerHTML = presets.length ? presets.map(pr => {
+      const i = info(pr);
+      return '<tr><td><div class="nm" style="font-weight:600">' + esc(pr.name) + '</div><div class="muted" style="font-size:12px;max-width:340px;white-space:normal">' + esc(pr.tagline) + '</div></td><td>' + esc(useLabel[pr.use] || pr.use) + '</td><td class="num"><b>' + inr(i.total) + '</b></td><td>' +
+        (pr.active ? '' : '<span class="badge amber">Hidden</span> ') + (i.problems.length ? '<span class="badge red" title="' + esc(i.problems.join(' '))+ '">' + i.problems.length + ' to fix</span><div class="muted" style="font-size:11.5px;max-width:260px;white-space:normal;margin-top:4px">' + esc(i.problems[0]) + '</div>' : '<span class="badge green">Ready</span>') +
+        '</td><td class="num" style="white-space:nowrap"><button class="btn outline sm" data-edit="' + esc(pr.id) + '">Edit</button> <button class="btn outline sm" data-toggle="' + esc(pr.id) + '">' + (pr.active ? 'Hide' : 'Show') + '</button> <button class="btn danger sm" data-del="' + esc(pr.id) + '">Delete</button></td></tr>';
+    }).join('') : '<tr><td colspan="5"><div class="empty">No ready-made builds yet. Click “New build” to create one.</div></td></tr>';
+    $('#bcount').textContent = presets.length + ' build' + (presets.length === 1 ? '' : 's');
+  };
+  const save = async pr => {
+    try { await Data.savePreset(pr); presets = Data.presets(); render(); return true; } catch (e) { toast('Not saved: ' + e.message, 'err'); return false; }
+  };
+  const openForm = existing => {
+    const v = existing || { name: '', use: 'gaming', tagline: '', parts: {}, sort: (presets.reduce((m, x) => Math.max(m, x.sort || 0), 0) + 10), active: true };
+    const opt = (slot, sel) => '<option value="">Choose…</option>' + parts.filter(p => p.builderSlot === slot).sort((a, b) => a.price - b.price).map(p => '<option value="' + esc(p.id) + '"' + (sel === p.id ? ' selected' : '') + '>' + esc(p.name) + ' — ' + inr(p.price) + (p.stockQty <= 0 ? ' (out of stock)' : '') + '</option>').join('');
+    const missing = existing ? BUILD_SLOTS.filter(([s]) => v.parts[s] && !prod(v.parts[s])) : [];
+    openModal({ title: existing ? 'Edit build' : 'New build', wide: true,
+      body: '<div class="field"><label for="bName">Build name</label><input class="in" id="bName" maxlength="60" value="' + esc(v.name) + '"><div class="err" data-err="name"></div></div>' +
+        '<div class="row2"><div class="field"><label for="bUse">Mainly for</label><select class="in" id="bUse">' + Object.keys(useLabel).map(k => '<option value="' + k + '"' + (v.use === k ? ' selected' : '') + '>' + useLabel[k] + '</option>').join('') + '</select></div>' +
+        '<div class="field"><label for="bSort">Order on the page</label><input class="in" id="bSort" inputmode="numeric" value="' + esc(v.sort) + '"><div class="hint">Lower numbers come first.</div></div></div>' +
+        '<div class="field"><label for="bTag">One-line description</label><input class="in" id="bTag" maxlength="160" value="' + esc(v.tagline) + '" placeholder="Who is this build for?"></div>' +
+        '<div class="row2">' + BUILD_SLOTS.map(([slot, label]) => '<div class="field"><label for="bp_' + slot + '">' + label + '</label><select class="in" id="bp_' + slot + '">' + opt(slot, v.parts[slot]) + '</select><div class="err" data-err="' + slot + '"></div></div>').join('') + '</div>' +
+        '<div id="bLive" class="banner info" style="margin-top:6px"><span></span></div>' +
+        '<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="bActive"' + (v.active ? ' checked' : '') + '> Show this build on the website</label>' +
+        (missing.length ? '<div class="hint" style="margin-top:8px">Some parts of this build were deleted. Choose replacements.</div>' : ''),
+      footer: '<button class="btn outline" data-cancel>Cancel</button><button class="btn primary" data-save>' + (existing ? 'Save changes' : 'Create build') + '</button>',
+      onMount: ({ body, foot, close }) => {
+        $('#bName', body).focus();
+        const live = $('#bLive span', body);
+        const refresh = () => {
+          const picked = {}; let total = 0;
+          BUILD_SLOTS.forEach(([s]) => { const p = prod($('#bp_' + s, body).value); if (p) { picked[s] = p; total += p.price; } });
+          const w = buildCheck(picked), n = Object.keys(picked).length;
+          live.innerHTML = '<b>Total: ' + inr(total) + '</b> (' + n + ' of 8 parts chosen)' + (w.length ? '<br>' + w.map(x => '⚠ ' + esc(x)).join('<br>') : (n === 8 ? '<br>✓ All parts are compatible.' : ''));
+        };
+        BUILD_SLOTS.forEach(([s]) => $('#bp_' + s, body).addEventListener('change', refresh)); refresh();
+        $('[data-cancel]', foot).addEventListener('click', close);
+        $('[data-save]', foot).addEventListener('click', async () => {
+          const errs = {}, name = $('#bName', body).value.trim(), sort = Number($('#bSort', body).value);
+          const pp = {}; BUILD_SLOTS.forEach(([s]) => { const val = $('#bp_' + s, body).value; if (!val) errs[s] = 'Choose a part.'; else pp[s] = val; });
+          if (name.length < 3) errs.name = 'Enter a name (3+ characters).';
+          $$('[data-err]', body).forEach(el => { el.textContent = errs[el.dataset.err] || ''; });
+          if (Object.keys(errs).length) return;
+          let id = existing ? existing.id : slugify(name), k = 2;
+          if (!existing) while (presets.some(x => x.id === id)) id = slugify(name) + '-' + k++;
+          const ok = await save({ id, name, use: $('#bUse', body).value, tagline: $('#bTag', body).value.trim(), parts: pp, sort: Number.isFinite(sort) ? Math.round(sort) : 100, active: $('#bActive', body).checked });
+          if (ok) { toast(existing ? 'Saved ' + name : 'Created ' + name); close(); }
+        });
+      } });
+  };
+  $('#addBuild').addEventListener('click', () => openForm(null));
+  $('#bbody').addEventListener('click', async e => {
+    const ed = e.target.closest('[data-edit]'), tg = e.target.closest('[data-toggle]'), d = e.target.closest('[data-del]');
+    if (ed) openForm(presets.find(x => x.id === ed.dataset.edit));
+    if (tg) { const pr = presets.find(x => x.id === tg.dataset.toggle); if (await save({ ...pr, active: !pr.active })) toast(pr.active ? 'Hidden from the website' : 'Now showing on the website'); }
+    if (d) { const pr = presets.find(x => x.id === d.dataset.del); if (await confirmDialog('Delete the build “' + pr.name + '”? Its parts stay in your products.', 'Delete', true)) { try { await Data.deletePreset(pr.id); presets = Data.presets(); render(); toast('Deleted ' + pr.name); } catch (err) { toast('Could not delete: ' + err.message, 'err'); } } }
+  });
+  render();
+}
+
 function initLogin() {
   if (Auth.isAuthed()) { location.replace('admin.html'); return; }
   $('#loginTitle').textContent = 'Sign in';
@@ -1086,7 +1241,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (!Auth.isAuthed()) { location.replace('admin-login.html?next=' + encodeURIComponent(currentFile())); return; }
   Auth.touch(); initShell();
   try { await Data.load(); } catch (e) { if (e && e.message === 'signed out') return; toast('Could not load from your database: ' + (e && e.message ? e.message : e), 'err'); }
-  const init = { dashboard: initDashboard, orders: initOrders, products: initProducts, customers: initCustomers, settings: initSettings }[page];
+  const init = { dashboard: initDashboard, orders: initOrders, products: initProducts, builds: initBuilds, customers: initCustomers, settings: initSettings }[page];
   try { if (init) init(); } finally { const g = document.getElementById('authGate'); if (g) g.remove(); }
 });
 </script>

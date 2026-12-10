@@ -2422,28 +2422,54 @@ const BUILD_PRESETS = [
     parts:{ cpu:"cpu-7950x", motherboard:"mb-x670e", cooler:"cool-h100i", ram:"ram-64-6000", gpu:"gpu-4070s", storage:"sto-990-2tb", case_:"case-nzxt", psu:"psu-850" } }
 ];
 
+// ===== PC Builder data: parts are products flagged in the admin; the built-in list is only a fallback =====
+function livePart(p){
+  const b = p.builder || {};
+  return { id:p.id, name:p.name, meta:b.meta || p.desc || '', price:p.price, img:p.img, stock:p.stockQty,
+           socket:b.socket, form:b.form, watts:b.watts, maxTdp:b.maxTdp, fits:b.fits || [], wattage:b.wattage, ramType:b.ramType || '' };
+}
+function builderPartsNow(){
+  const live = CATALOG.filter(p=>p.builderSlot);
+  if(!live.length) return BUILDER_PARTS;
+  const out = { cpu:[], motherboard:[], cooler:[], ram:[], gpu:[], storage:[], case_:[], psu:[] };
+  live.forEach(p=>{ const k = p.builderSlot==='case' ? 'case_' : p.builderSlot; if(out[k]) out[k].push(livePart(p)); });
+  Object.keys(out).forEach(k=> out[k].sort((a,b)=>a.price-b.price));
+  return out;
+}
 function builderPart(id){
-  for(const key in BUILDER_PARTS){
-    const found = BUILDER_PARTS[key].find(o=>o.id===id);
+  const P = builderPartsNow();
+  for(const key in P){
+    const found = P[key].find(o=>o.id===id);
     if(found) return found;
   }
   return null;
 }
-function presetTotal(preset){
-  return Object.values(preset.parts).reduce((sum,id)=> sum + builderPart(id).price, 0);
+const partIdOf = (preset, key)=> preset.parts[key] || preset.parts[key==='case_' ? 'case' : key];
+const isOut = o => o && o.stock !== undefined && o.stock <= 0;
+function presetInfo(pr){
+  let total = 0; const missing = [];
+  BUILDER_STEPS.forEach(s=>{
+    const p = builderPart(partIdOf(pr, s.key));
+    if(!p) missing.push(`${s.label} is not available`);
+    else { total += p.price; if(isOut(p)) missing.push(`${p.name} is out of stock`); }
+  });
+  return { total, available: !missing.length, missing };
 }
+const presetTotal = pr => presetInfo(pr).total;
 
 // Short warning label if an option conflicts with parts already picked
 function builderFlag(stepKey, o, sel){
-  const { cpu, motherboard:mobo, gpu, cooler, case_:cs, psu } = sel;
+  const { cpu, motherboard:mobo, gpu, cooler, case_:cs, psu, ram } = sel;
   if(stepKey==='motherboard'){
     if(cpu && o.socket !== cpu.socket) return 'socket mismatch';
     if(cs && !cs.fits.includes(o.form)) return "won't fit your case";
+    if(ram && ram.ramType && o.ramType && ram.ramType !== o.ramType) return `needs ${o.ramType} memory`;
   }
   if(stepKey==='cpu'){
     if(mobo && o.socket !== mobo.socket) return 'socket mismatch';
     if(cooler && o.watts > cooler.maxTdp) return 'cooler too weak';
   }
+  if(stepKey==='ram' && mobo && mobo.ramType && o.ramType && mobo.ramType !== o.ramType) return `board takes ${mobo.ramType}`;
   if(stepKey==='cooler' && cpu && cpu.watts > o.maxTdp) return 'too weak for your CPU';
   if(stepKey==='case_' && mobo && !o.fits.includes(mobo.form)) return "won't fit your board";
   if(stepKey==='gpu' && cpu && psu && cpu.watts + o.watts + 75 > psu.wattage) return 'needs a bigger PSU';
@@ -2455,10 +2481,12 @@ function initBuilder(){
   const root = document.getElementById('builderRoot');
   if(!root) return;
   const selection = {};
+  let PRESETS = (window.RKLive && RKLive.cachedPresets()) || BUILD_PRESETS;
 
   const renderSteps = ()=>{
+    const PARTS = builderPartsNow();
     root.innerHTML = BUILDER_STEPS.map((step, idx)=>{
-      const opts = BUILDER_PARTS[step.key];
+      const opts = PARTS[step.key] || [];
       const sel = selection[step.key];
       return `<div class="build-step ${sel?'done':''}">
         <div class="build-step-head">
@@ -2467,15 +2495,16 @@ function initBuilder(){
           ${sel ? `<div class="build-step-selected">${sel.name}</div>` : ''}
         </div>
         <div class="option-row">
-          ${opts.map(o=>{
+          ${opts.length ? opts.map(o=>{
             const flag = builderFlag(step.key, o, selection);
+            const oos = isOut(o);
             return `
-            <div class="option-card ${sel?.id===o.id?'selected':''} ${flag?'mismatch':''}" data-step="${step.key}" data-opt="${o.id}">
-              <img src="${o.img}" alt="${o.name}">
-              <div class="option-info"><div class="option-name">${o.name}</div><div class="option-meta">${o.meta}${flag?` &middot; <span class="mismatch-tag">${flag}</span>`:''}</div></div>
+            <div class="option-card ${sel?.id===o.id?'selected':''} ${flag&&!oos?'mismatch':''} ${oos?'oos':''}" data-step="${step.key}" data-opt="${o.id}" ${oos?'aria-disabled="true"':''}>
+              <img src="${escHTML(o.img)}" alt="${escHTML(o.name)}">
+              <div class="option-info"><div class="option-name">${escHTML(o.name)}</div><div class="option-meta">${escHTML(o.meta)}${oos?' &middot; <span class="mismatch-tag">out of stock</span>':(flag?` &middot; <span class="mismatch-tag">${flag}</span>`:'')}</div></div>
               <div class="option-price">${money(o.price)}</div>
             </div>`;
-          }).join('')}
+          }).join('') : '<div style="font-size:13px; color:var(--muted); padding:8px 2px;">No options available right now.</div>'}
         </div>
       </div>`;
     }).join('');
@@ -2483,7 +2512,9 @@ function initBuilder(){
     root.querySelectorAll('.option-card').forEach(card=>{
       card.addEventListener('click', ()=>{
         const stepKey = card.dataset.step;
-        const opt = BUILDER_PARTS[stepKey].find(o=>o.id===card.dataset.opt);
+        if(card.getAttribute('aria-disabled')==='true') return;
+        const opt = (builderPartsNow()[stepKey] || []).find(o=>o.id===card.dataset.opt);
+        if(!opt) return;
         selection[stepKey] = opt;
         renderSteps();
         renderSummary();
@@ -2505,7 +2536,10 @@ function initBuilder(){
 
     // Real compatibility checks
     const issues = [];
-    const { cpu, motherboard:mobo, gpu, cooler, case_:cs, psu } = selection;
+    const { cpu, motherboard:mobo, gpu, cooler, case_:cs, psu, ram } = selection;
+    if(mobo && ram && mobo.ramType && ram.ramType && mobo.ramType !== ram.ramType){
+      issues.push(`${escHTML(ram.name)} is ${ram.ramType} memory, but ${escHTML(mobo.name)} takes ${mobo.ramType} &mdash; pick matching memory.`);
+    }
     if(cpu && mobo && cpu.socket !== mobo.socket){
       issues.push(`${cpu.name} uses ${cpu.socket}, but ${mobo.name} is a ${mobo.socket} board &mdash; pick a matching motherboard.`);
     }
@@ -2552,44 +2586,49 @@ function initBuilder(){
 
   const loadPreset = (preset)=>{
     Object.keys(selection).forEach(k=> delete selection[k]);
-    BUILDER_STEPS.forEach(s=>{ selection[s.key] = builderPart(preset.parts[s.key]); });
+    BUILDER_STEPS.forEach(s=>{ const p = builderPart(partIdOf(preset, s.key)); if(p) selection[s.key] = p; });
     renderSteps();
     renderSummary();
     root.scrollIntoView({ behavior:'smooth', block:'start' });
     showToast(`Loaded "${preset.name}" — tweak any part below`);
   };
 
-  // Ready-made builds
+  // Ready-made builds (managed in the admin under PC Builds)
   const presetRoot = document.getElementById('presetRoot');
-  if(presetRoot){
-    presetRoot.innerHTML = BUILD_PRESETS.map(pr=>{
-      const pt = pr.parts;
-      return `<div class="preset-card">
-        <div class="preset-top"><span class="preset-tag">${pr.use==='creator'?'Creator':'Gaming'}</span><span class="preset-price">${money(presetTotal(pr))}</span></div>
-        <div class="preset-name">${pr.name}</div>
-        <div class="preset-tagline">${pr.tagline}</div>
+  const USE_LABEL = { gaming:'Gaming', creator:'Creator', office:'Office & study' };
+  const drawPresets = ()=>{
+    if(!presetRoot) return;
+    if(!PRESETS.length){ presetRoot.innerHTML = '<div style="font-size:13px; color:var(--muted);">Ready-made builds are coming soon. Build your own above.</div>'; return; }
+    presetRoot.innerHTML = PRESETS.map(pr=>{
+      const info = presetInfo(pr);
+      const nm = key=>{ const p = builderPart(partIdOf(pr, key)); return p ? escHTML(p.name) : '&mdash;'; };
+      return `<div class="preset-card ${info.available?'':'unavailable'}">
+        <div class="preset-top"><span class="preset-tag">${USE_LABEL[pr.use] || 'Gaming'}</span><span class="preset-price">${money(info.total)}</span></div>
+        <div class="preset-name">${escHTML(pr.name)}</div>
+        <div class="preset-tagline">${escHTML(pr.tagline)}</div>
         <ul class="preset-specs">
-          <li>${builderPart(pt.cpu).name}</li>
-          <li>${builderPart(pt.gpu).name}</li>
-          <li>${builderPart(pt.ram).name}</li>
-          <li>${builderPart(pt.storage).name}</li>
+          <li>${nm('cpu')}</li><li>${nm('gpu')}</li><li>${nm('ram')}</li><li>${nm('storage')}</li>
         </ul>
-        <button type="button" class="btn btn-primary btn-block btn-sm" data-load-preset="${pr.id}">Load in builder</button>
+        ${info.available
+          ? `<button type="button" class="btn btn-primary btn-block btn-sm" data-load-preset="${escHTML(pr.id)}">Load in builder</button>`
+          : `<button type="button" class="btn btn-dark btn-block btn-sm" disabled title="${escHTML(info.missing.join('; '))}">Unavailable right now</button><div style="font-size:11.5px; color:var(--muted); margin-top:6px;">${escHTML(info.missing[0])}</div>`}
       </div>`;
     }).join('');
     presetRoot.querySelectorAll('[data-load-preset]').forEach(btn=>{
-      btn.addEventListener('click', ()=> loadPreset(BUILD_PRESETS.find(x=>x.id===btn.dataset.loadPreset)));
+      btn.addEventListener('click', ()=> loadPreset(PRESETS.find(x=>x.id===btn.dataset.loadPreset)));
     });
-  }
+  };
+  drawPresets();
 
   // Build by budget and use
+  let guidedSuggest = ()=>{};
   const guidedRoot = document.getElementById('guidedRoot');
   if(guidedRoot){
     guidedRoot.innerHTML = `
       <div class="guided-controls">
         <div class="f-group" style="flex:2 1 260px; margin-bottom:0;">
           <label class="f-label">Your budget: <b id="guidedBudgetLabel"></b></label>
-          <input type="range" id="guidedBudget" class="f-range" min="60000" max="250000" step="5000" value="120000">
+          <input type="range" id="guidedBudget" class="f-range" min="30000" max="300000" step="5000" value="120000">
         </div>
         <div class="f-group" style="flex:1 1 180px; margin-bottom:0;">
           <label class="f-label">Mainly for</label>
@@ -2597,6 +2636,7 @@ function initBuilder(){
             <option value="any">Anything</option>
             <option value="gaming">Gaming</option>
             <option value="creator">Creating &amp; rendering</option>
+            <option value="office">Office &amp; study</option>
           </select>
         </div>
       </div>
@@ -2606,16 +2646,20 @@ function initBuilder(){
     const labelEl = document.getElementById('guidedBudgetLabel');
     const resultEl = document.getElementById('guidedResult');
 
-    const suggest = ()=>{
+    guidedSuggest = ()=>{
       const budget = parseInt(budgetEl.value, 10);
       labelEl.textContent = money(budget);
-      const pool = BUILD_PRESETS.filter(pr => useEl.value==='any' || pr.use===useEl.value);
+      const pool = PRESETS.filter(pr => (useEl.value==='any' || pr.use===useEl.value) && presetInfo(pr).available);
+      if(!pool.length){
+        resultEl.innerHTML = `<div class="guided-result"><div><div class="guided-eyebrow">No ready-made build for this</div><div class="guided-sub">Try &ldquo;Anything&rdquo;, or build your own above.</div></div></div>`;
+        return;
+      }
       const affordable = pool.filter(pr => presetTotal(pr) <= budget).sort((a,b)=> presetTotal(b) - presetTotal(a));
       let best, headline, sub;
       if(affordable.length){
         best = affordable[0];
         headline = `Best match for ${money(budget)}`;
-        sub = `${best.tagline} You'd have ${money(budget - presetTotal(best))} left over.`;
+        sub = `${escHTML(best.tagline)} You'd have ${money(budget - presetTotal(best))} left over.`;
       } else {
         best = pool.slice().sort((a,b)=> presetTotal(a) - presetTotal(b))[0];
         headline = `Nothing fits ${money(budget)} yet`;
@@ -2624,16 +2668,30 @@ function initBuilder(){
       resultEl.innerHTML = `<div class="guided-result">
         <div>
           <div class="guided-eyebrow">${headline}</div>
-          <div class="guided-name">${best.name} &mdash; ${money(presetTotal(best))}</div>
+          <div class="guided-name">${escHTML(best.name)} &mdash; ${money(presetTotal(best))}</div>
           <div class="guided-sub">${sub}</div>
         </div>
         <button type="button" class="btn btn-primary" id="guidedLoadBtn">Load this build</button>
       </div>`;
       document.getElementById('guidedLoadBtn').addEventListener('click', ()=> loadPreset(best));
     };
-    budgetEl.addEventListener('input', suggest);
-    useEl.addEventListener('change', suggest);
-    suggest();
+    budgetEl.addEventListener('input', guidedSuggest);
+    useEl.addEventListener('change', guidedSuggest);
+    guidedSuggest();
+  }
+
+  // Live updates: newest build list from the database, and fresh prices/stock when the admin changes a part
+  if(window.RKLive){
+    RKLive.getPresets().then(list=>{ if(list){ PRESETS = list; drawPresets(); guidedSuggest(); } });
+    RKLive.onCatalog(()=>{
+      const P = builderPartsNow();
+      BUILDER_STEPS.forEach(s=>{
+        const cur = selection[s.key]; if(!cur) return;
+        const fresh = (P[s.key] || []).find(o=>o.id===cur.id);
+        if(fresh && !isOut(fresh)) selection[s.key] = fresh; else delete selection[s.key];
+      });
+      renderSteps(); renderSummary(); drawPresets(); guidedSuggest();
+    });
   }
 
   renderSteps();

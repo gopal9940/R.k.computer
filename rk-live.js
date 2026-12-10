@@ -60,7 +60,11 @@
   }
 
   /* ---------- row <-> product mapping ---------- */
+  // which optional columns your database has (so older databases keep working until you run the newer SQL files)
+  var has = { content: false, builder: false };
   function fromRow(r) {
+    if ('warranty' in r) has.content = true;
+    if ('builder_slot' in r) has.builder = true;
     var img = r.image || PLACEHOLDER;
     var gal = Array.isArray(r.gallery) ? r.gallery.filter(Boolean) : [];
     return {
@@ -72,22 +76,26 @@
       warranty: r.warranty || '',
       highlights: Array.isArray(r.highlights) ? r.highlights : [],
       specs: Array.isArray(r.specs) ? r.specs : [],
+      builderSlot: r.builder_slot || '',
+      builder: (r.builder_specs && typeof r.builder_specs === 'object' && !Array.isArray(r.builder_specs)) ? r.builder_specs : {},
       _hidden: r.is_active === false ? true : undefined
     };
   }
   function toRow(p) {
     // rating and review_count are NOT sent: the database calculates them from approved reviews
-    return {
+    var row = {
       id: p.id, name: p.name, brand: p.brand, category: p.cat,
       price: p.price, original_price: p.was, image: p.img === PLACEHOLDER ? '' : (p.img || ''),
       gallery: (p.gallery || []).filter(function (x) { return x && x !== PLACEHOLDER; }), stock_qty: p.stockQty,
-      description: p.desc || '', warranty: p.warranty || '',
-      highlights: p.highlights || [], specs: p.specs || [], is_active: !p._hidden
+      description: p.desc || '', is_active: !p._hidden
     };
+    if (has.content) { row.warranty = p.warranty || ''; row.highlights = p.highlights || []; row.specs = p.specs || []; }
+    if (has.builder) { row.builder_slot = p.builderSlot || null; row.builder_specs = p.builder || {}; }
+    return row;
   }
   function sigOf(list) {
     return JSON.stringify((list || []).map(function (p) {
-      return [p.id, p.name, p.brand, p.cat, p.price, p.was, p.img, p.stockQty, p.rating, p.reviewCount, p.desc, (p.gallery || []).join('|'), p.warranty || '', JSON.stringify(p.highlights || []), JSON.stringify(p.specs || [])];
+      return [p.id, p.name, p.brand, p.cat, p.price, p.was, p.img, p.stockQty, p.rating, p.reviewCount, p.desc, (p.gallery || []).join('|'), p.warranty || '', JSON.stringify(p.highlights || []), JSON.stringify(p.specs || []), p.builderSlot || '', JSON.stringify(p.builder || {})];
     }));
   }
 
@@ -95,6 +103,7 @@
      WEBSITE SIDE
      ===================================================================== */
   var live = { base: [], catalog: null, sig: '', started: false, lastFetch: 0 };
+  var catalogListeners = [];
   var SETTINGS_KEY = 'rk_live_settings_v1';
   // shipping + GST used for the cart/checkout estimate (the database does the real calculation)
   var store = { freeOver: 2000, ship: 249, gst: 18, deliveryText: '2–4 business days across India', returnsText: '7-day easy return if unopened',
@@ -186,7 +195,7 @@
     return fetchCatalog().then(function (items) {
       if (!items) return;
       writeCache(items);
-      if (sigOf(items) !== live.sig) { applyList(CATALOG, items); maybeReload(); }
+      if (sigOf(items) !== live.sig) { applyList(CATALOG, items); catalogListeners.forEach(function (f) { try { f(); } catch (e) { /* ignore */ } }); maybeReload(); }
     });
   }
 
@@ -254,6 +263,17 @@
       if (r.network) return { ok: false, message: "We couldn't reach the store. Please try again." };
       var m = (r.data && r.data.message) || '';
       return { ok: false, message: (r.data && r.data.code === 'P0001' && m) ? m : 'Something went wrong. Please try again.' };
+    });
+  }
+  var PRESET_KEY = 'rk_live_presets_v1';
+  function cachedPresets() { try { var c = JSON.parse(localStorage.getItem(PRESET_KEY)); return Array.isArray(c) && c.length ? c : null; } catch (e) { return null; } }
+  function mapPreset(r) { return { id: r.id, name: r.name, use: r.use_case, tagline: r.tagline || '', parts: r.parts || {} }; }
+  function getPresets() {
+    return req('GET', '/rest/v1/builder_presets?select=*&order=sort_order.asc,created_at.asc').then(function (r) {
+      if (!r.ok || !Array.isArray(r.data)) return null;
+      var list = r.data.map(mapPreset);
+      try { localStorage.setItem(PRESET_KEY, JSON.stringify(list)); } catch (e) { /* ignore */ }
+      return list;
     });
   }
   function checkCoupon(code) {
@@ -355,7 +375,8 @@
         admin.call('GET', '/rest/v1/restock_requests?select=product_id,email,created_at&order=created_at.desc'),
         admin.call('GET', '/rest/v1/orders?select=*&order=created_at.desc&limit=2000'),
         admin.call('GET', '/rest/v1/store_settings?select=*&id=eq.1'),
-        admin.call('GET', '/rest/v1/reviews?select=*&order=created_at.desc&limit=500')
+        admin.call('GET', '/rest/v1/reviews?select=*&order=created_at.desc&limit=500'),
+        admin.call('GET', '/rest/v1/builder_presets?select=*&order=sort_order.asc,created_at.asc')
       ]);
     },
     saveProducts: function (list) {
@@ -376,6 +397,12 @@
       var body = { updated_at: new Date().toISOString() };
       Object.keys(map).forEach(function (k) { if (v[k] !== undefined) body[map[k]] = v[k]; });
       return admin.call('PATCH', '/rest/v1/store_settings?id=eq.1', { body: body, prefer: 'return=minimal' });
+    },
+    savePreset: function (p) {
+      return admin.call('POST', '/rest/v1/builder_presets?on_conflict=id', { body: [{ id: p.id, name: p.name, use_case: p.use, tagline: p.tagline || '', parts: p.parts, sort_order: p.sort, is_active: p.active !== false, updated_at: new Date().toISOString() }], prefer: 'resolution=merge-duplicates,return=minimal' });
+    },
+    deletePreset: function (id) {
+      return admin.call('DELETE', '/rest/v1/builder_presets?id=eq.' + encodeURIComponent(id), { prefer: 'return=minimal' });
     },
     setReviewStatus: function (id, status) {
       return admin.call('PATCH', '/rest/v1/reviews?id=eq.' + encodeURIComponent(id), { body: { status: status }, prefer: 'return=minimal' });
@@ -427,6 +454,6 @@
   w.RKLive = {
     cfg: CFG, req: req, errMsg: errMsg, fromRow: fromRow, toRow: toRow, sigOf: sigOf,
     start: start, subscribeEmail: subscribeEmail, restockRequest: restockRequest, admin: admin,
-    store: store, placeholder: PLACEHOLDER, onSettings: function (f) { settingsListeners.push(f); }, getReviews: getReviews, submitReview: submitReview, placeOrder: placeOrder, checkCoupon: checkCoupon, trackOrder: trackOrder
+    store: store, placeholder: PLACEHOLDER, onCatalog: function (f) { catalogListeners.push(f); }, getPresets: getPresets, cachedPresets: cachedPresets, mapPreset: mapPreset, onSettings: function (f) { settingsListeners.push(f); }, getReviews: getReviews, submitReview: submitReview, placeOrder: placeOrder, checkCoupon: checkCoupon, trackOrder: trackOrder
   };
 })(window);

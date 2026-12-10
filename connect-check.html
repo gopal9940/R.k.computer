@@ -237,6 +237,15 @@ async function runStep1() {
       else add('pass', 'Photo storage is ready', 'The product-images bucket exists. You can upload product photos from the admin.');
     } catch (e) { add('warn', 'Could not check photo storage', 'Your browser could not reach the storage service.'); }
   }
+  // ---- PC Builder (optional until you run supabase-builder.sql) ----
+  const BLD_FIX = 'open Supabase → <b>SQL Editor</b>, paste the whole <code>supabase-builder.sql</code> file and press <b>Run</b>, then check again.';
+  const d1 = await api('GET', '/rest/v1/builder_presets?select=id');
+  const d2 = await api('GET', '/rest/v1/products?select=id&builder_slot=not.is.null');
+  if (!d1.ok || !d2.ok) add('warn', 'PC Builder is not set up yet', 'The PC Builder still uses its built-in parts list, and builds cannot be ordered.', BLD_FIX);
+  else if (!d2.data.length) add('warn', 'No products are set up for the PC Builder', 'Edit a product in the admin and tick “Show this product in the PC Builder”, or run the builder script again.', BLD_FIX);
+  else add('pass', 'PC Builder is ready', d2.data.length + ' parts and ' + d1.data.length + ' ready-made build' + (d1.data.length === 1 ? '' : 's') + ' are set up.');
+  const d3 = await api('POST', '/rest/v1/builder_presets', { body: { id: 'connection-check-probe', name: 'probe', parts: {} }, prefer: 'return=minimal' });
+  if (d1.ok && d3.ok) add('crit', 'SECURITY PROBLEM: anyone can add PC builds', 'A visitor was able to create a build.', BLD_FIX);
   finish();
 }
 function finish() {
