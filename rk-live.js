@@ -20,6 +20,31 @@
   var CACHE_KEY = 'rk_live_catalog_v1';
   var SESSION_KEY = 'rk_sb';
 
+  /* ---------- editable website text (home banner, contact details, footer). Defaults = what the site always said ---------- */
+  var DEFAULT_SITE = {
+    hero: { eyebrow: "Graphics Cards \u00b7 Built for What's Next", title: 'Power without compromise.',
+            text: 'Shop genuine NVIDIA GeForce RTX and AMD Radeon graphics cards with expert build guidance and fast delivery across India.',
+            cta1Label: 'Shop Graphics Cards', cta1Url: 'shop.html?cat=Graphics+Cards', cta2Label: 'Start a Build', cta2Url: 'pc-builder.html', image: '' },
+    topPicks: [],
+    brands: ['NVIDIA', 'AMD', 'GIGABYTE', 'ASUS', 'Corsair', 'Intel', 'Logitech'],
+    contact: { storeName: 'R. K. Computers',
+               address: 'No12 SUNGAWAR AGARARAM STREET MOUNT ROAD, Wallers Rd, near Mega color xerox, 3rd street,\nChindatripet, Chennai, Tamil Nadu-600002.',
+               phone: '+91 99403 38486', whatsapp: '919940338486', email: '', hours: '' },
+    footer: { about: "India's home for genuine PC hardware, pre-built systems, and gaming gear \u2014 with expert build guidance and fast delivery.",
+              payments: ['COD'], note: 'Genuine sealed stock \u00b7 GST invoice on every order' }
+  };
+  function siteMerge(raw) {
+    var out = JSON.parse(JSON.stringify(DEFAULT_SITE));
+    if (!raw || typeof raw !== 'object') return out;
+    Object.keys(out).forEach(function (k) {
+      var v = raw[k];
+      if (v === undefined || v === null) return;
+      if (Array.isArray(out[k])) { if (Array.isArray(v)) out[k] = v; }
+      else if (typeof v === 'object') Object.keys(out[k]).forEach(function (kk) { if (typeof v[kk] === typeof out[k][kk] || Array.isArray(out[k][kk]) && Array.isArray(v[kk])) out[k][kk] = v[kk]; });
+    });
+    return out;
+  }
+
   /* ---------- clean placeholder for any photo that is missing or fails to load ---------- */
   var PLACEHOLDER = 'data:image/svg+xml,' + encodeURIComponent(
     "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'><rect width='400' height='400' fill='#eceffc'/>" +
@@ -107,7 +132,7 @@
   var SETTINGS_KEY = 'rk_live_settings_v1';
   // shipping + GST used for the cart/checkout estimate (the database does the real calculation)
   var store = { freeOver: 2000, ship: 249, gst: 18, deliveryText: '2–4 business days across India', returnsText: '7-day easy return if unopened',
-                defaultWarranty: '', defaultHighlights: ['Cash on delivery available', 'GST invoice included'], emiEnabled: false, emiText: 'No-cost EMI available', bannerText: null };
+                defaultWarranty: '', defaultHighlights: ['Cash on delivery available', 'GST invoice included'], emiEnabled: false, emiText: 'No-cost EMI available', bannerText: null, site: null };
   var settingsListeners = [];
   try { var cs = JSON.parse(localStorage.getItem(SETTINGS_KEY)); if (cs && isFinite(cs.freeOver) && isFinite(cs.ship) && isFinite(cs.gst)) { for (var k0 in store) { if (cs[k0] !== undefined) store[k0] = cs[k0]; } } } catch (e) { /* defaults */ }
   function applyBanner() {
@@ -126,6 +151,7 @@
         store.defaultHighlights = Array.isArray(d.default_highlights) ? d.default_highlights : []; store.emiEnabled = !!d.emi_enabled;
         store.emiText = d.emi_text; store.bannerText = d.banner_text;
       }
+      if (d.site_content !== undefined) store.site = d.site_content;
       try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(store)); } catch (e) { /* ignore */ }
       settingsListeners.forEach(function (f) { try { f(); } catch (e) { /* ignore */ } });
     });
@@ -265,6 +291,17 @@
       return { ok: false, message: (r.data && r.data.code === 'P0001' && m) ? m : 'Something went wrong. Please try again.' };
     });
   }
+  var SETUP_KEY = 'rk_live_setups_v1';
+  function cachedSetups() { try { var c = JSON.parse(localStorage.getItem(SETUP_KEY)); return Array.isArray(c) && c.length ? c : null; } catch (e) { return null; } }
+  function mapSetup(r) { return { id: r.id, name: r.name, use: r.use_label || '', tagline: r.tagline || '', items: Array.isArray(r.items) ? r.items : [] }; }
+  function getSetups() {
+    return req('GET', '/rest/v1/desk_setups?select=*&order=sort_order.asc,created_at.asc').then(function (r) {
+      if (!r.ok || !Array.isArray(r.data)) return null;
+      var list = r.data.map(mapSetup);
+      try { localStorage.setItem(SETUP_KEY, JSON.stringify(list)); } catch (e) { /* ignore */ }
+      return list;
+    });
+  }
   var PRESET_KEY = 'rk_live_presets_v1';
   function cachedPresets() { try { var c = JSON.parse(localStorage.getItem(PRESET_KEY)); return Array.isArray(c) && c.length ? c : null; } catch (e) { return null; } }
   function mapPreset(r) { return { id: r.id, name: r.name, use: r.use_case, tagline: r.tagline || '', parts: r.parts || {} }; }
@@ -376,7 +413,8 @@
         admin.call('GET', '/rest/v1/orders?select=*&order=created_at.desc&limit=2000'),
         admin.call('GET', '/rest/v1/store_settings?select=*&id=eq.1'),
         admin.call('GET', '/rest/v1/reviews?select=*&order=created_at.desc&limit=500'),
-        admin.call('GET', '/rest/v1/builder_presets?select=*&order=sort_order.asc,created_at.asc')
+        admin.call('GET', '/rest/v1/builder_presets?select=*&order=sort_order.asc,created_at.asc'),
+        admin.call('GET', '/rest/v1/desk_setups?select=*&order=sort_order.asc,created_at.asc')
       ]);
     },
     saveProducts: function (list) {
@@ -393,13 +431,19 @@
     },
     saveSettings: function (v) {
       var map = { freeOver: 'free_shipping_over', ship: 'shipping_fee', gst: 'gst_percent', defaultWarranty: 'default_warranty', deliveryText: 'delivery_text',
-                  returnsText: 'returns_text', defaultHighlights: 'default_highlights', emiEnabled: 'emi_enabled', emiText: 'emi_text', bannerText: 'banner_text' };
+                  returnsText: 'returns_text', defaultHighlights: 'default_highlights', emiEnabled: 'emi_enabled', emiText: 'emi_text', bannerText: 'banner_text', siteContent: 'site_content' };
       var body = { updated_at: new Date().toISOString() };
       Object.keys(map).forEach(function (k) { if (v[k] !== undefined) body[map[k]] = v[k]; });
       return admin.call('PATCH', '/rest/v1/store_settings?id=eq.1', { body: body, prefer: 'return=minimal' });
     },
     savePreset: function (p) {
       return admin.call('POST', '/rest/v1/builder_presets?on_conflict=id', { body: [{ id: p.id, name: p.name, use_case: p.use, tagline: p.tagline || '', parts: p.parts, sort_order: p.sort, is_active: p.active !== false, updated_at: new Date().toISOString() }], prefer: 'resolution=merge-duplicates,return=minimal' });
+    },
+    saveSetup: function (p) {
+      return admin.call('POST', '/rest/v1/desk_setups?on_conflict=id', { body: [{ id: p.id, name: p.name, use_label: p.use || '', tagline: p.tagline || '', items: p.items, sort_order: p.sort, is_active: p.active !== false, updated_at: new Date().toISOString() }], prefer: 'resolution=merge-duplicates,return=minimal' });
+    },
+    deleteSetup: function (id) {
+      return admin.call('DELETE', '/rest/v1/desk_setups?id=eq.' + encodeURIComponent(id), { prefer: 'return=minimal' });
     },
     deletePreset: function (id) {
       return admin.call('DELETE', '/rest/v1/builder_presets?id=eq.' + encodeURIComponent(id), { prefer: 'return=minimal' });
@@ -454,6 +498,6 @@
   w.RKLive = {
     cfg: CFG, req: req, errMsg: errMsg, fromRow: fromRow, toRow: toRow, sigOf: sigOf,
     start: start, subscribeEmail: subscribeEmail, restockRequest: restockRequest, admin: admin,
-    store: store, placeholder: PLACEHOLDER, onCatalog: function (f) { catalogListeners.push(f); }, getPresets: getPresets, cachedPresets: cachedPresets, mapPreset: mapPreset, onSettings: function (f) { settingsListeners.push(f); }, getReviews: getReviews, submitReview: submitReview, placeOrder: placeOrder, checkCoupon: checkCoupon, trackOrder: trackOrder
+    store: store, site: function () { return siteMerge(store.site); }, siteMerge: siteMerge, getSetups: getSetups, cachedSetups: cachedSetups, placeholder: PLACEHOLDER, onCatalog: function (f) { catalogListeners.push(f); }, getPresets: getPresets, cachedPresets: cachedPresets, mapPreset: mapPreset, onSettings: function (f) { settingsListeners.push(f); }, getReviews: getReviews, submitReview: submitReview, placeOrder: placeOrder, checkCoupon: checkCoupon, trackOrder: trackOrder
   };
 })(window);

@@ -985,7 +985,7 @@ main{ padding-bottom:36px; }
 </head>
 <body>
 
-<div class="topbanner">Cash on delivery available &middot; 100% genuine, authorised stock &middot; No-cost EMI from &#8377;999/mo</div>
+<div class="topbanner">Cash on delivery available &middot; 100% genuine, authorised stock</div>
 
 <header class="site-header">
   <div class="wrap header-row">
@@ -1160,34 +1160,35 @@ main{ padding-bottom:36px; }
 <script src="rk-live.js"></script>
 <script>
 // ===== Product catalog (single source of truth) =====
+const NOIMG = (window.RKLive && RKLive.placeholder) || 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 const CATALOG = [
-  { id:"rtx-4070", name:"NVIDIA GeForce RTX 4070 12GB", brand:"GIGABYTE", cat:"Graphics Cards", price:52990, was:59990, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/12.png", stockQty:14, rating:4.6, reviewCount:128, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/12.png","https://codervent.com/fobia/demo/ltr/assets/images/products/07.png","https://codervent.com/fobia/demo/ltr/assets/images/products/17.png"], desc:"12GB GDDR6X graphics card built for 1440p and entry 4K gaming with DLSS 3 support." },
-  { id:"rtx-4060ti", name:"NVIDIA GeForce RTX 4060 Ti 8GB", brand:"ASUS", cat:"Graphics Cards", price:38990, was:42990, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/07.png", stockQty:22, rating:4.4, reviewCount:96, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/07.png","https://codervent.com/fobia/demo/ltr/assets/images/products/12.png","https://codervent.com/fobia/demo/ltr/assets/images/products/03.png"], desc:"Efficient 1440p performer with 8GB GDDR6 and dual-fan cooling." },
-  { id:"ryzen-7800x3d", name:"AMD Ryzen 7 7800X3D", brand:"AMD", cat:"Processors", price:34990, was:38990, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/10.png", stockQty:31, rating:4.8, reviewCount:214, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/10.png","https://codervent.com/fobia/demo/ltr/assets/images/products/03.png","https://codervent.com/fobia/demo/ltr/assets/images/products/02.png"], desc:"8-core gaming-first CPU with 3D V-Cache for class-leading frame rates." },
-  { id:"intel-i5-14600k", name:"Intel Core i5-14600K", brand:"Intel", cat:"Processors", price:27990, was:31990, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/03.png", stockQty:4, rating:4.5, reviewCount:167, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/03.png","https://codervent.com/fobia/demo/ltr/assets/images/products/10.png","https://codervent.com/fobia/demo/ltr/assets/images/products/05.png"], desc:"14-core hybrid processor balancing single-thread speed with multitasking headroom." },
-  { id:"gigabyte-b650", name:"GIGABYTE B650 AORUS Elite AX", brand:"GIGABYTE", cat:"Motherboards", price:16990, was:19990, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/02.png", stockQty:19, rating:4.3, reviewCount:58, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/02.png","https://codervent.com/fobia/demo/ltr/assets/images/products/05.png","https://codervent.com/fobia/demo/ltr/assets/images/products/06.png"], desc:"AM5 ATX board with WiFi 6E, PCIe 4.0, and robust VRM for Ryzen builds." },
-  { id:"corsair-32gb", name:"Corsair Vengeance 32GB DDR5-6000", brand:"Corsair", cat:"Memory", price:9490, was:11990, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/05.png", stockQty:47, rating:4.7, reviewCount:301, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/05.png","https://codervent.com/fobia/demo/ltr/assets/images/products/06.png","https://codervent.com/fobia/demo/ltr/assets/images/products/17.png"], desc:"Dual-channel 2x16GB kit tuned for AMD EXPO and Intel XMP 3.0." },
-  { id:"wd-2tb-nvme", name:"WD Black SN850X 2TB NVMe Gen4", brand:"Western Digital", cat:"Storage", price:14990, was:17990, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/06.png", stockQty:26, rating:4.8, reviewCount:189, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/06.png","https://codervent.com/fobia/demo/ltr/assets/images/products/02.png","https://codervent.com/fobia/demo/ltr/assets/images/products/12.png"], desc:"Up to 7300MB/s reads — built for large game libraries and creative workloads." },
-  { id:"corsair-rm850", name:"Corsair RM850x 850W 80+ Gold", brand:"Corsair", cat:"Power Supplies", price:10990, was:12990, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/17.png", stockQty:0, rating:4.6, reviewCount:74, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/17.png","https://codervent.com/fobia/demo/ltr/assets/images/products/05.png","https://codervent.com/fobia/demo/ltr/assets/images/products/10.png"], desc:"Fully modular, zero-RPM fan mode, 10-year warranty." },
-  { id:"lianli-o11", name:"Lian Li O11 Dynamic EVO", brand:"Lian Li", cat:"Cases", price:13990, was:15990, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/04.png", stockQty:3, rating:4.7, reviewCount:112, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/04.png","https://codervent.com/fobia/demo/ltr/assets/images/products/17.png","https://codervent.com/fobia/demo/ltr/assets/images/products/02.png"], desc:"Dual-chamber ATX case with excellent airflow and cable management." },
-  { id:"logitech-g502", name:"Logitech G502 Hero Wireless", brand:"Logitech", cat:"Gaming Gear", price:6990, was:8490, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/10.png", stockQty:38, rating:4.5, reviewCount:245, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/10.png","https://codervent.com/fobia/demo/ltr/assets/images/products/03.png","https://codervent.com/fobia/demo/ltr/assets/images/products/07.png"], desc:"25K DPI wireless gaming mouse with 11 programmable buttons." },
-  { id:"keychron-k8", name:"Keychron K8 Pro Mechanical Keyboard", brand:"Keychron", cat:"Gaming Gear", price:8990, was:9990, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/02.png", stockQty:17, rating:4.4, reviewCount:88, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/02.png","https://codervent.com/fobia/demo/ltr/assets/images/products/10.png","https://codervent.com/fobia/demo/ltr/assets/images/products/05.png"], desc:"Hot-swappable TKL board with QMK/VIA support and wireless connectivity." },
-  { id:"prebuilt-vortex", name:"Vortex Gaming Rig — RTX 4070 / R7 7800X3D", brand:"R. K. Computers", cat:"Pre-Built PCs", price:139990, was:154990, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/12.png", stockQty:6, rating:4.9, reviewCount:41, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/12.png","https://codervent.com/fobia/demo/ltr/assets/images/products/10.png","https://codervent.com/fobia/demo/ltr/assets/images/products/04.png"], desc:"Ready-to-ship 1440p gaming system, 240Hz ready, 2-year warranty." },
-  { id:"corsair-h100i", name:"Corsair iCUE H100i RGB 240mm AIO Cooler", brand:"Corsair", cat:"Cooling", price:12990, was:14990, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/05.png", stockQty:21, rating:4.6, reviewCount:97, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/05.png","https://codervent.com/fobia/demo/ltr/assets/images/products/17.png","https://codervent.com/fobia/demo/ltr/assets/images/products/10.png"], desc:"240mm liquid cooler with addressable RGB and near-silent pump noise under load." },
-  { id:"deepcool-ak620", name:"Deepcool AK620 Dual-Tower Air Cooler", brand:"Deepcool", cat:"Cooling", price:5490, was:6490, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/03.png", stockQty:4, rating:4.7, reviewCount:63, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/03.png","https://codervent.com/fobia/demo/ltr/assets/images/products/10.png","https://codervent.com/fobia/demo/ltr/assets/images/products/02.png"], desc:"Dual-tower air cooler that rivals AIO performance without the pump or tubing." },
-  { id:"asus-vg27aq", name:"ASUS TUF Gaming VG27AQ 27\" QHD 165Hz", brand:"ASUS", cat:"Monitors", price:27990, was:32990, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/07.png", stockQty:9, rating:4.5, reviewCount:134, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/07.png","https://codervent.com/fobia/demo/ltr/assets/images/products/12.png","https://codervent.com/fobia/demo/ltr/assets/images/products/17.png"], desc:"27-inch QHD IPS panel with 165Hz refresh and G-Sync compatibility for smooth, sharp competitive play." },
-  { id:"lg-24gn650", name:"LG UltraGear 24GN650 24\" FHD 144Hz", brand:"LG", cat:"Monitors", price:14990, was:17990, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/12.png", stockQty:16, rating:4.4, reviewCount:201, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/12.png","https://codervent.com/fobia/demo/ltr/assets/images/products/07.png","https://codervent.com/fobia/demo/ltr/assets/images/products/03.png"], desc:"Budget-friendly 144Hz 1ms monitor that's an easy first upgrade from 60Hz." },
-  { id:"tg-kryonaut", name:"Thermal Grizzly Kryonaut Thermal Paste 1g", brand:"Thermal Grizzly", cat:"Accessories", price:990, was:1290, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/06.png", stockQty:54, rating:4.8, reviewCount:412, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/06.png","https://codervent.com/fobia/demo/ltr/assets/images/products/02.png","https://codervent.com/fobia/demo/ltr/assets/images/products/17.png"], desc:"High-performance non-conductive thermal compound for CPU and GPU repastes." },
-  { id:"logitech-c920", name:"Logitech C920 HD Pro Webcam", brand:"Logitech", cat:"Accessories", price:6490, was:7990, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/10.png", stockQty:12, rating:4.5, reviewCount:178, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/10.png","https://codervent.com/fobia/demo/ltr/assets/images/products/03.png","https://codervent.com/fobia/demo/ltr/assets/images/products/07.png"], desc:"1080p autofocus webcam with stereo mics — a reliable step up for calls and streaming." },
-  { id:"asus-b760f", name:"ASUS ROG Strix B760-F Gaming WiFi", brand:"ASUS", cat:"Motherboards", price:18990, was:21990, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/02.png", stockQty:11, rating:4.5, reviewCount:72, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/02.png","https://codervent.com/fobia/demo/ltr/assets/images/products/05.png","https://codervent.com/fobia/demo/ltr/assets/images/products/06.png"], desc:"LGA1700 ATX board with WiFi 6E and PCIe 5.0 — the Intel counterpart to our AM5 board." },
-  { id:"msi-a750gf", name:"MSI MPG A750GF 750W 80+ Gold", brand:"MSI", cat:"Power Supplies", price:8990, was:10490, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/17.png", stockQty:18, rating:4.4, reviewCount:55, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/17.png","https://codervent.com/fobia/demo/ltr/assets/images/products/05.png","https://codervent.com/fobia/demo/ltr/assets/images/products/10.png"], desc:"Fully modular 750W Gold-rated supply with flat cables and a 10-year warranty." },
-  { id:"nzxt-h5flow", name:"NZXT H5 Flow Mid-Tower Case", brand:"NZXT", cat:"Cases", price:7990, was:8990, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/04.png", stockQty:24, rating:4.6, reviewCount:149, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/04.png","https://codervent.com/fobia/demo/ltr/assets/images/products/17.png","https://codervent.com/fobia/demo/ltr/assets/images/products/02.png"], desc:"High-airflow mid-tower with a clean interior and tool-free panels — a more affordable alternative to the O11." },
-  { id:"kingston-16gb", name:"Kingston Fury Beast 16GB DDR5-5600", brand:"Kingston", cat:"Memory", price:4990, was:5990, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/05.png", stockQty:33, rating:4.5, reviewCount:167, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/05.png","https://codervent.com/fobia/demo/ltr/assets/images/products/06.png","https://codervent.com/fobia/demo/ltr/assets/images/products/17.png"], desc:"2x8GB budget-friendly kit for builds that don't need 32GB on day one." },
-  { id:"logitech-m185", name:"Logitech M185 Wireless Mouse", brand:"Logitech", cat:"Gaming Gear", price:726, was:1195, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/10.png", stockQty:48, rating:4.3, reviewCount:526, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/10.png","https://codervent.com/fobia/demo/ltr/assets/images/products/03.png","https://codervent.com/fobia/demo/ltr/assets/images/products/07.png"], desc:"Compact 2.4GHz wireless mouse with a plug-and-play nano receiver — a simple, reliable everyday mouse." },
-  { id:"logitech-g305", name:"Logitech G305 Lightspeed Wireless Gaming Mouse", brand:"Logitech", cat:"Gaming Gear", price:2699, was:3795, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/03.png", stockQty:27, rating:4.6, reviewCount:318, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/03.png","https://codervent.com/fobia/demo/ltr/assets/images/products/10.png","https://codervent.com/fobia/demo/ltr/assets/images/products/02.png"], desc:"Lightweight wireless gaming mouse with a 12,000 DPI sensor and up to 250 hours on a single battery." },
-  { id:"logitech-mx-anywhere-3s", name:"Logitech MX Anywhere 3S Compact Wireless Mouse", brand:"Logitech", cat:"Gaming Gear", price:6490, was:9225, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/07.png", stockQty:14, rating:4.7, reviewCount:142, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/07.png","https://codervent.com/fobia/demo/ltr/assets/images/products/12.png","https://codervent.com/fobia/demo/ltr/assets/images/products/05.png"], desc:"Travel-friendly mouse with fast scrolling and precise tracking on nearly any surface, including glass." },
-  { id:"logitech-mx-master-3s", name:"Logitech MX Master 3S Wireless Performance Mouse", brand:"Logitech", cat:"Gaming Gear", price:9785, was:12495, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/12.png", stockQty:5, rating:4.8, reviewCount:267, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/12.png","https://codervent.com/fobia/demo/ltr/assets/images/products/07.png","https://codervent.com/fobia/demo/ltr/assets/images/products/17.png"], desc:"Ergonomic 8K DPI mouse with near-silent clicks and a magnetic scroll wheel, built for all-day productivity." },
-  { id:"logitech-g-pro-x-superlight-2", name:"Logitech G PRO X SUPERLIGHT 2 Wireless Gaming Mouse", brand:"Logitech", cat:"Gaming Gear", price:12695, was:17995, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/04.png", stockQty:8, rating:4.9, reviewCount:89, gallery:["https://codervent.com/fobia/demo/ltr/assets/images/products/04.png","https://codervent.com/fobia/demo/ltr/assets/images/products/12.png","https://codervent.com/fobia/demo/ltr/assets/images/products/10.png"], desc:"Sub-60g esports mouse with a 44K DPI sensor and USB-C fast charging, built for competitive play." }
+  { id:"rtx-4070", name:"NVIDIA GeForce RTX 4070 12GB", brand:"GIGABYTE", cat:"Graphics Cards", price:52990, was:59990, img:NOIMG, stockQty:14, rating:4.6, reviewCount:128, gallery:[NOIMG,NOIMG,NOIMG], desc:"12GB GDDR6X graphics card built for 1440p and entry 4K gaming with DLSS 3 support." },
+  { id:"rtx-4060ti", name:"NVIDIA GeForce RTX 4060 Ti 8GB", brand:"ASUS", cat:"Graphics Cards", price:38990, was:42990, img:NOIMG, stockQty:22, rating:4.4, reviewCount:96, gallery:[NOIMG,NOIMG,NOIMG], desc:"Efficient 1440p performer with 8GB GDDR6 and dual-fan cooling." },
+  { id:"ryzen-7800x3d", name:"AMD Ryzen 7 7800X3D", brand:"AMD", cat:"Processors", price:34990, was:38990, img:NOIMG, stockQty:31, rating:4.8, reviewCount:214, gallery:[NOIMG,NOIMG,NOIMG], desc:"8-core gaming-first CPU with 3D V-Cache for class-leading frame rates." },
+  { id:"intel-i5-14600k", name:"Intel Core i5-14600K", brand:"Intel", cat:"Processors", price:27990, was:31990, img:NOIMG, stockQty:4, rating:4.5, reviewCount:167, gallery:[NOIMG,NOIMG,NOIMG], desc:"14-core hybrid processor balancing single-thread speed with multitasking headroom." },
+  { id:"gigabyte-b650", name:"GIGABYTE B650 AORUS Elite AX", brand:"GIGABYTE", cat:"Motherboards", price:16990, was:19990, img:NOIMG, stockQty:19, rating:4.3, reviewCount:58, gallery:[NOIMG,NOIMG,NOIMG], desc:"AM5 ATX board with WiFi 6E, PCIe 4.0, and robust VRM for Ryzen builds." },
+  { id:"corsair-32gb", name:"Corsair Vengeance 32GB DDR5-6000", brand:"Corsair", cat:"Memory", price:9490, was:11990, img:NOIMG, stockQty:47, rating:4.7, reviewCount:301, gallery:[NOIMG,NOIMG,NOIMG], desc:"Dual-channel 2x16GB kit tuned for AMD EXPO and Intel XMP 3.0." },
+  { id:"wd-2tb-nvme", name:"WD Black SN850X 2TB NVMe Gen4", brand:"Western Digital", cat:"Storage", price:14990, was:17990, img:NOIMG, stockQty:26, rating:4.8, reviewCount:189, gallery:[NOIMG,NOIMG,NOIMG], desc:"Up to 7300MB/s reads — built for large game libraries and creative workloads." },
+  { id:"corsair-rm850", name:"Corsair RM850x 850W 80+ Gold", brand:"Corsair", cat:"Power Supplies", price:10990, was:12990, img:NOIMG, stockQty:0, rating:4.6, reviewCount:74, gallery:[NOIMG,NOIMG,NOIMG], desc:"Fully modular, zero-RPM fan mode, 10-year warranty." },
+  { id:"lianli-o11", name:"Lian Li O11 Dynamic EVO", brand:"Lian Li", cat:"Cases", price:13990, was:15990, img:NOIMG, stockQty:3, rating:4.7, reviewCount:112, gallery:[NOIMG,NOIMG,NOIMG], desc:"Dual-chamber ATX case with excellent airflow and cable management." },
+  { id:"logitech-g502", name:"Logitech G502 Hero Wireless", brand:"Logitech", cat:"Gaming Gear", price:6990, was:8490, img:NOIMG, stockQty:38, rating:4.5, reviewCount:245, gallery:[NOIMG,NOIMG,NOIMG], desc:"25K DPI wireless gaming mouse with 11 programmable buttons." },
+  { id:"keychron-k8", name:"Keychron K8 Pro Mechanical Keyboard", brand:"Keychron", cat:"Gaming Gear", price:8990, was:9990, img:NOIMG, stockQty:17, rating:4.4, reviewCount:88, gallery:[NOIMG,NOIMG,NOIMG], desc:"Hot-swappable TKL board with QMK/VIA support and wireless connectivity." },
+  { id:"prebuilt-vortex", name:"Vortex Gaming Rig — RTX 4070 / R7 7800X3D", brand:"R. K. Computers", cat:"Pre-Built PCs", price:139990, was:154990, img:NOIMG, stockQty:6, rating:4.9, reviewCount:41, gallery:[NOIMG,NOIMG,NOIMG], desc:"Ready-to-ship 1440p gaming system, 240Hz ready, 2-year warranty." },
+  { id:"corsair-h100i", name:"Corsair iCUE H100i RGB 240mm AIO Cooler", brand:"Corsair", cat:"Cooling", price:12990, was:14990, img:NOIMG, stockQty:21, rating:4.6, reviewCount:97, gallery:[NOIMG,NOIMG,NOIMG], desc:"240mm liquid cooler with addressable RGB and near-silent pump noise under load." },
+  { id:"deepcool-ak620", name:"Deepcool AK620 Dual-Tower Air Cooler", brand:"Deepcool", cat:"Cooling", price:5490, was:6490, img:NOIMG, stockQty:4, rating:4.7, reviewCount:63, gallery:[NOIMG,NOIMG,NOIMG], desc:"Dual-tower air cooler that rivals AIO performance without the pump or tubing." },
+  { id:"asus-vg27aq", name:"ASUS TUF Gaming VG27AQ 27\" QHD 165Hz", brand:"ASUS", cat:"Monitors", price:27990, was:32990, img:NOIMG, stockQty:9, rating:4.5, reviewCount:134, gallery:[NOIMG,NOIMG,NOIMG], desc:"27-inch QHD IPS panel with 165Hz refresh and G-Sync compatibility for smooth, sharp competitive play." },
+  { id:"lg-24gn650", name:"LG UltraGear 24GN650 24\" FHD 144Hz", brand:"LG", cat:"Monitors", price:14990, was:17990, img:NOIMG, stockQty:16, rating:4.4, reviewCount:201, gallery:[NOIMG,NOIMG,NOIMG], desc:"Budget-friendly 144Hz 1ms monitor that's an easy first upgrade from 60Hz." },
+  { id:"tg-kryonaut", name:"Thermal Grizzly Kryonaut Thermal Paste 1g", brand:"Thermal Grizzly", cat:"Accessories", price:990, was:1290, img:NOIMG, stockQty:54, rating:4.8, reviewCount:412, gallery:[NOIMG,NOIMG,NOIMG], desc:"High-performance non-conductive thermal compound for CPU and GPU repastes." },
+  { id:"logitech-c920", name:"Logitech C920 HD Pro Webcam", brand:"Logitech", cat:"Accessories", price:6490, was:7990, img:NOIMG, stockQty:12, rating:4.5, reviewCount:178, gallery:[NOIMG,NOIMG,NOIMG], desc:"1080p autofocus webcam with stereo mics — a reliable step up for calls and streaming." },
+  { id:"asus-b760f", name:"ASUS ROG Strix B760-F Gaming WiFi", brand:"ASUS", cat:"Motherboards", price:18990, was:21990, img:NOIMG, stockQty:11, rating:4.5, reviewCount:72, gallery:[NOIMG,NOIMG,NOIMG], desc:"LGA1700 ATX board with WiFi 6E and PCIe 5.0 — the Intel counterpart to our AM5 board." },
+  { id:"msi-a750gf", name:"MSI MPG A750GF 750W 80+ Gold", brand:"MSI", cat:"Power Supplies", price:8990, was:10490, img:NOIMG, stockQty:18, rating:4.4, reviewCount:55, gallery:[NOIMG,NOIMG,NOIMG], desc:"Fully modular 750W Gold-rated supply with flat cables and a 10-year warranty." },
+  { id:"nzxt-h5flow", name:"NZXT H5 Flow Mid-Tower Case", brand:"NZXT", cat:"Cases", price:7990, was:8990, img:NOIMG, stockQty:24, rating:4.6, reviewCount:149, gallery:[NOIMG,NOIMG,NOIMG], desc:"High-airflow mid-tower with a clean interior and tool-free panels — a more affordable alternative to the O11." },
+  { id:"kingston-16gb", name:"Kingston Fury Beast 16GB DDR5-5600", brand:"Kingston", cat:"Memory", price:4990, was:5990, img:NOIMG, stockQty:33, rating:4.5, reviewCount:167, gallery:[NOIMG,NOIMG,NOIMG], desc:"2x8GB budget-friendly kit for builds that don't need 32GB on day one." },
+  { id:"logitech-m185", name:"Logitech M185 Wireless Mouse", brand:"Logitech", cat:"Gaming Gear", price:726, was:1195, img:NOIMG, stockQty:48, rating:4.3, reviewCount:526, gallery:[NOIMG,NOIMG,NOIMG], desc:"Compact 2.4GHz wireless mouse with a plug-and-play nano receiver — a simple, reliable everyday mouse." },
+  { id:"logitech-g305", name:"Logitech G305 Lightspeed Wireless Gaming Mouse", brand:"Logitech", cat:"Gaming Gear", price:2699, was:3795, img:NOIMG, stockQty:27, rating:4.6, reviewCount:318, gallery:[NOIMG,NOIMG,NOIMG], desc:"Lightweight wireless gaming mouse with a 12,000 DPI sensor and up to 250 hours on a single battery." },
+  { id:"logitech-mx-anywhere-3s", name:"Logitech MX Anywhere 3S Compact Wireless Mouse", brand:"Logitech", cat:"Gaming Gear", price:6490, was:9225, img:NOIMG, stockQty:14, rating:4.7, reviewCount:142, gallery:[NOIMG,NOIMG,NOIMG], desc:"Travel-friendly mouse with fast scrolling and precise tracking on nearly any surface, including glass." },
+  { id:"logitech-mx-master-3s", name:"Logitech MX Master 3S Wireless Performance Mouse", brand:"Logitech", cat:"Gaming Gear", price:9785, was:12495, img:NOIMG, stockQty:5, rating:4.8, reviewCount:267, gallery:[NOIMG,NOIMG,NOIMG], desc:"Ergonomic 8K DPI mouse with near-silent clicks and a magnetic scroll wheel, built for all-day productivity." },
+  { id:"logitech-g-pro-x-superlight-2", name:"Logitech G PRO X SUPERLIGHT 2 Wireless Gaming Mouse", brand:"Logitech", cat:"Gaming Gear", price:12695, was:17995, img:NOIMG, stockQty:8, rating:4.9, reviewCount:89, gallery:[NOIMG,NOIMG,NOIMG], desc:"Sub-60g esports mouse with a 44K DPI sensor and USB-C fast charging, built for competitive play." }
 ];
 // Live products from Supabase (falls back to the list above if Supabase can't be reached)
 if(window.RKLive){ try{ RKLive.start(CATALOG); }catch(e){} }
@@ -1197,60 +1198,60 @@ const STORE = (window.RKLive && RKLive.store) || { freeOver:2000, ship:249, gst:
 // PC Builder catalog — grouped by step (socket/watts power draw used for real compatibility checks)
 const BUILDER_PARTS = {
   cpu: [
-    { id:"cpu-i3-12100f", name:"Intel Core i3-12100F", meta:"4C/8T · LGA1700", price:8490, socket:"LGA1700", watts:58, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/03.png" },
-    { id:"cpu-r5-7600", name:"AMD Ryzen 5 7600", meta:"6C/12T · AM5", price:17990, socket:"AM5", watts:88, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/07.png" },
-    { id:"cpu-i5-14600k", name:"Intel Core i5-14600K", meta:"14C/20T · LGA1700", price:27990, socket:"LGA1700", watts:150, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/03.png" },
-    { id:"cpu-7800x3d", name:"AMD Ryzen 7 7800X3D", meta:"8C/16T · AM5", price:34990, socket:"AM5", watts:120, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/10.png" },
-    { id:"cpu-i7-14700k", name:"Intel Core i7-14700K", meta:"20C/28T · LGA1700", price:38990, socket:"LGA1700", watts:220, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/10.png" },
-    { id:"cpu-7950x", name:"AMD Ryzen 9 7950X", meta:"16C/32T · AM5", price:52990, socket:"AM5", watts:230, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/07.png" }
+    { id:"cpu-i3-12100f", name:"Intel Core i3-12100F", meta:"4C/8T · LGA1700", price:8490, socket:"LGA1700", watts:58, img:NOIMG },
+    { id:"cpu-r5-7600", name:"AMD Ryzen 5 7600", meta:"6C/12T · AM5", price:17990, socket:"AM5", watts:88, img:NOIMG },
+    { id:"cpu-i5-14600k", name:"Intel Core i5-14600K", meta:"14C/20T · LGA1700", price:27990, socket:"LGA1700", watts:150, img:NOIMG },
+    { id:"cpu-7800x3d", name:"AMD Ryzen 7 7800X3D", meta:"8C/16T · AM5", price:34990, socket:"AM5", watts:120, img:NOIMG },
+    { id:"cpu-i7-14700k", name:"Intel Core i7-14700K", meta:"20C/28T · LGA1700", price:38990, socket:"LGA1700", watts:220, img:NOIMG },
+    { id:"cpu-7950x", name:"AMD Ryzen 9 7950X", meta:"16C/32T · AM5", price:52990, socket:"AM5", watts:230, img:NOIMG }
   ],
   motherboard: [
-    { id:"mb-b760m", name:"MSI PRO B760M-E DDR5", meta:"LGA1700 · mATX", price:11490, socket:"LGA1700", form:"mATX", img:"https://codervent.com/fobia/demo/ltr/assets/images/products/05.png" },
-    { id:"mb-b650m", name:"ASRock B650M Pro RS", meta:"AM5 · mATX", price:11990, socket:"AM5", form:"mATX", img:"https://codervent.com/fobia/demo/ltr/assets/images/products/06.png" },
-    { id:"mb-z790", name:"ASUS Prime Z790-P", meta:"LGA1700 · ATX", price:15990, socket:"LGA1700", form:"ATX", img:"https://codervent.com/fobia/demo/ltr/assets/images/products/05.png" },
-    { id:"mb-b650-aorus", name:"GIGABYTE B650 AORUS Elite AX", meta:"AM5 · ATX · WiFi 6E", price:16990, socket:"AM5", form:"ATX", img:"https://codervent.com/fobia/demo/ltr/assets/images/products/02.png" },
-    { id:"mb-b760f", name:"ASUS ROG Strix B760-F Gaming WiFi", meta:"LGA1700 · ATX · WiFi 6E", price:18990, socket:"LGA1700", form:"ATX", img:"https://codervent.com/fobia/demo/ltr/assets/images/products/02.png" },
-    { id:"mb-x670e", name:"MSI MAG X670E Tomahawk WiFi", meta:"AM5 · ATX · PCIe 5.0", price:29990, socket:"AM5", form:"ATX", img:"https://codervent.com/fobia/demo/ltr/assets/images/products/06.png" }
+    { id:"mb-b760m", name:"MSI PRO B760M-E DDR5", meta:"LGA1700 · mATX", price:11490, socket:"LGA1700", form:"mATX", img:NOIMG },
+    { id:"mb-b650m", name:"ASRock B650M Pro RS", meta:"AM5 · mATX", price:11990, socket:"AM5", form:"mATX", img:NOIMG },
+    { id:"mb-z790", name:"ASUS Prime Z790-P", meta:"LGA1700 · ATX", price:15990, socket:"LGA1700", form:"ATX", img:NOIMG },
+    { id:"mb-b650-aorus", name:"GIGABYTE B650 AORUS Elite AX", meta:"AM5 · ATX · WiFi 6E", price:16990, socket:"AM5", form:"ATX", img:NOIMG },
+    { id:"mb-b760f", name:"ASUS ROG Strix B760-F Gaming WiFi", meta:"LGA1700 · ATX · WiFi 6E", price:18990, socket:"LGA1700", form:"ATX", img:NOIMG },
+    { id:"mb-x670e", name:"MSI MAG X670E Tomahawk WiFi", meta:"AM5 · ATX · PCIe 5.0", price:29990, socket:"AM5", form:"ATX", img:NOIMG }
   ],
   cooler: [
-    { id:"cool-ak400", name:"Deepcool AK400 Air Cooler", meta:"Single tower · handles up to ~220W", price:2490, maxTdp:220, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/03.png" },
-    { id:"cool-ak620", name:"Deepcool AK620 Dual-Tower Air Cooler", meta:"Dual tower · handles up to ~260W", price:5490, maxTdp:260, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/03.png" },
-    { id:"cool-h100i", name:"Corsair iCUE H100i RGB 240mm AIO", meta:"240mm liquid · handles up to ~300W", price:12990, maxTdp:300, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/05.png" }
+    { id:"cool-ak400", name:"Deepcool AK400 Air Cooler", meta:"Single tower · handles up to ~220W", price:2490, maxTdp:220, img:NOIMG },
+    { id:"cool-ak620", name:"Deepcool AK620 Dual-Tower Air Cooler", meta:"Dual tower · handles up to ~260W", price:5490, maxTdp:260, img:NOIMG },
+    { id:"cool-h100i", name:"Corsair iCUE H100i RGB 240mm AIO", meta:"240mm liquid · handles up to ~300W", price:12990, maxTdp:300, img:NOIMG }
   ],
   ram: [
-    { id:"ram-16-5600", name:"Kingston Fury Beast 16GB DDR5-5600", meta:"2x8GB", price:4990, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/06.png" },
-    { id:"ram-32-6000", name:"Corsair Vengeance 32GB DDR5-6000", meta:"2x16GB", price:9490, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/05.png" },
-    { id:"ram-32-6400", name:"G.Skill Trident Z5 RGB 32GB DDR5-6400", meta:"2x16GB", price:11990, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/17.png" },
-    { id:"ram-64-6000", name:"Corsair Vengeance 64GB DDR5-6000", meta:"2x32GB", price:19490, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/05.png" }
+    { id:"ram-16-5600", name:"Kingston Fury Beast 16GB DDR5-5600", meta:"2x8GB", price:4990, img:NOIMG },
+    { id:"ram-32-6000", name:"Corsair Vengeance 32GB DDR5-6000", meta:"2x16GB", price:9490, img:NOIMG },
+    { id:"ram-32-6400", name:"G.Skill Trident Z5 RGB 32GB DDR5-6400", meta:"2x16GB", price:11990, img:NOIMG },
+    { id:"ram-64-6000", name:"Corsair Vengeance 64GB DDR5-6000", meta:"2x32GB", price:19490, img:NOIMG }
   ],
   gpu: [
-    { id:"gpu-3050", name:"NVIDIA GeForce RTX 3050 6GB", meta:"ASUS Dual · entry 1080p", price:19990, watts:130, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/07.png" },
-    { id:"gpu-7600", name:"AMD Radeon RX 7600 8GB", meta:"Sapphire Pulse · 1080p", price:26990, watts:165, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/17.png" },
-    { id:"gpu-4060", name:"NVIDIA GeForce RTX 4060 8GB", meta:"MSI Ventus · 1080p/1440p", price:29990, watts:115, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/12.png" },
-    { id:"gpu-4060ti", name:"NVIDIA GeForce RTX 4060 Ti 8GB", meta:"ASUS Dual", price:38990, watts:160, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/07.png" },
-    { id:"gpu-7800xt", name:"AMD Radeon RX 7800 XT 16GB", meta:"Sapphire Pulse", price:44990, watts:263, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/17.png" },
-    { id:"gpu-4070", name:"NVIDIA GeForce RTX 4070 12GB", meta:"GIGABYTE Windforce", price:52990, watts:200, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/12.png" },
-    { id:"gpu-4070s", name:"NVIDIA GeForce RTX 4070 SUPER 12GB", meta:"Zotac Twin Edge", price:58990, watts:220, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/12.png" },
-    { id:"gpu-4080s", name:"NVIDIA GeForce RTX 4080 SUPER 16GB", meta:"ASUS TUF · 4K-class", price:102990, watts:320, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/12.png" }
+    { id:"gpu-3050", name:"NVIDIA GeForce RTX 3050 6GB", meta:"ASUS Dual · entry 1080p", price:19990, watts:130, img:NOIMG },
+    { id:"gpu-7600", name:"AMD Radeon RX 7600 8GB", meta:"Sapphire Pulse · 1080p", price:26990, watts:165, img:NOIMG },
+    { id:"gpu-4060", name:"NVIDIA GeForce RTX 4060 8GB", meta:"MSI Ventus · 1080p/1440p", price:29990, watts:115, img:NOIMG },
+    { id:"gpu-4060ti", name:"NVIDIA GeForce RTX 4060 Ti 8GB", meta:"ASUS Dual", price:38990, watts:160, img:NOIMG },
+    { id:"gpu-7800xt", name:"AMD Radeon RX 7800 XT 16GB", meta:"Sapphire Pulse", price:44990, watts:263, img:NOIMG },
+    { id:"gpu-4070", name:"NVIDIA GeForce RTX 4070 12GB", meta:"GIGABYTE Windforce", price:52990, watts:200, img:NOIMG },
+    { id:"gpu-4070s", name:"NVIDIA GeForce RTX 4070 SUPER 12GB", meta:"Zotac Twin Edge", price:58990, watts:220, img:NOIMG },
+    { id:"gpu-4080s", name:"NVIDIA GeForce RTX 4080 SUPER 16GB", meta:"ASUS TUF · 4K-class", price:102990, watts:320, img:NOIMG }
   ],
   storage: [
-    { id:"sto-500", name:"Crucial P3 500GB NVMe Gen3", meta:"3500MB/s", price:3290, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/06.png" },
-    { id:"sto-1tb", name:"Samsung 980 Pro 1TB NVMe Gen4", meta:"7000MB/s", price:8490, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/02.png" },
-    { id:"sto-2tb", name:"WD Black SN850X 2TB NVMe Gen4", meta:"7300MB/s", price:14990, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/06.png" },
-    { id:"sto-990-2tb", name:"Samsung 990 Pro 2TB NVMe Gen4", meta:"7450MB/s", price:17990, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/02.png" }
+    { id:"sto-500", name:"Crucial P3 500GB NVMe Gen3", meta:"3500MB/s", price:3290, img:NOIMG },
+    { id:"sto-1tb", name:"Samsung 980 Pro 1TB NVMe Gen4", meta:"7000MB/s", price:8490, img:NOIMG },
+    { id:"sto-2tb", name:"WD Black SN850X 2TB NVMe Gen4", meta:"7300MB/s", price:14990, img:NOIMG },
+    { id:"sto-990-2tb", name:"Samsung 990 Pro 2TB NVMe Gen4", meta:"7450MB/s", price:17990, img:NOIMG }
   ],
   case_: [
-    { id:"case-q300l", name:"Cooler Master MasterBox Q300L", meta:"Compact · fits mATX boards only", price:4490, fits:["mATX"], img:"https://codervent.com/fobia/demo/ltr/assets/images/products/04.png" },
-    { id:"case-nzxt", name:"NZXT H5 Flow", meta:"Mid-tower · fits ATX & mATX", price:7990, fits:["ATX","mATX"], img:"https://codervent.com/fobia/demo/ltr/assets/images/products/04.png" },
-    { id:"case-4000d", name:"Corsair 4000D Airflow", meta:"Mid-tower · fits ATX & mATX", price:8990, fits:["ATX","mATX"], img:"https://codervent.com/fobia/demo/ltr/assets/images/products/17.png" },
-    { id:"case-o11", name:"Lian Li O11 Dynamic EVO", meta:"Dual-chamber · fits ATX & mATX", price:13990, fits:["ATX","mATX"], img:"https://codervent.com/fobia/demo/ltr/assets/images/products/04.png" }
+    { id:"case-q300l", name:"Cooler Master MasterBox Q300L", meta:"Compact · fits mATX boards only", price:4490, fits:["mATX"], img:NOIMG },
+    { id:"case-nzxt", name:"NZXT H5 Flow", meta:"Mid-tower · fits ATX & mATX", price:7990, fits:["ATX","mATX"], img:NOIMG },
+    { id:"case-4000d", name:"Corsair 4000D Airflow", meta:"Mid-tower · fits ATX & mATX", price:8990, fits:["ATX","mATX"], img:NOIMG },
+    { id:"case-o11", name:"Lian Li O11 Dynamic EVO", meta:"Dual-chamber · fits ATX & mATX", price:13990, fits:["ATX","mATX"], img:NOIMG }
   ],
   psu: [
-    { id:"psu-550", name:"Cooler Master MWE 550 Bronze V2", meta:"550W · 80+ Bronze", price:3990, wattage:550, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/05.png" },
-    { id:"psu-650", name:"Corsair RM650x 650W Gold", meta:"Fully modular", price:8490, wattage:650, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/05.png" },
-    { id:"psu-750", name:"MSI MPG A750GF 750W Gold", meta:"Fully modular", price:8990, wattage:750, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/17.png" },
-    { id:"psu-850", name:"Corsair RM850x 850W Gold", meta:"Fully modular", price:10990, wattage:850, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/17.png" },
-    { id:"psu-1000", name:"Corsair RM1000x 1000W Gold", meta:"Fully modular", price:16990, wattage:1000, img:"https://codervent.com/fobia/demo/ltr/assets/images/products/17.png" }
+    { id:"psu-550", name:"Cooler Master MWE 550 Bronze V2", meta:"550W · 80+ Bronze", price:3990, wattage:550, img:NOIMG },
+    { id:"psu-650", name:"Corsair RM650x 650W Gold", meta:"Fully modular", price:8490, wattage:650, img:NOIMG },
+    { id:"psu-750", name:"MSI MPG A750GF 750W Gold", meta:"Fully modular", price:8990, wattage:750, img:NOIMG },
+    { id:"psu-850", name:"Corsair RM850x 850W Gold", meta:"Fully modular", price:10990, wattage:850, img:NOIMG },
+    { id:"psu-1000", name:"Corsair RM1000x 1000W Gold", meta:"Fully modular", price:16990, wattage:1000, img:NOIMG }
   ]
 };
 const BUILDER_STEPS = [
@@ -1471,7 +1472,7 @@ const GUIDES = [
     title:"How to Choose a Graphics Card Without Overspending",
     excerpt:"A practical way to match a GPU to your monitor and budget instead of chasing the biggest number on the box.",
     readTime:"5 min read",
-    img:"https://codervent.com/fobia/demo/ltr/assets/images/products/12.png",
+    img:NOIMG,
     body:[
       "The most common mistake in a first build is buying more graphics card than the rest of the system can use. Start with your monitor, not the GPU: a 1080p 60Hz display simply can't show the difference between a mid-range card and a flagship one, so that budget is better spent on a faster CPU or more storage.",
       "As a rough guide, a card in the RTX 4060 Ti class is a comfortable match for 1080p high-refresh or entry 1440p gaming. Stepping up to an RTX 4070-class card makes sense once you're gaming at 1440p on a 144Hz+ panel, or doing GPU-accelerated creative work. Reserve the top-tier cards for 4K or competitive esports at very high frame rates.",
@@ -1483,7 +1484,7 @@ const GUIDES = [
     title:"AM5 vs LGA1700: Which Platform Should You Build On?",
     excerpt:"The socket you pick now decides how easily you can upgrade later. Here's the trade-off in plain terms.",
     readTime:"4 min read",
-    img:"https://codervent.com/fobia/demo/ltr/assets/images/products/10.png",
+    img:NOIMG,
     body:[
       "AMD's AM5 socket is the newer, longer-lived platform — AMD has committed to supporting it through multiple CPU generations, so a B650 board bought today should accept several years of upgrades without a full rebuild.",
       "Intel's LGA1700 platform, used by the 12th–14th Gen Core processors, tends to offer strong single-thread performance and often lands a little cheaper at the same tier, but the socket is closer to the end of its life, so a future CPU upgrade is more likely to mean a new motherboard too.",
@@ -1495,7 +1496,7 @@ const GUIDES = [
     title:"How Much Power Supply Do You Actually Need?",
     excerpt:"A simple way to estimate your system's power draw so you don't under- or over-buy your PSU.",
     readTime:"3 min read",
-    img:"https://codervent.com/fobia/demo/ltr/assets/images/products/17.png",
+    img:NOIMG,
     body:[
       "Add up the TDP of your CPU and GPU — those two components dominate total system draw. A typical mid-range build (like a Ryzen 7 7800X3D paired with an RTX 4070) draws around 320W under load from those two parts alone.",
       "Add roughly 75–100W for the motherboard, RAM, storage, and fans, then add 20% headroom so the PSU isn't running near its maximum continuously — that's both more efficient and quieter. For the example above, that works out to roughly (120 + 200 + 75) × 1.2 ≈ 475W, so a quality 550–650W unit is a comfortable, futureproof choice.",
@@ -2388,21 +2389,23 @@ const DESK_SETUPS = [
   { id:"student", name:"Student Starter Desk", use:"Study & online classes", tagline:"The essentials for class and homework without overspending.",
     items:["lg-24gn650","logitech-m185","logitech-c920"] }
 ];
+let SETUPS = (window.RKLive && RKLive.cachedSetups()) || DESK_SETUPS;
 function setupItems(setup){ return setup.items.map(id=>CATALOG.find(p=>p.id===id)).filter(Boolean); }
 function setupTotal(setup){ return setupItems(setup).reduce((sum,p)=>sum+p.price, 0); }
 
 function renderSetupsPage(){
   const root = document.getElementById('setupsRoot');
   if(!root) return;
-  root.innerHTML = DESK_SETUPS.map(s=>{
+  root.innerHTML = !SETUPS.length ? '<div style="font-size:14px; color:var(--muted); padding:20px 0;">Desk setups are coming soon.</div>' : SETUPS.map(s=>{
     const items = setupItems(s);
-    const canBuy = items.every(p=>stockInfo(p.stockQty).canBuy);
+    const complete = items.length === s.items.length;
+    const canBuy = complete && items.every(p=>stockInfo(p.stockQty).canBuy);
     return `<div class="setup-card">
       <div class="setup-head">
         <div>
-          <div class="setup-use">${s.use}</div>
-          <div class="setup-name">${s.name}</div>
-          <div class="setup-tagline">${s.tagline}</div>
+          <div class="setup-use">${escHTML(s.use)}</div>
+          <div class="setup-name">${escHTML(s.name)}</div>
+          <div class="setup-tagline">${escHTML(s.tagline)}</div>
         </div>
         <div class="setup-total"><div class="setup-total-label">${items.length} items</div><div class="setup-total-val">${money(setupTotal(s))}</div></div>
       </div>
@@ -2421,7 +2424,7 @@ function renderSetupsPage(){
         }).join('')}
       </div>
       <div class="setup-actions">
-        <button type="button" class="btn btn-primary" data-add-setup="${s.id}" ${canBuy?'':'disabled'}>${canBuy ? 'Add whole setup to cart' : 'Part of this setup is out of stock'}</button>
+        <button type="button" class="btn btn-primary" data-add-setup="${s.id}" ${canBuy?'':'disabled'}>${canBuy ? 'Add whole setup to cart' : (complete ? 'Part of this setup is out of stock' : 'Part of this setup is unavailable')}</button>
         <a class="btn btn-outline" href="pc-builder.html#presets">Pair with a PC build &rarr;</a>
       </div>
     </div>`;
@@ -2429,7 +2432,7 @@ function renderSetupsPage(){
 
   root.querySelectorAll('[data-add-setup]').forEach(btn=>{
     btn.addEventListener('click', ()=>{
-      const s = DESK_SETUPS.find(x=>x.id===btn.dataset.addSetup);
+      const s = SETUPS.find(x=>x.id===btn.dataset.addSetup);
       setupItems(s).forEach(p=> Cart.add({ id:p.id, name:p.name, price:p.price, img:p.img }));
       showToast(`${s.name} added to cart (${s.items.length} items)`);
     });
@@ -2937,7 +2940,58 @@ function initB2BForm(){
 
 
 // ===== WhatsApp chat widget =====
-const WA_NUMBER = '919940338486'; // store's WhatsApp number in international format, no + or spaces
+// ===== Editable site content: footer, contact details, home banner, top picks, "From ₹" cards =====
+function applySiteContent(){
+  if(!window.RKLive) return;
+  const S = RKLive.site(), C = S.contact, F = S.footer, H = S.hero;
+  const br = t=>escHTML(t).replace(/\n/g,'<br>');
+  const fs = document.querySelector('.footer-store');
+  if(fs) fs.innerHTML = `<b>${escHTML(C.storeName)}.</b>${br(C.address)}${C.phone?'<br>'+escHTML(C.phone):''}${C.email?'<br>'+escHTML(C.email):''}${C.hours?'<br>'+escHTML(C.hours):''}`;
+  const fa = document.querySelector('.footer-brand p'); if(fa) fa.textContent = F.about;
+  const fp = document.querySelector('.footer-pay'); if(fp){ fp.innerHTML = F.payments.map(p=>`<span class="pay-chip">${escHTML(p)}</span>`).join(''); fp.style.display = F.payments.length ? '' : 'none'; }
+  const fn = document.querySelector('.footer-bottom span:last-child'); if(fn) fn.textContent = F.note;
+  // home page only
+  const set = (id, fn2)=>{ const el = document.getElementById(id); if(el) fn2(el); };
+  set('heroEyebrow', e=>{ e.textContent = H.eyebrow; });
+  set('heroTitle',  e=>{ e.textContent = H.title; });
+  set('heroText',   e=>{ e.textContent = H.text; });
+  const safeUrl = u=> (!u || /^\s*(javascript|data|vbscript):/i.test(u)) ? '#' : u;
+  set('heroCta1',   e=>{ e.textContent = H.cta1Label; e.href = safeUrl(H.cta1Url); e.style.display = H.cta1Label ? '' : 'none'; });
+  set('heroCta2',   e=>{ e.textContent = H.cta2Label; e.href = safeUrl(H.cta2Url); e.style.display = H.cta2Label ? '' : 'none'; });
+  set('heroImg',    e=>{
+    const box = e.closest('.hero-media'), hero = e.closest('.hero');
+    if(H.image && /^https:\/\//i.test(H.image)){ e.src = H.image; box.style.display = ''; hero.classList.remove('hero-noimg'); }
+    else { box.style.display = 'none'; hero.classList.add('hero-noimg'); }
+  });
+  set('brandStrip', e=>{ e.innerHTML = S.brands.map(b=>`<div class="brand-chip">${escHTML(b)}</div>`).join(''); });
+}
+function renderTopPicks(){
+  const S = window.RKLive ? RKLive.site() : { topPicks:[] };
+  let list = (S.topPicks || []).map(id=>CATALOG.find(p=>p.id===id)).filter(Boolean);
+  if(!list.length) list = CATALOG.filter(p=>p.stockQty>0).slice(0,4);
+  renderGrid('topPicksGrid', list.slice(0,8));
+}
+let HOME_PRESETS = (window.RKLive && RKLive.cachedPresets()) || BUILD_PRESETS;
+function renderHomeCards(){
+  const g = document.getElementById('bfyGaming'); if(!g) return;
+  const set = (id, txt)=>{ const e = document.getElementById(id); if(e) e.textContent = txt; };
+  const ok = HOME_PRESETS.filter(p=>presetInfo(p).available);
+  const gaming = ok.filter(p=>p.use==='gaming').map(presetTotal).sort((a,b)=>a-b)[0];
+  set('bfyGamingFrom', gaming ? `From ${money(gaming)}` : 'Ready-made builds');
+  const cr = ok.filter(p=>p.use==='creator').sort((a,b)=>presetTotal(a)-presetTotal(b))[0];
+  const crCard = document.getElementById('bfyCreator');
+  if(cr){ crCard.style.display = ''; set('bfyCreatorFrom', `From ${money(presetTotal(cr))}`); set('bfyCreatorTitle', cr.name); set('bfyCreatorSub', cr.tagline); }
+  else crCard.style.display = 'none';
+  const st = SETUPS.filter(s=>{ const it = setupItems(s); return it.length === s.items.length && it.every(p=>p.stockQty>0); }).map(setupTotal).sort((a,b)=>a-b)[0];
+  set('bfySetupsFrom', st ? `From ${money(st)}` : 'Bundles');
+}
+function initHomeCards(){
+  if(!document.getElementById('bfyGaming') || !window.RKLive) return;
+  RKLive.getPresets().then(l=>{ if(l){ HOME_PRESETS = l; renderHomeCards(); } });
+  RKLive.getSetups().then(l=>{ if(l){ SETUPS = l; renderHomeCards(); } });
+}
+const waNumber = ()=> String((window.RKLive && RKLive.site().contact.whatsapp) || '919940338486').replace(/\D/g,'') || '919940338486';
+
 function initWhatsApp(){
   const toggle = document.getElementById('waToggle');
   const panel = document.getElementById('waPanel');
@@ -2969,7 +3023,7 @@ function initWhatsApp(){
     } else if(bodyEl){
       bodyEl.textContent = "Hi there! Have a question about a product, your order, or need help picking parts? Message us directly on WhatsApp.";
     }
-    startBtn.href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(message)}`;
+    startBtn.href = `https://wa.me/${waNumber()}?text=${encodeURIComponent(message)}`;
   };
   setMessage();
 
@@ -3010,9 +3064,14 @@ document.addEventListener('DOMContentLoaded', ()=>{
     renderGrid('shopGrid', CATALOG);
     initFiltering();
   }
-  // Home page top picks
-  if(document.getElementById('topPicksGrid')){
-    renderGrid('topPicksGrid', CATALOG.slice(0,4));
+  // Editable site content, top picks and home cards
+  applySiteContent();
+  if(document.getElementById('topPicksGrid')) renderTopPicks();
+  renderHomeCards(); initHomeCards();
+  if(window.RKLive){
+    const refreshHome = ()=>{ if(document.getElementById('topPicksGrid')){ renderTopPicks(); bindProductGridEvents(document); } renderHomeCards(); };
+    RKLive.onSettings(()=>{ applySiteContent(); refreshHome(); });
+    RKLive.onCatalog(refreshHome);
   }
 
   bindProductGridEvents(document);
@@ -3034,6 +3093,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   initWhatsApp();
   initNewsletter();
   renderSetupsPage();
+  if(document.getElementById('setupsRoot') && window.RKLive){ RKLive.getSetups().then(l=>{ if(l){ SETUPS = l; renderSetupsPage(); } }); RKLive.onCatalog(renderSetupsPage); }
 
   // Re-bind after any dynamic render (grid/related products use bindProductGridEvents already called above,
   // but re-run once more after product-details related grid renders asynchronously in same tick)
