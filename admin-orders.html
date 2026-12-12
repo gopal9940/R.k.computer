@@ -566,7 +566,8 @@ const Data = {
     const s0 = st.ok && Array.isArray(st.data) && st.data[0] ? st.data[0] : {};
     this._settings = { freeOver: s0.free_shipping_over ?? 2000, ship: s0.shipping_fee ?? 249, gst: s0.gst_percent != null ? Number(s0.gst_percent) : 18,
       bannerText: s0.banner_text ?? '', deliveryText: s0.delivery_text ?? '', returnsText: s0.returns_text ?? '', defaultWarranty: s0.default_warranty ?? '',
-      defaultHighlights: Array.isArray(s0.default_highlights) ? s0.default_highlights : [], emiEnabled: !!s0.emi_enabled, emiText: s0.emi_text ?? '', siteContent: (s0.site_content && typeof s0.site_content === 'object') ? s0.site_content : {} };
+      defaultHighlights: Array.isArray(s0.default_highlights) ? s0.default_highlights : [], emiEnabled: !!s0.emi_enabled, emiText: s0.emi_text ?? '', siteContent: (s0.site_content && typeof s0.site_content === 'object') ? s0.site_content : {}, lowStock: s0.low_stock_threshold ?? 5, hasLowStock: 'low_stock_threshold' in s0 };
+    LOW_STOCK = this._settings.lowStock;
     this._setups = ds.ok && Array.isArray(ds.data) ? ds.data.map(x => ({ id: x.id, name: x.name, use: x.use_label || '', tagline: x.tagline || '', items: Array.isArray(x.items) ? x.items : [], sort: x.sort_order, active: x.is_active })) : [];
     this._reviews = rv.ok && Array.isArray(rv.data) ? rv.data : [];
     this._presets = pr.ok && Array.isArray(pr.data) ? pr.data.map(x => ({ id: x.id, name: x.name, use: x.use_case, tagline: x.tagline || '', parts: x.parts || {}, sort: x.sort_order, active: x.is_active })) : [];
@@ -608,6 +609,7 @@ const Data = {
     const r = await RKLive.admin.saveSettings(v);
     if (!r.ok) throw new Error(RKLive.errMsg(r));
     this._settings = { ...this._settings, ...v };
+    if (v.lowStock != null) LOW_STOCK = v.lowStock;
   },
   setups() { return this._setups.map(p => ({ ...p, items: p.items.slice() })); },
   async saveSetup(p) {
@@ -651,9 +653,10 @@ const Data = {
 };
 const live = list => list.filter(o => o.status !== 'Cancelled');
 const paymentLabel = p => ({ upi: 'UPI', card: 'Card', cod: 'Cash on delivery', online: 'Paid online' }[p] || String(p).toUpperCase());
+let LOW_STOCK = 5;   // the warning level; set in Settings
 function stockBadge(q) {
   if (q <= 0) return '<span class="badge red">Out of stock</span>';
-  if (q <= 5) return '<span class="badge amber">Only ' + q + ' left</span>';
+  if (q <= LOW_STOCK) return '<span class="badge amber">Only ' + q + ' left</span>';
   return '<span class="badge green">In stock · ' + q + '</span>';
 }
 const deltaChip = pct => pct == null || !isFinite(pct) ? '' : pct >= 0 ? '<span class="delta up">' + pct.toFixed(1) + '% ↗</span>' : '<span class="delta down">' + Math.abs(pct).toFixed(1) + '% ↘</span>';
@@ -754,67 +757,135 @@ const ICON = {
   mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>'
 };
 function initDashboard() {
-  const { sample, list } = Data.orders();
-  const banner = $('#sampleBanner'); banner.hidden = !sample;
-  const now = Date.now(), ok = live(list);
-  const inR = (o, a, b) => { const t = new Date(o.date).getTime(); return t >= a && t < b; };
-  const rev = (a, b) => ok.filter(o => inR(o, a, b)).reduce((s, o) => s + o.total, 0);
-  const cnt = (a, b) => ok.filter(o => inR(o, a, b)).length;
-  const first = {};
-  list.forEach(o => { const k = (o.customerEmail || o.customerName).toLowerCase(), t = new Date(o.date).getTime(); if (!(k in first) || t < first[k]) first[k] = t; });
-  const newCust = (a, b) => Object.values(first).filter(t => t >= a && t < b).length;
-  const news = Data.newsletter();
-  const kpis = [
-    { label: 'Revenue · 30d', icon: ICON.rev, value: inr(rev(now - 30 * DAY, now + 1)), d: pctChange(rev(now - 30 * DAY, now + 1), rev(now - 60 * DAY, now - 30 * DAY)) },
-    { label: 'Orders · 30d', icon: ICON.cart, value: String(cnt(now - 30 * DAY, now + 1)), d: pctChange(cnt(now - 30 * DAY, now + 1), cnt(now - 60 * DAY, now - 30 * DAY)) },
-    { label: 'New customers · 30d', icon: ICON.user, value: String(newCust(now - 30 * DAY, now + 1)), d: pctChange(newCust(now - 30 * DAY, now + 1), newCust(now - 60 * DAY, now - 30 * DAY)) },
-    { label: 'Subscribers', icon: ICON.mail, value: String(news.list.length), d: news.sample ? 11.3 : null }
-  ];
-  $('#kpiGrid').innerHTML = kpis.map(k => '<div class="kpi"><div class="kpi-top"><span>' + k.icon + esc(k.label) + '</span><span class="kpi-dots">···</span></div><div class="kpi-value">' + esc(k.value) + deltaChip(k.d) + '</div></div>').join('');
-
-  // 12-month revenue
-  const nowD = new Date(), months = [];
-  for (let i = 11; i >= 0; i--) { const d = new Date(nowD.getFullYear(), nowD.getMonth() - i, 1); months.push({ a: d.getTime(), b: new Date(d.getFullYear(), d.getMonth() + 1, 1).getTime(), label: d.toLocaleString('en-US', { month: 'short' }), full: d.toLocaleString('en-US', { month: 'long', year: 'numeric' }) }); }
-  const revArr = months.map(m => rev(m.a, m.b));
-  const r2 = rng(5);
-  const second = sample ? revArr.map(v => Math.round(v * (0.5 + r2() * 0.18))) : months.map(m => ok.filter(o => inR(o, m.a, m.b)).reduce((s, o) => s + o.discount, 0));
-  const secondName = sample ? 'Expenses' : 'Discounts given';
-  const total12 = revArr.reduce((a, b) => a + b, 0), prev12 = rev(months[0].a - 365 * DAY, months[0].a);
-  $('#revValue').textContent = inr(total12);
-  $('#revDelta').innerHTML = deltaChip(pctChange(total12, prev12));
-  $('#revLegend').innerHTML = '<span><i style="background:#C03CFF"></i>Revenue</span><span><i style="background:#1CC8F5"></i>' + secondName + '</span><span>' + esc(months[0].label) + ' – ' + esc(months[11].label) + '</span>';
-
-  // last 30 days: orders + items sold
-  const d0 = new Date(); d0.setHours(0, 0, 0, 0);
-  const dayStart = i => d0.getTime() - (29 - i) * DAY;
-  const ordDay = [], itemDay = [], dayLabels = [];
-  for (let i = 0; i < 30; i++) {
-    const a = dayStart(i), b = a + DAY, inDay = ok.filter(o => inR(o, a, b));
-    ordDay.push(inDay.length); itemDay.push(inDay.reduce((s, o) => s + o.items.reduce((q, x) => q + x.qty, 0), 0));
-    dayLabels.push(new Date(a).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }));
-  }
-  $('#ordValue').textContent = ordDay.reduce((a, b) => a + b, 0);
-  barChart($('#ordBars'), { values: ordDay, labels: dayLabels, colors: ['#C03CFF', '#1CC8F5'], height: 150, aria: 'Orders per day, last 30 days' });
-  $('#itemsValue').textContent = itemDay.reduce((a, b) => a + b, 0);
-  lineChart($('#itemsLine'), { height: 150, compact: true, labels: dayLabels, aria: 'Items sold per day', series: [{ name: 'Items sold', color: '#C03CFF', values: itemDay, fill: true }], yFmt: v => String(Math.round(v)), tipFmt: v => String(v) });
-
-  // revenue chart: on wide screens, grow to match the height of the two panels beside it (no empty space under it)
-  const revHeight = () => {
-    if (window.innerWidth <= 1100) return 320;
-    const kids = Array.from($('.panel-col').children);
-    const right = kids.reduce((t, k) => t + k.offsetHeight, 0) + 16 * (kids.length - 1);
-    return Math.max(320, Math.round(right - 40 - $('#revChart').closest('.panel').querySelector('.panel-head').offsetHeight - 12));
+  let range = '30d';
+  const PERIOD_NAME = { today: 'yesterday', '7d': 'the previous 7 days', '30d': 'the previous 30 days', '90d': 'the previous 90 days' };
+  const periodOf = r => {
+    const d0 = new Date(); d0.setHours(0, 0, 0, 0);
+    const len = r === 'today' ? DAY : r === '7d' ? 7 * DAY : r === '30d' ? 30 * DAY : 90 * DAY;
+    const b = Date.now() + 1, a = r === 'today' ? d0.getTime() : b - len;
+    return { a, b, pa: a - len, pb: a };
   };
-  lineChart($('#revChart'), { height: revHeight, labels: months.map(m => m.label), tipLabels: months.map(m => m.full), aria: 'Revenue by month', yFmt: v => '₹' + compact(v), tipFmt: inr,
-    series: [{ name: 'Revenue', color: '#C03CFF', values: revArr }, { name: secondName, color: '#1CC8F5', values: second, fill: true }] });
+  const inR = (o, a, b) => { const t = new Date(o.date).getTime(); return t >= a && t < b; };
+  const total = arr => arr.reduce((s, o) => s + o.total, 0);
 
-  // recent orders + low stock
-  $('#recentBody').innerHTML = list.slice(0, 6).map(o => '<tr><td><b>' + esc(o.number) + '</b></td><td class="hide-xs">' + esc(o.customerName) + '</td><td class="hide-sm">' + fmtDate(o.date) + '</td><td class="num">' + inr(o.total) + '</td><td><span class="badge ' + STATUS_BADGE[o.status] + '">' + esc(o.status) + '</span></td></tr>').join('');
-  const low = Data.catalog().filter(p => p.stockQty <= 5).sort((a, b) => a.stockQty - b.stockQty).slice(0, 6);
-  $('#lowStock').innerHTML = low.length ? low.map(p => '<div class="low-item"><div class="cell-prod"><img src="' + esc(p.img) + '" alt=""><div><div class="nm">' + esc(p.name) + '</div><div class="sb">' + esc(p.brand) + '</div></div></div>' + stockBadge(p.stockQty) + '</div>').join('') : '<div class="empty">Everything is well stocked.</div>';
+  const draw = () => {
+    const { list } = Data.orders();
+    $('#emptyNote').hidden = list.length > 0;
+    const ok = live(list), cat = Data.catalog(), th = LOW_STOCK, P = periodOf(range);
+    const cur = ok.filter(o => inR(o, P.a, P.b)), prev = ok.filter(o => inR(o, P.pa, P.pb));
 
-  $('#exportBtn').addEventListener('click', () => { ordersToCSV(list, 'orders' + (sample ? '-sample' : '') + '.csv'); toast('Orders exported'); });
+    // ---- needs your attention ----
+    const shipped = list.filter(o => o.status === 'Shipped'), newO = list.filter(o => o.status === 'New').length;
+    const out = cat.filter(p => p.stockQty <= 0), low = cat.filter(p => p.stockQty > 0 && p.stockQty <= th);
+    const pend = Data.reviews().filter(r => r.status === 'pending').length, waiting = Data.notifyRequests().list.length;
+    const byId = id => cat.find(p => p.id === id);
+    const bad = ids => ids.some(id => { const p = byId(id); return !p || p.stockQty <= 0; });
+    const fix = Data.presets().filter(p => p.active && (BUILD_SLOTS.some(([s]) => !p.parts[s]) || bad(Object.values(p.parts)))).length + Data.setups().filter(s => s.active && bad(s.items)).length;
+    const cards = [
+      { href: 'admin-orders.html?status=New', n: newO, label: 'New orders', hint: newO ? 'Confirm and start packing' : 'No new orders', hot: newO > 0 },
+      { href: 'admin-orders.html?status=Shipped', n: shipped.length, label: 'Out for delivery', hint: shipped.length ? inr(total(shipped)) + ' cash to collect' : 'Nothing on the way' },
+      { href: 'admin-products.html?stock=out', n: out.length, label: 'Out of stock', hint: out.length ? 'Customers cannot buy these' : 'Everything is in stock', hot: out.length > 0 },
+      { href: 'admin-products.html?stock=low', n: low.length, label: 'Running low', hint: low.length ? 'At or below ' + th + ' units' : 'Stock levels look fine' },
+      { href: 'admin-customers.html?tab=reviews', n: pend, label: 'Reviews to approve', hint: pend ? 'Waiting for your OK' : 'Nothing waiting' },
+      { href: 'admin-customers.html?tab=notify', n: waiting, label: 'Restock requests', hint: waiting ? 'People waiting to be told' : 'No requests' },
+      { href: 'admin-builds.html', n: fix, label: 'Builds & setups to fix', hint: fix ? 'A part is missing or out of stock' : 'All builds are ready' }
+    ];
+    $('#attnGrid').innerHTML = cards.map(c => '<a class="attn' + (c.n ? (c.hot ? ' hot' : ' some') : ' ok') + '" href="' + c.href + '"><div class="attn-n">' + c.n + '</div><div class="attn-l">' + esc(c.label) + '</div><div class="attn-h">' + (c.n || c.hot ? '' : '✓ ') + esc(c.hint) + '</div></a>').join('');
+
+    // ---- KPIs for the chosen period ----
+    const first = {};
+    list.forEach(o => { const k = (o.customerEmail || o.customerName).toLowerCase(), t = new Date(o.date).getTime(); if (!(k in first) || t < first[k]) first[k] = t; });
+    const newCust = (a, b) => Object.values(first).filter(t => t >= a && t < b).length;
+    const rev = total(cur), prevRev = total(prev), n = cur.length, pn = prev.length;
+    const delivered = cur.filter(o => o.status === 'Delivered'), pDelivered = prev.filter(o => o.status === 'Delivered');
+    const cancelled = list.filter(o => o.status === 'Cancelled' && inR(o, P.a, P.b)).length;
+    const vs = 'vs ' + PERIOD_NAME[range];
+    const kpis = [
+      { label: 'Revenue', icon: ICON.rev, value: inr(rev), d: pctChange(rev, prevRev), sub: vs },
+      { label: 'Orders', icon: ICON.cart, value: String(n), d: pctChange(n, pn), sub: cancelled ? cancelled + ' cancelled' : vs },
+      { label: 'Average order', icon: ICON.rev, value: inr(n ? Math.round(rev / n) : 0), d: pctChange(n ? rev / n : 0, pn ? prevRev / pn : 0), sub: vs },
+      { label: 'Delivered (cash in hand)', icon: ICON.cart, value: inr(total(delivered)), d: pctChange(total(delivered), total(pDelivered)), sub: delivered.length + ' order' + (delivered.length === 1 ? '' : 's') },
+      { label: 'New customers', icon: ICON.user, value: String(newCust(P.a, P.b)), d: pctChange(newCust(P.a, P.b), newCust(P.pa, P.pb)), sub: vs }
+    ];
+    $('#kpiGrid').innerHTML = kpis.map(k => '<div class="kpi"><div class="kpi-top"><span>' + k.icon + esc(k.label) + '</span></div><div class="kpi-value">' + esc(k.value) + deltaChip(k.d) + '</div><div class="kpi-sub">' + esc(k.sub) + '</div></div>').join('');
+
+    // ---- 12-month revenue ----
+    const nowD = new Date(), months = [];
+    for (let i = 11; i >= 0; i--) { const d = new Date(nowD.getFullYear(), nowD.getMonth() - i, 1); months.push({ a: d.getTime(), b: new Date(d.getFullYear(), d.getMonth() + 1, 1).getTime(), label: d.toLocaleString('en-US', { month: 'short' }), full: d.toLocaleString('en-US', { month: 'long', year: 'numeric' }) }); }
+    const revArr = months.map(m => total(ok.filter(o => inR(o, m.a, m.b))));
+    const second = months.map(m => ok.filter(o => inR(o, m.a, m.b)).reduce((s, o) => s + o.discount, 0));
+    const total12 = revArr.reduce((a, b) => a + b, 0), prev12 = total(ok.filter(o => inR(o, months[0].a - 365 * DAY, months[0].a)));
+    $('#revValue').textContent = inr(total12);
+    $('#revDelta').innerHTML = deltaChip(pctChange(total12, prev12));
+    $('#revLegend').innerHTML = '<span><i style="background:#C03CFF"></i>Revenue</span><span><i style="background:#1CC8F5"></i>Discounts given</span><span>' + esc(months[0].label) + ' – ' + esc(months[11].label) + '</span>';
+
+    // ---- last 30 days: orders + items sold ----
+    const d0 = new Date(); d0.setHours(0, 0, 0, 0);
+    const ordDay = [], itemDay = [], dayLabels = [];
+    for (let i = 0; i < 30; i++) {
+      const a = d0.getTime() - (29 - i) * DAY, inDay = ok.filter(o => inR(o, a, a + DAY));
+      ordDay.push(inDay.length); itemDay.push(inDay.reduce((s, o) => s + o.items.reduce((q, x) => q + x.qty, 0), 0));
+      dayLabels.push(new Date(a).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }));
+    }
+    $('#ordValue').textContent = ordDay.reduce((a, b) => a + b, 0);
+    barChart($('#ordBars'), { values: ordDay, labels: dayLabels, colors: ['#C03CFF', '#1CC8F5'], height: 150, aria: 'Orders per day, last 30 days' });
+    $('#itemsValue').textContent = itemDay.reduce((a, b) => a + b, 0);
+    lineChart($('#itemsLine'), { height: 150, compact: true, labels: dayLabels, aria: 'Items sold per day', series: [{ name: 'Items sold', color: '#C03CFF', values: itemDay, fill: true }], yFmt: v => String(Math.round(v)), tipFmt: v => String(v) });
+    const revHeight = () => {
+      if (window.innerWidth <= 1100) return 320;
+      const kids = Array.from($('.panel-col').children);
+      const right = kids.reduce((t, k) => t + k.offsetHeight, 0) + 16 * (kids.length - 1);
+      return Math.max(320, Math.round(right - 40 - $('#revChart').closest('.panel').querySelector('.panel-head').offsetHeight - 12));
+    };
+    lineChart($('#revChart'), { height: revHeight, labels: months.map(m => m.label), tipLabels: months.map(m => m.full), aria: 'Revenue by month', yFmt: v => '₹' + compact(v), tipFmt: inr,
+      series: [{ name: 'Revenue', color: '#C03CFF', values: revArr }, { name: 'Discounts given', color: '#1CC8F5', values: second, fill: true }] });
+
+    // ---- top products + sales by category (chosen period) ----
+    const agg = {}, cats = {};
+    cur.forEach(o => o.items.forEach(i => {
+      const a = agg[i.id] = agg[i.id] || { id: i.id, name: i.name, img: i.img, qty: 0, val: 0 };
+      a.qty += i.qty; a.val += i.qty * i.price;
+      const c = (byId(i.id) || {}).cat || 'Other'; cats[c] = (cats[c] || 0) + i.qty * i.price;
+    }));
+    const top = Object.values(agg).sort((a, b) => b.val - a.val).slice(0, 5), topMax = top.length ? top[0].val : 1;
+    $('#topProducts').innerHTML = top.length ? top.map(t => { const p = byId(t.id); return '<div class="rank-row"><img src="' + esc((p && p.img) || t.img || '') + '" alt=""><div class="rank-main"><div class="rank-top"><span class="nm">' + esc(t.name) + '</span><b>' + inr(t.val) + '</b></div><div class="rank-bar"><i style="width:' + Math.max(4, Math.round(t.val / topMax * 100)) + '%"></i></div><div class="muted" style="font-size:11.5px">' + t.qty + ' sold</div></div></div>'; }).join('') : '<div class="empty">No sales in this period yet.</div>';
+    const catRows = Object.entries(cats).sort((a, b) => b[1] - a[1]).slice(0, 6), catTotal = Object.values(cats).reduce((a, b) => a + b, 0) || 1;
+    $('#catSales').innerHTML = catRows.length ? catRows.map(([c, v]) => '<div class="rank-row"><div class="rank-main"><div class="rank-top"><span class="nm">' + esc(c) + '</span><b>' + inr(v) + ' <span class="muted" style="font-weight:400">· ' + Math.round(v / catTotal * 100) + '%</span></b></div><div class="rank-bar"><i style="width:' + Math.max(4, Math.round(v / catRows[0][1] * 100)) + '%"></i></div></div></div>').join('') : '<div class="empty">No sales in this period yet.</div>';
+    $('#rangeNote').textContent = range === 'today' ? 'Today' : 'Last ' + range.replace('d', ' days');
+    $('#rangeNote2').textContent = $('#rangeNote').textContent;
+
+    // ---- recent orders ----
+    $('#recentBody').innerHTML = list.length ? list.slice(0, 6).map(o => '<tr><td><a href="admin-orders.html?q=' + encodeURIComponent(o.number) + '"><b>' + esc(o.number) + '</b></a></td><td class="hide-xs">' + esc(o.customerName) + '</td><td class="hide-sm">' + fmtDate(o.date) + '</td><td class="num">' + inr(o.total) + '</td><td><span class="badge ' + STATUS_BADGE[o.status] + '">' + esc(o.status) + '</span></td></tr>').join('') : '<tr><td colspan="5"><div class="empty">No orders yet.</div></td></tr>';
+
+    // ---- stock alerts (fix the stock right here) ----
+    const wait = {}; Data.notifyRequests().list.forEach(r => { wait[r.productId] = (wait[r.productId] || 0) + 1; });
+    const alerts = cat.filter(p => p.stockQty <= th).sort((a, b) => ((b.stockQty <= 0) - (a.stockQty <= 0)) || ((wait[b.id] || 0) - (wait[a.id] || 0)) || (a.stockQty - b.stockQty));
+    $('#lowStock').innerHTML = alerts.length ? alerts.slice(0, 8).map(p => '<div class="low-item"><div class="cell-prod"><img src="' + esc(p.img) + '" alt=""><div><div class="nm">' + esc(p.name) + '</div><div class="sb">' + stockBadge(p.stockQty) + (wait[p.id] ? ' <span class="badge blue">' + wait[p.id] + ' waiting</span>' : '') + '</div></div></div><div class="stock-edit"><input class="in" type="number" min="0" max="100000" step="1" value="' + p.stockQty + '" aria-label="New stock for ' + esc(p.name) + '" data-stock-in="' + esc(p.id) + '"><button class="btn primary sm" data-setstock="' + esc(p.id) + '">Update</button></div></div>').join('') + (alerts.length > 8 ? '<div class="muted" style="font-size:12px;padding-top:8px">+ ' + (alerts.length - 8) + ' more. <a href="admin-products.html?stock=low" style="text-decoration:underline">See all</a></div>' : '') : '<div class="empty">✓ Nothing is running low. Warning level: ' + th + ' units.</div>';
+    $$('[data-range]').forEach(b => b.classList.toggle('active', b.dataset.range === range));
+    $('#updatedAt').textContent = 'Updated ' + new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+  };
+
+  $('#rangeSeg').addEventListener('click', e => { const b = e.target.closest('[data-range]'); if (b) { range = b.dataset.range; draw(); } });
+  $('#lowStock').addEventListener('click', e => {
+    const b = e.target.closest('[data-setstock]'); if (!b) return;
+    const inp = $('[data-stock-in="' + b.dataset.setstock + '"]'), v = Number(inp.value);
+    if (inp.value === '' || !Number.isInteger(v) || v < 0 || v > 100000) { toast('Enter a whole number, 0 or more', 'err'); inp.focus(); return; }
+    const l = Data.catalog(), p = l.find(x => x.id === b.dataset.setstock); if (!p) return;
+    p.stockQty = v; Data.saveCatalog(l); toast('Stock for ' + p.name + ' is now ' + v); draw();
+  });
+  $('#lowStock').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-stock-in]')) { const b = $('[data-setstock="' + e.target.dataset.stockIn + '"]'); if (b) b.click(); } });
+  const sig = () => { const o = Data.orders().list, rv = Data.reviews(); return [o.length, total(o), o.map(x => x.status).join(''), Data.catalog().map(p => p.id + ':' + p.stockQty).join(','), rv.length, rv.filter(r => r.status === 'pending').length, Data.notifyRequests().list.length].join('|'); };
+  const refresh = async (manual) => {
+    const before = sig();
+    try { await Data.load(); } catch (e) { if (manual) toast('Could not refresh: ' + e.message, 'err'); return; }
+    if (manual || sig() !== before) draw(); else $('#updatedAt').textContent = 'Updated ' + new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+    if (manual) toast('Dashboard refreshed');
+  };
+  $('#refreshBtn').addEventListener('click', () => refresh(true));
+  setInterval(() => { if (!document.hidden && !document.activeElement.matches('[data-stock-in]')) refresh(false); }, 60000);
+  $('#exportBtn').addEventListener('click', () => { ordersToCSV(Data.orders().list, 'orders.csv'); toast('Orders exported'); });
   $('#reportBtn').addEventListener('click', () => window.print());
+  draw();
 }
 function ordersToCSV(list, name) {
   download(name, toCSV([['Order', 'Date', 'Customer', 'Email', 'Items', 'Subtotal', 'Discount', 'Shipping', 'Tax', 'Total', 'Payment', 'Status']]
@@ -885,12 +956,12 @@ function buildCheck(parts) {
 function initProducts() {
   let list = Data.catalog();
   const params = new URLSearchParams(location.search);
-  const state = { q: '', cat: 'All', stock: params.get('stock') === 'low' ? 'low' : 'All' };
+  const state = { q: '', cat: 'All', stock: ['low', 'out'].includes(params.get('stock')) ? params.get('stock') : 'All' };
   const catSel = $('#pcat'), stockSel = $('#pstock'), qEl = $('#pq');
   const fillCats = () => { catSel.innerHTML = '<option value="All">All categories</option>' + Data.categories().map(c => '<option>' + esc(c) + '</option>').join(''); catSel.value = state.cat; };
   fillCats(); stockSel.value = state.stock;
   const filtered = () => list.filter(p => (state.cat === 'All' || p.cat === state.cat) &&
-    (state.stock === 'All' || (state.stock === 'low' ? p.stockQty <= 5 && p.stockQty > 0 : state.stock === 'out' ? p.stockQty <= 0 : p.stockQty > 5)) &&
+    (state.stock === 'All' || (state.stock === 'low' ? p.stockQty <= LOW_STOCK && p.stockQty > 0 : state.stock === 'out' ? p.stockQty <= 0 : p.stockQty > LOW_STOCK)) &&
     (!state.q || (p.name + ' ' + p.brand + ' ' + p.cat).toLowerCase().includes(state.q.toLowerCase())));
   const persist = () => { Data.saveCatalog(list); };
   const render = () => {
@@ -1119,7 +1190,7 @@ function initCustomers() {
     else download('customers.csv', toCSV([['Name', 'Email', 'Orders', 'Total spent', 'Last order']].concat(custs.map(c => [c.name, c.email, c.orders, c.spent, new Date(c.last).toISOString().slice(0, 10)]))), 'text/csv');
     toast('Exported');
   });
-  draw(); show('customers');
+  draw(); { const want = new URLSearchParams(location.search).get('tab'); show(want && panes[want] ? want : 'customers'); }
 }
 
 // ---------- settings ----------

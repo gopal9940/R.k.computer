@@ -431,7 +431,7 @@
     },
     saveSettings: function (v) {
       var map = { freeOver: 'free_shipping_over', ship: 'shipping_fee', gst: 'gst_percent', defaultWarranty: 'default_warranty', deliveryText: 'delivery_text',
-                  returnsText: 'returns_text', defaultHighlights: 'default_highlights', emiEnabled: 'emi_enabled', emiText: 'emi_text', bannerText: 'banner_text', siteContent: 'site_content' };
+                  returnsText: 'returns_text', defaultHighlights: 'default_highlights', emiEnabled: 'emi_enabled', emiText: 'emi_text', bannerText: 'banner_text', siteContent: 'site_content', lowStock: 'low_stock_threshold' };
       var body = { updated_at: new Date().toISOString() };
       Object.keys(map).forEach(function (k) { if (v[k] !== undefined) body[map[k]] = v[k]; });
       return admin.call('PATCH', '/rest/v1/store_settings?id=eq.1', { body: body, prefer: 'return=minimal' });

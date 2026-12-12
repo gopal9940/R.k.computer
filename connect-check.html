@@ -254,6 +254,10 @@ async function runStep1() {
   else add('pass', 'Desk setups and site content are ready', e1.data.length + ' desk setup' + (e1.data.length === 1 ? '' : 's') + ' found. Your home page text and contact details can be edited in the admin under Site content.');
   const e3 = await api('POST', '/rest/v1/desk_setups', { body: { id: 'connection-check-probe', name: 'probe', items: ['x'] }, prefer: 'return=minimal' });
   if (e1.ok && e3.ok) add('crit', 'SECURITY PROBLEM: anyone can add desk setups', 'A visitor was able to create a setup.', SITE_FIX);
+  // ---- Dashboard low-stock level (optional until you run supabase-dashboard.sql) ----
+  const f1 = await api('GET', '/rest/v1/store_settings?select=low_stock_threshold&id=eq.1');
+  if (!f1.ok) add('warn', 'Low-stock warning level is not set up yet', 'The dashboard uses a fixed level of 5 units until you run one more small script.', 'open Supabase → <b>SQL Editor</b>, paste the whole <code>supabase-dashboard.sql</code> file and press <b>Run</b>, then check again.');
+  else add('pass', 'Dashboard settings are ready', 'The low-stock warning level is ' + esc(f1.data && f1.data[0] ? f1.data[0].low_stock_threshold : 5) + ' units. You can change it in the admin under Settings.');
   finish();
 }
 function finish() {
