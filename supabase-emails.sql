@@ -181,6 +181,12 @@ begin
 end;
 $$;
 
+-- free mailbox providers can never be used as a sender address (email services reject them)
+create or replace function public.email_is_freemail(addr text) returns boolean language sql immutable as $$
+  select lower(split_part(coalesce(addr, ''), '@', 2)) in ('gmail.com','googlemail.com','yahoo.com','yahoo.in','yahoo.co.in','ymail.com','outlook.com','hotmail.com',
+    'live.com','msn.com','icloud.com','me.com','aol.com','proton.me','protonmail.com','rediffmail.com','zoho.com','gmx.com','mail.com');
+$$;
+
 -- put one email in the outbox
 create or replace function public.queue_email(p_kind text, p_to text, p_subject text, p_html text, p_text text, p_order text)
 returns void language sql security definer set search_path = public as $$
@@ -283,14 +289,15 @@ $$;
 
 create or replace function public.dispatch_emails() returns integer
 language plpgsql security definer set search_path = public as $$
-declare s public.email_settings; k text; q record; n integer := 0; sender text; reply text; payload jsonb; rid bigint; c jsonb; customer boolean;
+declare s public.email_settings; k text; q record; n integer := 0; sender text; reply text; payload jsonb; rid bigint; c jsonb; customer boolean; unusable boolean; test_sender text;
 begin
   begin
     select * into s from public.email_settings where id = 1;
     if not s.enabled then return 0; end if;
     select api_key into k from public.email_secret where id = 1;
     select coalesce(site_content->'contact', '{}'::jsonb) into c from public.store_settings where id = 1;
-    sender := '"' || replace(s.from_name, '"', '') || '" <' || s.from_email || '>';
+    unusable := lower(s.from_email) like '%@resend.dev' or public.email_is_freemail(s.from_email);   -- no own domain yet
+    sender := '"' || replace(s.from_name, '"', '') || '" <' || case when unusable then 'onboarding@resend.dev' else s.from_email end || '>';
     reply := coalesce(nullif(s.reply_to, ''), nullif(c->>'email', ''));
 
     for q in select * from public.email_queue where status = 'pending' and attempts < 5 order by id limit 20 loop
@@ -299,8 +306,10 @@ begin
         update public.email_queue set last_error = 'No Resend API key saved yet. Add it in Admin > Emails.' where id = q.id;
         continue;
       end if;
-      if customer and lower(s.from_email) like '%@resend.dev' then
-        update public.email_queue set status = 'skipped', last_error = 'Customer emails need a sender address on your own domain (Admin > Emails, step 3).' where id = q.id;
+      if customer and unusable then
+        update public.email_queue set status = 'skipped', last_error = case when public.email_is_freemail(s.from_email)
+          then 'A Gmail, Yahoo or Outlook address cannot be used as the sender. Customer emails need an address on your own domain (Admin > Emails, step 3).'
+          else 'Customer emails need a sender address on your own domain (Admin > Emails, step 3).' end where id = q.id;
         continue;
       end if;
       begin

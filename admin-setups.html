@@ -1424,7 +1424,8 @@ function initEmails() {
   const flag = (id, v) => { $('#' + id).checked = !!v; };
 
   const drawStatus = () => {
-    const resendDev = /@resend\.dev$/i.test(S.from_email);
+    const FREE = /@(gmail|googlemail|yahoo|ymail|outlook|hotmail|live|msn|icloud|me|aol|proton|protonmail|rediffmail|zoho|gmx|mail)\.(com|me|in|co\.in)$/i;
+    const resendDev = /@resend\.dev$/i.test(S.from_email) || FREE.test(S.from_email);
     const custOn = S.send_customer_confirmation || S.send_customer_shipped || S.send_customer_delivered || S.send_customer_cancelled;
     const steps = [
       [keySet, 'Resend key saved', 'Add your Resend API key (step 1).'],
@@ -1469,6 +1470,7 @@ function initEmails() {
     const g = id => $('#' + id).value.trim(), site = g('emSite');
     if (g('emOwner') && !ok(g('emOwner'))) return fail('The alert email address does not look right.');
     if (!ok(g('emFrom'))) return fail('Enter the address emails are sent from, like orders@yourdomain.com.');
+    if (/@(gmail|googlemail|yahoo|ymail|outlook|hotmail|live|msn|icloud|me|aol|proton|protonmail|rediffmail|zoho|gmx|mail)\.(com|me|in|co\.in)$/i.test(g('emFrom'))) return fail('A Gmail, Yahoo or Outlook address cannot be used as the sender: email services reject it. Use onboarding@resend.dev for now, or an address on your own domain.');
     if (g('emReply') && !ok(g('emReply'))) return fail('The reply-to address does not look right.');
     if (site && !/^https:\/\/\S+$/i.test(site)) return fail('Your website address must start with https://');
     if (!g('emFromName')) return fail('Enter a sender name, like your shop name.');
