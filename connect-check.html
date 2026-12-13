@@ -258,6 +258,16 @@ async function runStep1() {
   const f1 = await api('GET', '/rest/v1/store_settings?select=low_stock_threshold&id=eq.1');
   if (!f1.ok) add('warn', 'Low-stock warning level is not set up yet', 'The dashboard uses a fixed level of 5 units until you run one more small script.', 'open Supabase → <b>SQL Editor</b>, paste the whole <code>supabase-dashboard.sql</code> file and press <b>Run</b>, then check again.');
   else add('pass', 'Dashboard settings are ready', 'The low-stock warning level is ' + esc(f1.data && f1.data[0] ? f1.data[0].low_stock_threshold : 5) + ' units. You can change it in the admin under Settings.');
+  // ---- Order emails (optional until you run supabase-emails.sql) ----
+  const g1 = await api('POST', '/rest/v1/rpc/email_key_is_set', { body: {} });
+  if (g1.status === 404 || ['PGRST202', '42883'].includes(code(g1))) add('warn', 'Order emails are not set up yet', 'You will not get new-order alerts, and customers will not get confirmations, until you run one more script.', 'open Supabase → <b>SQL Editor</b>, paste the whole <code>supabase-emails.sql</code> file and press <b>Run</b>, then follow the steps in the admin under <b>Emails</b>.');
+  else {
+    add('pass', 'Order emails are installed', 'Switch them on in the admin under Emails (you need a free Resend account).');
+    const g2 = await api('GET', '/rest/v1/email_queue?select=id&limit=1');
+    const g3 = await api('GET', '/rest/v1/email_secret?select=api_key&limit=1');
+    if (g2.ok || g3.ok) add('crit', 'PRIVACY PROBLEM: the email log or your email key is public', 'Customer names and addresses, or your Resend key, can be read by anyone.', 'run <code>supabase-emails.sql</code> again.');
+    else add('pass', 'The email log and your email key are private', 'Visitors cannot read them. This is correct.');
+  }
   finish();
 }
 function finish() {

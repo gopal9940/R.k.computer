@@ -436,6 +436,21 @@
       Object.keys(map).forEach(function (k) { if (v[k] !== undefined) body[map[k]] = v[k]; });
       return admin.call('PATCH', '/rest/v1/store_settings?id=eq.1', { body: body, prefer: 'return=minimal' });
     },
+    loadEmails: function () {
+      return Promise.all([
+        admin.call('GET', '/rest/v1/email_settings?select=*&id=eq.1'),
+        admin.call('GET', '/rest/v1/email_queue?select=id,created_at,kind,to_email,subject,order_number,status,attempts,last_error&order=created_at.desc&limit=50'),
+        admin.call('POST', '/rest/v1/rpc/email_key_is_set', { body: {} })
+      ]);
+    },
+    saveEmailSettings: function (v) {
+      var b = {}; Object.keys(v).forEach(function (k) { b[k] = v[k]; }); b.updated_at = new Date().toISOString();
+      return admin.call('PATCH', '/rest/v1/email_settings?id=eq.1', { body: b, prefer: 'return=minimal' });
+    },
+    setEmailKey: function (key) { return admin.call('POST', '/rest/v1/rpc/set_email_api_key', { body: { p_key: key } }); },
+    emailRefresh: function () { return admin.call('POST', '/rest/v1/rpc/email_refresh', { body: {} }); },
+    retryEmail: function (id) { return admin.call('POST', '/rest/v1/rpc/retry_email', { body: { p_id: id } }); },
+    sendTestEmail: function (to) { return admin.call('POST', '/rest/v1/rpc/send_test_email', { body: { p_to: to } }); },
     savePreset: function (p) {
       return admin.call('POST', '/rest/v1/builder_presets?on_conflict=id', { body: [{ id: p.id, name: p.name, use_case: p.use, tagline: p.tagline || '', parts: p.parts, sort_order: p.sort, is_active: p.active !== false, updated_at: new Date().toISOString() }], prefer: 'resolution=merge-duplicates,return=minimal' });
     },

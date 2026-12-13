@@ -305,6 +305,7 @@ td.num, th.num{text-align:right;}
       <a class="side-link " href="admin-setups.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="11" rx="2"/><path d="M8 20h8M12 15v5"/></svg>Desk Setups</a>
       <a class="side-link " href="admin-customers.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M22 21c0-3-2-5-5-5.7"/></svg>Customers</a>
       <a class="side-link " href="admin-content.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16M4 10h16M4 15h10M4 20h7"/></svg>Site content</a>
+      <a class="side-link " href="admin-emails.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Emails</a>
     </nav>
     <div class="side-sep"></div>
     <nav class="side-nav">
@@ -427,7 +428,7 @@ const store = {
 const fmtDate = iso => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 const initials = n => String(n || 'RK').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase() || 'RK';
 const currentFile = () => location.pathname.split('/').pop() || 'admin.html';
-const ADMIN_PAGES = ['admin.html', 'admin-orders.html', 'admin-products.html', 'admin-builds.html', 'admin-setups.html', 'admin-customers.html', 'admin-content.html', 'admin-settings.html'];
+const ADMIN_PAGES = ['admin.html', 'admin-orders.html', 'admin-products.html', 'admin-builds.html', 'admin-setups.html', 'admin-customers.html', 'admin-content.html', 'admin-emails.html', 'admin-settings.html'];
 const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 
 function toast(msg, type) {
@@ -1499,6 +1500,88 @@ function initContent() {
   $$('.save-content').forEach(b => b.addEventListener('click', save));
 }
 
+function initEmails() {
+  const A = RKLive.admin;
+  const KIND = { order_placed: 'Order confirmation', order_shipped: 'Shipped', order_delivered: 'Delivered', order_cancelled: 'Cancelled', owner_new_order: 'New-order alert (to you)', test: 'Test email' };
+  const BADGE = { sent: 'green', sending: 'blue', pending: 'amber', failed: 'red', skipped: '' };
+  const ok = v => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
+  let S = null, keySet = false;
+  const flag = (id, v) => { $('#' + id).checked = !!v; };
+
+  const drawStatus = () => {
+    const resendDev = /@resend\.dev$/i.test(S.from_email);
+    const custOn = S.send_customer_confirmation || S.send_customer_shipped || S.send_customer_delivered || S.send_customer_cancelled;
+    const steps = [
+      [keySet, 'Resend key saved', 'Add your Resend API key (step 1).'],
+      [!!S.owner_email, 'Alerts go to ' + S.owner_email, 'Add the email address that should get new-order alerts (step 2).'],
+      [!resendDev, 'Customers are emailed from ' + S.from_email, 'Customer emails are paused until you add a sender address on your own domain (step 3).'],
+      [S.enabled, 'Emails are switched ON', 'Emails are switched OFF. Nothing is sent yet (step 4).']
+    ];
+    $('#emStatus').innerHTML = steps.map(s => '<div style="display:flex;gap:8px;align-items:flex-start;margin:4px 0;font-size:13.5px"><span style="color:' + (s[0] ? 'var(--green)' : 'var(--amber)') + ';font-weight:700">' + (s[0] ? '✓' : '○') + '</span><span>' + esc(s[0] ? s[1] : s[2]) + '</span></div>').join('');
+    $('#emDevWarn').hidden = !(resendDev && custOn);
+    $('#emOnOff').textContent = S.enabled ? 'Emails are ON' : 'Emails are OFF';
+    $('#emOnOff').className = 'btn ' + (S.enabled ? 'outline' : 'primary');
+    $('#emOnOff').dataset.next = S.enabled ? '0' : '1';
+    $('#emKeyState').textContent = keySet ? '✓ A key is saved. For safety it is never shown again. Paste a new one to replace it.' : 'No key saved yet.';
+  };
+  const fill = () => {
+    $('#emOwner').value = S.owner_email; $('#emSite').value = S.site_url; $('#emFromName').value = S.from_name; $('#emFrom').value = S.from_email; $('#emReply').value = S.reply_to; $('#emFoot').value = S.footer_note;
+    flag('emOwnerNew', S.send_owner_new_order); flag('emConfirm', S.send_customer_confirmation); flag('emShipped', S.send_customer_shipped); flag('emDelivered', S.send_customer_delivered); flag('emCancelled', S.send_customer_cancelled);
+  };
+  const drawLog = rows => {
+    const n = c => rows.filter(r => r.status === c).length;
+    $('#emCounts').textContent = rows.length ? n('sent') + ' sent · ' + (n('pending') + n('sending')) + ' waiting · ' + n('failed') + ' failed · ' + n('skipped') + ' skipped' : '';
+    $('#emLog').innerHTML = rows.length ? rows.map(r => '<tr><td style="white-space:nowrap">' + new Date(r.created_at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) + '</td><td>' + esc(KIND[r.kind] || r.kind) + (r.order_number ? '<div class="muted" style="font-size:11.5px">' + esc(r.order_number) + '</div>' : '') + '</td><td>' + esc(r.to_email) + '</td><td><span class="badge ' + (BADGE[r.status] || '') + '">' + esc(r.status) + '</span>' + (r.last_error ? '<div class="muted" style="font-size:11.5px;max-width:300px;white-space:normal" title="' + esc(r.last_error) + '">' + esc(r.last_error.slice(0, 140)) + '</div>' : '') + '</td><td class="num">' + (['failed', 'skipped', 'pending'].includes(r.status) ? '<button class="btn outline sm" data-retry="' + r.id + '">Retry</button>' : '') + '</td></tr>').join('')
+      : '<tr><td colspan="5"><div class="empty">No emails yet. Send a test email above, or place a test order.</div></td></tr>';
+  };
+  const load = async () => {
+    const [st, lg, ks] = await A.loadEmails();
+    if (!st.ok || !Array.isArray(st.data) || !st.data[0]) {
+      $('#emSetup').hidden = false; $('#emMain').hidden = true; return;
+    }
+    $('#emSetup').hidden = true; $('#emMain').hidden = false;
+    S = st.data[0]; keySet = ks.ok && ks.data === true;
+    fill(); drawStatus(); drawLog(lg.ok && Array.isArray(lg.data) ? lg.data : []);
+  };
+  const call = async (p, okMsg) => { const r = await p; if (!r.ok) { toast(RKLive.errMsg(r), 'err'); return false; } if (okMsg) toast(okMsg); return true; };
+
+  $('#emKeySave').addEventListener('click', async () => {
+    const v = $('#emKey').value.trim(); if (!v) { toast('Paste your Resend API key first', 'err'); return; }
+    if (await call(A.setEmailKey(v), 'Key saved')) { $('#emKey').value = ''; keySet = true; drawStatus(); }
+  });
+  $('#emSave').addEventListener('click', async () => {
+    const err = $('#emErr'), fail = m => { err.textContent = m; err.hidden = false; err.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+    const g = id => $('#' + id).value.trim(), site = g('emSite');
+    if (g('emOwner') && !ok(g('emOwner'))) return fail('The alert email address does not look right.');
+    if (!ok(g('emFrom'))) return fail('Enter the address emails are sent from, like orders@yourdomain.com.');
+    if (g('emReply') && !ok(g('emReply'))) return fail('The reply-to address does not look right.');
+    if (site && !/^https:\/\/\S+$/i.test(site)) return fail('Your website address must start with https://');
+    if (!g('emFromName')) return fail('Enter a sender name, like your shop name.');
+    err.hidden = true;
+    const v = { owner_email: g('emOwner').toLowerCase(), site_url: site, from_name: g('emFromName'), from_email: g('emFrom').toLowerCase(), reply_to: g('emReply').toLowerCase(), footer_note: g('emFoot'),
+      send_owner_new_order: $('#emOwnerNew').checked, send_customer_confirmation: $('#emConfirm').checked, send_customer_shipped: $('#emShipped').checked, send_customer_delivered: $('#emDelivered').checked, send_customer_cancelled: $('#emCancelled').checked };
+    if (await call(A.saveEmailSettings(v), 'Email settings saved')) { Object.assign(S, v); drawStatus(); }
+  });
+  $('#emOnOff').addEventListener('click', async e => {
+    const on = e.currentTarget.dataset.next === '1';
+    if (on && !keySet) { toast('Save your Resend API key first (step 1)', 'err'); return; }
+    if (await call(A.saveEmailSettings({ enabled: on }), on ? 'Emails are now ON' : 'Emails are now OFF')) { S.enabled = on; drawStatus(); }
+  });
+  $('#emTestBtn').addEventListener('click', async () => {
+    const to = $('#emTestTo').value.trim().toLowerCase(); if (!ok(to)) { toast('Enter the address to send the test to', 'err'); return; }
+    if (!S.enabled) { toast('Switch emails ON first (step 4)', 'err'); return; }
+    if (await call(A.sendTestEmail(to), 'Test email sent. It should arrive in a few seconds.')) setTimeout(async () => { await A.emailRefresh(); load(); }, 4500);
+    load();
+  });
+  $('#emRefresh').addEventListener('click', async () => { await A.emailRefresh(); await load(); toast('Log refreshed'); });
+  $('#emLog').addEventListener('click', async e => {
+    const b = e.target.closest('[data-retry]'); if (!b) return;
+    if (await call(A.retryEmail(Number(b.dataset.retry)), 'Retrying…')) setTimeout(async () => { await A.emailRefresh(); load(); }, 4500);
+    load();
+  });
+  load();
+}
+
 function initLogin() {
   if (Auth.isAuthed()) { location.replace('admin.html'); return; }
   $('#loginTitle').textContent = 'Sign in';
@@ -1528,7 +1611,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (!Auth.isAuthed()) { location.replace('admin-login.html?next=' + encodeURIComponent(currentFile())); return; }
   Auth.touch(); initShell();
   try { await Data.load(); } catch (e) { if (e && e.message === 'signed out') return; toast('Could not load from your database: ' + (e && e.message ? e.message : e), 'err'); }
-  const init = { dashboard: initDashboard, orders: initOrders, products: initProducts, builds: initBuilds, setups: initSetups, content: initContent, customers: initCustomers, settings: initSettings }[page];
+  const init = { dashboard: initDashboard, orders: initOrders, products: initProducts, builds: initBuilds, setups: initSetups, content: initContent, emails: initEmails, customers: initCustomers, settings: initSettings }[page];
   try { if (init) init(); } finally { const g = document.getElementById('authGate'); if (g) g.remove(); }
 });
 </script>
