@@ -1,15 +1,28 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-IN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#070B20">
-<meta name="description" content="R. K. Computers — genuine PC hardware, pre-built systems, and gaming gear across India. Build your own PC with live compatibility checking, or shop graphics cards, processors, and more.">
-<meta property="og:title" content="About Us — R. K. Computers">
-<meta property="og:description" content="Genuine PC hardware, pre-built systems, and gaming gear — with a compatibility-checked PC Builder.">
+<title>About R. K. Computers | PC Hardware Shop in Chennai</title>
+<meta name="description" content="About R. K. Computers, a PC hardware shop in Chennai selling genuine components, gaming gear and custom PC builds.">
+<link rel="canonical" href="https://computer2000.online/about.html">
+<meta property="og:site_name" content="R. K. Computers">
+<meta property="og:locale" content="en_IN">
 <meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23A63BFF'/%3E%3Ctext x='50' y='68' font-size='40' font-family='Arial,sans-serif' font-weight='800' fill='white' text-anchor='middle'%3ERK%3C/text%3E%3C/svg%3E">
-<title>About Us &mdash; R. K. Computers</title>
+<meta property="og:title" content="About R. K. Computers | PC Hardware Shop in Chennai">
+<meta property="og:description" content="About R. K. Computers, a PC hardware shop in Chennai selling genuine components, gaming gear and custom PC builds.">
+<meta property="og:url" content="https://computer2000.online/about.html">
+<meta property="og:image" content="https://computer2000.online/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="About R. K. Computers | PC Hardware Shop in Chennai">
+<meta name="twitter:description" content="About R. K. Computers, a PC hardware shop in Chennai selling genuine components, gaming gear and custom PC builds.">
+<meta name="twitter:image" content="https://computer2000.online/og-image.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -1496,7 +1509,7 @@ function renderGuideDetail(){
   if(!root) return;
   const slug = new URLSearchParams(location.search).get('slug');
   const g = GUIDES.find(x=>x.slug===slug) || GUIDES[0];
-  document.title = g.title + ' — R. K. Computers Guides';
+  seoGuide(g, !GUIDES.some(x=>x.slug===slug));
   const crumbCurrent = document.querySelector('.crumb-path b');
   if(crumbCurrent) crumbCurrent.textContent = g.title;
   root.innerHTML = `
@@ -1795,7 +1808,7 @@ function initProductDetails(){
   });
   const crumbCurrent = document.querySelector('.crumb-path b');
   if(crumbCurrent) crumbCurrent.textContent = p.name;
-  document.title = p.name + ' — R. K. Computers';
+  seoProduct(p, !CATALOG.find(x=>x.id===id));
 
   const stockBadge = document.querySelector('.pd-stock');
   if(stockBadge){ stockBadge.textContent = stock.label; stockBadge.className = 'badge pd-stock ' + stock.cls; }
@@ -2938,6 +2951,14 @@ function applySiteContent(){
     else { box.style.display = 'none'; hero.classList.add('hero-noimg'); }
   });
   set('brandStrip', e=>{ e.innerHTML = S.brands.map(b=>`<div class="brand-chip">${escHTML(b)}</div>`).join(''); });
+  if(document.getElementById('heroTitle')){
+    const addr = String(C.address || ''), m = /\b\d{6}\b/.exec(addr);
+    const ld = { '@context':'https://schema.org', '@type':'ComputerStore', name:C.storeName, url:RKLive.siteUrl, logo:RKLive.siteUrl + 'favicon-192.png', image:RKLive.siteUrl + 'og-image.png', telephone:C.phone,
+      address:{ '@type':'PostalAddress', streetAddress:addr.replace(/\s+/g,' ').trim(), addressCountry:'IN' } };
+    if(C.email) ld.email = C.email; if(m) ld.address.postalCode = m[0];
+    if(/chennai/i.test(addr)) ld.address.addressLocality = 'Chennai'; if(/tamil\s*nadu/i.test(addr)) ld.address.addressRegion = 'Tamil Nadu';
+    RKLive.seo.jsonLd('ldStore', ld);
+  }
 }
 function renderTopPicks(){
   const S = window.RKLive ? RKLive.site() : { topPicks:[] };
@@ -2964,6 +2985,41 @@ function initHomeCards(){
   RKLive.getPresets().then(l=>{ if(l){ HOME_PRESETS = l; renderHomeCards(); } });
   RKLive.getSetups().then(l=>{ if(l){ SETUPS = l; renderHomeCards(); } });
 }
+// ===== Search engines: per-page title, description, canonical address and structured data =====
+function seoProduct(p, notFound){
+  if(!window.RKLive){ document.title = p.name + ' | R. K. Computers'; return; }
+  const S = RKLive.seo, url = 'product.html?id=' + encodeURIComponent(p.id);
+  const img = /^https?:\/\//i.test(p.img) ? p.img : '';
+  const desc = S.trim(`${p.name} by ${p.brand}. ${money(p.price)}, ${p.stockQty>0 ? 'in stock' : 'currently out of stock'}. Cash on delivery. ${p.desc || ''}`, 158);
+  S.page({ title: `${p.name} | Buy Online at R. K. Computers`, description: desc, path: url, image: img, type: 'product', noindex: notFound });
+  if(notFound) return;
+  const ld = { '@context':'https://schema.org', '@type':'Product', name:p.name, sku:p.id, category:p.cat, brand:{ '@type':'Brand', name:p.brand }, description:S.trim(p.desc || p.name, 300),
+    offers:{ '@type':'Offer', url:RKLive.siteUrl + url, priceCurrency:'INR', price:String(p.price), itemCondition:'https://schema.org/NewCondition',
+             availability: p.stockQty>0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock' } };
+  const imgs = (p.gallery || []).filter(u=>/^https?:\/\//i.test(u)); if(imgs.length) ld.image = imgs;
+  if(p.reviewCount > 0) ld.aggregateRating = { '@type':'AggregateRating', ratingValue:String(p.rating), reviewCount:String(p.reviewCount) };
+  S.jsonLd('ldProduct', ld);
+}
+function seoGuide(g, notFound){
+  if(!window.RKLive){ document.title = g.title + ' | R. K. Computers'; return; }
+  const S = RKLive.seo, path = 'guide.html?slug=' + encodeURIComponent(g.slug);
+  S.page({ title: `${g.title} | R. K. Computers Guides`, description: S.trim(g.excerpt, 158), path: path, type: 'article', noindex: notFound });
+  if(notFound) return;
+  S.jsonLd('ldGuide', { '@context':'https://schema.org', '@type':'Article', headline:g.title, description:S.trim(g.excerpt, 300), mainEntityOfPage:RKLive.siteUrl + path,
+    author:{ '@type':'Organization', name:'R. K. Computers' }, publisher:{ '@type':'Organization', name:'R. K. Computers', logo:{ '@type':'ImageObject', url:RKLive.siteUrl + 'favicon-192.png' } } });
+}
+function seoShop(){
+  if(!window.RKLive) return;
+  const P = new URLSearchParams(location.search), cat = P.get('cat'), q = P.get('q');
+  const cats = Array.from(new Set(CATALOG.map(p=>p.cat)));
+  if(q){ RKLive.seo.page({ title:'Search results | R. K. Computers', path:'shop.html', noindex:true }); return; }
+  if(cat){
+    const known = cats.includes(cat);
+    RKLive.seo.page({ title:`Buy ${cat} Online | R. K. Computers`, description:`Shop ${cat.toLowerCase()} from R. K. Computers, Chennai. Genuine stock, GST invoice and cash on delivery.`,
+      path:'shop.html?cat=' + encodeURIComponent(cat).replace(/%20/g, '+'), noindex:!known });
+  }
+}
+
 const waNumber = ()=> String((window.RKLive && RKLive.site().contact.whatsapp) || '919940338486').replace(/\D/g,'') || '919940338486';
 
 function initWhatsApp(){
@@ -3040,6 +3096,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   }
   // Editable site content, top picks and home cards
   applySiteContent();
+  if(document.getElementById('shopGrid')) seoShop();
   if(document.getElementById('topPicksGrid')) renderTopPicks();
   renderHomeCards(); initHomeCards();
   if(window.RKLive){

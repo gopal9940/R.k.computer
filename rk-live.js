@@ -57,6 +57,37 @@
     }, true);
   }
 
+  /* ---------- search-engine details (title, description, address, preview, structured data) ---------- */
+  var SITE_URL = 'https://computer2000.online/';   // your website address; change it here if you ever move to another domain
+  var seo = {
+    meta: function (attr, key, val) {
+      var el = document.head.querySelector('meta[' + attr + '="' + key + '"]');
+      if (!el) { el = document.createElement('meta'); el.setAttribute(attr, key); document.head.appendChild(el); }
+      el.setAttribute('content', val);
+    },
+    link: function (rel, href) {
+      var el = document.head.querySelector('link[rel="' + rel + '"]');
+      if (!el) { el = document.createElement('link'); el.setAttribute('rel', rel); document.head.appendChild(el); }
+      el.setAttribute('href', href);
+    },
+    jsonLd: function (id, obj) {
+      var el = document.getElementById(id);
+      if (!el) { el = document.createElement('script'); el.type = 'application/ld+json'; el.id = id; document.head.appendChild(el); }
+      el.textContent = JSON.stringify(obj);
+    },
+    // o: { title, description, path, image, type, noindex }
+    page: function (o) {
+      var url = SITE_URL + (o.path || ''), img = o.image || (SITE_URL + 'og-image.png');
+      if (o.title) { document.title = o.title; seo.meta('property', 'og:title', o.title); seo.meta('name', 'twitter:title', o.title); }
+      if (o.description) { seo.meta('name', 'description', o.description); seo.meta('property', 'og:description', o.description); seo.meta('name', 'twitter:description', o.description); }
+      seo.link('canonical', url); seo.meta('property', 'og:url', url);
+      seo.meta('property', 'og:image', img); seo.meta('name', 'twitter:image', img);
+      if (o.type) seo.meta('property', 'og:type', o.type);
+      seo.meta('name', 'robots', o.noindex ? 'noindex, follow' : 'index, follow');
+    },
+    trim: function (t, n) { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : t; }
+  };
+
   /* ---------- tiny REST helper (no library needed) ---------- */
   function req(method, path, o) {
     o = o || {};
@@ -511,7 +542,7 @@
   };
 
   w.RKLive = {
-    cfg: CFG, req: req, errMsg: errMsg, fromRow: fromRow, toRow: toRow, sigOf: sigOf,
+    siteUrl: SITE_URL, seo: seo, cfg: CFG, req: req, errMsg: errMsg, fromRow: fromRow, toRow: toRow, sigOf: sigOf,
     start: start, subscribeEmail: subscribeEmail, restockRequest: restockRequest, admin: admin,
     store: store, site: function () { return siteMerge(store.site); }, siteMerge: siteMerge, getSetups: getSetups, cachedSetups: cachedSetups, placeholder: PLACEHOLDER, onCatalog: function (f) { catalogListeners.push(f); }, getPresets: getPresets, cachedPresets: cachedPresets, mapPreset: mapPreset, onSettings: function (f) { settingsListeners.push(f); }, getReviews: getReviews, submitReview: submitReview, placeOrder: placeOrder, checkCoupon: checkCoupon, trackOrder: trackOrder
   };

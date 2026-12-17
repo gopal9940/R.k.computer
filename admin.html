@@ -1481,6 +1481,18 @@ function initContent() {
     $$('.save-content').forEach(b => { b.disabled = false; });
   };
   $$('.save-content').forEach(b => b.addEventListener('click', save));
+  $('#sitemapBtn').addEventListener('click', () => {
+    const base = RKLive.siteUrl, x = u => u.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const guides = ['choosing-a-gpu', 'am5-vs-lga1700', 'psu-wattage-guide'];
+    const urls = [base].concat(['shop.html', 'pc-builder.html', 'setups.html', 'guides.html', 'about.html', 'b2b.html', 'privacy.html', 'terms.html'].map(p => base + p));
+    Data.categories().forEach(c => urls.push(base + 'shop.html?cat=' + encodeURIComponent(c).replace(/%20/g, '+')));
+    guides.forEach(g => urls.push(base + 'guide.html?slug=' + g));
+    const shown = Data.catalog().filter(p => !p._hidden); shown.forEach(p => urls.push(base + 'product.html?id=' + encodeURIComponent(p.id)));
+    const today = new Date().toISOString().slice(0, 10);
+    const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.map(u => '  <url><loc>' + x(u) + '</loc><lastmod>' + today + '</lastmod></url>').join('\n') + '\n</urlset>\n';
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([xml], { type: 'application/xml' })); a.download = 'sitemap.xml'; document.body.appendChild(a); a.click(); a.remove();
+    $('#sitemapInfo').textContent = urls.length + ' pages included (' + shown.length + ' products).'; toast('Sitemap downloaded. Upload it to GitHub next to index.html.');
+  });
 }
 
 function initEmails() {

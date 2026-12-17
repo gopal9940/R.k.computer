@@ -345,6 +345,9 @@ td.num, th.num{text-align:right;}
       </div>
       <div class="panel"><h3 style="margin-bottom:12px">Footer</h3>
         <div class="field"><label for="cAbout">Short description of your shop</label><textarea class="in" id="cAbout" maxlength="260" style="min-height:70px"></textarea></div><div class="field"><label for="cPay">Payment methods shown</label><textarea class="in" id="cPay" style="min-height:70px"></textarea><div class="hint">One per line. Only list what you really accept: right now that is COD.</div></div><div class="field"><label for="cNote">Line at the bottom of every page</label><input class="in" id="cNote" maxlength="120"></div></div>
+      <div class="panel"><h3 style="margin-bottom:4px">Google search</h3>
+        <p class="muted" style="font-size:13px;margin-bottom:12px">A sitemap lists every page of your shop for Google, including each product. Download a fresh one after you add or remove products, then upload it to the top level of your website's GitHub repository, replacing the old <b>sitemap.xml</b>.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button type="button" class="btn outline" id="sitemapBtn">Download sitemap.xml</button><span class="muted" id="sitemapInfo" style="font-size:12.5px"></span></div></div>
       <div><button class="btn primary save-content">Save changes</button></div>
     </main>
   </div>
@@ -1427,6 +1430,18 @@ function initContent() {
     $$('.save-content').forEach(b => { b.disabled = false; });
   };
   $$('.save-content').forEach(b => b.addEventListener('click', save));
+  $('#sitemapBtn').addEventListener('click', () => {
+    const base = RKLive.siteUrl, x = u => u.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const guides = ['choosing-a-gpu', 'am5-vs-lga1700', 'psu-wattage-guide'];
+    const urls = [base].concat(['shop.html', 'pc-builder.html', 'setups.html', 'guides.html', 'about.html', 'b2b.html', 'privacy.html', 'terms.html'].map(p => base + p));
+    Data.categories().forEach(c => urls.push(base + 'shop.html?cat=' + encodeURIComponent(c).replace(/%20/g, '+')));
+    guides.forEach(g => urls.push(base + 'guide.html?slug=' + g));
+    const shown = Data.catalog().filter(p => !p._hidden); shown.forEach(p => urls.push(base + 'product.html?id=' + encodeURIComponent(p.id)));
+    const today = new Date().toISOString().slice(0, 10);
+    const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.map(u => '  <url><loc>' + x(u) + '</loc><lastmod>' + today + '</lastmod></url>').join('\n') + '\n</urlset>\n';
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([xml], { type: 'application/xml' })); a.download = 'sitemap.xml'; document.body.appendChild(a); a.click(); a.remove();
+    $('#sitemapInfo').textContent = urls.length + ' pages included (' + shown.length + ' products).'; toast('Sitemap downloaded. Upload it to GitHub next to index.html.');
+  });
 }
 
 function initEmails() {
