@@ -993,6 +993,46 @@ footer.site-footer::before{
 /* breathing room between page content and the newsletter strip */
 main{ padding-bottom:36px; }
 </style>
+<style id="mobileFixes">
+/* ===== Phones: layouts must never be wider than the screen ===== */
+.shell-side{grid-template-columns:minmax(0,1fr) 340px;}
+.shell-nav{grid-template-columns:280px minmax(0,1fr);}
+.shop-shell > *{min-width:0;}
+/* the chat widget's invisible box must never swallow taps meant for the page */
+.wa-widget{pointer-events:none;}
+.wa-button,.wa-panel.open{pointer-events:auto;}
+/* when the compare bar is showing, leave room under the page so it never hides a button */
+body:has(.compare-bar.open){padding-bottom:96px;}
+.cart-each{display:none; font-size:11.5px; color:var(--muted); font-weight:500; margin-top:2px;}
+.summary-row > span:first-child{min-width:0; overflow-wrap:anywhere; padding-right:12px;}
+.filter-toggle,.filter-done{display:none;}
+@media(max-width:900px){
+  .shell-side,.shell-nav{grid-template-columns:minmax(0,1fr);}
+  .filter-toggle{display:flex; align-items:center; gap:10px; width:100%; padding:13px 16px; border-radius:14px; background:var(--surface); border:1px solid var(--border); color:var(--text); font:inherit; font-weight:700; font-size:14px; cursor:pointer;}
+  .filter-toggle:hover{border-color:var(--primary);}
+  .filter-toggle .ft-count{display:none; background:var(--primary); color:#fff; border-radius:99px; font-size:11.5px; padding:1px 8px; font-weight:700;}
+  .filter-toggle[data-n]:not([data-n="0"]) .ft-count{display:inline-block;}
+  .filter-toggle .ft-chev{margin-left:auto; transition:transform .2s;}
+  .filter-toggle[aria-expanded="true"] .ft-chev{transform:rotate(180deg);}
+  .filter-card{max-height:none; overflow:visible; position:static;}
+  .filter-card.collapsed{display:none;}
+  .filter-done{display:block; width:100%; margin-top:16px;}
+  .site-footer{padding-bottom:96px;}
+  .no-fab .wa-widget, .no-fab .wa-fab{display:none !important;}
+}
+@media(max-width:640px){
+  .cart-table, .cart-table tbody, .cart-table tr, .cart-table td{display:block; width:100%;}
+  .cart-table thead{display:none;}
+  .cart-table tr{display:grid; grid-template-columns:1fr auto; grid-template-areas:"prod prod" "qty total"; gap:14px 12px; align-items:center; padding:18px 0; border-bottom:1px solid var(--border);}
+  .cart-table tr:last-child{border-bottom:0;}
+  .cart-table td{padding:0; border:0;}
+  .cart-table .c-prod{grid-area:prod;}
+  .cart-table .c-price{display:none;}
+  .cart-table .c-qty{grid-area:qty;}
+  .cart-table .c-total{grid-area:total; text-align:right; font-size:17px;}
+  .cart-each{display:block;}
+}
+</style>
 </head>
 <body>
 
@@ -2044,15 +2084,15 @@ function renderCartPage(){
   const total = subtotal+shipping+tax;
   const rows = items.map(i=>`
     <tr data-id="${i.id}">
-      <td><div class="cart-prod"><div class="cart-thumb"><img src="${i.img}" alt="${i.name}"></div>
+      <td class="c-prod"><div class="cart-prod"><div class="cart-thumb"><img src="${i.img}" alt="${i.name}"></div>
         <div><div class="cart-name">${i.name}</div><div class="cart-remove" data-remove="${i.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6"/></svg>Remove</div></div>
       </div></td>
-      <td>${money(i.price)}</td>
-      <td><div class="qty-box" data-qty-id="${i.id}"><button data-dir="-1">&minus;</button><span>${i.qty}</span><button data-dir="1">+</button></div></td>
-      <td style="font-weight:700;">${money(i.price*i.qty)}</td>
+      <td class="c-price">${money(i.price)}</td>
+      <td class="c-qty"><div class="qty-box" data-qty-id="${i.id}"><button data-dir="-1">&minus;</button><span>${i.qty}</span><button data-dir="1">+</button></div></td>
+      <td class="c-total" style="font-weight:700;">${money(i.price*i.qty)}<div class="cart-each">${money(i.price)} each</div></td>
     </tr>`).join('');
 
-  root.innerHTML = `<div class="shop-shell" style="grid-template-columns:1fr 340px;">
+  root.innerHTML = `<div class="shop-shell shell-side">
     <div class="card">
       <div class="card-head"><h3>Your Cart (${items.reduce((n,i)=>n+i.qty,0)})</h3></div>
       <div style="overflow-x:auto;"><table class="cart-table"><thead><tr><th style="text-align:left; padding-bottom:10px; color:var(--muted); font-size:11.5px; text-transform:uppercase;">Product</th><th style="text-align:left; color:var(--muted); font-size:11.5px; text-transform:uppercase;">Price</th><th style="text-align:left; color:var(--muted); font-size:11.5px; text-transform:uppercase;">Qty</th><th style="text-align:left; color:var(--muted); font-size:11.5px; text-transform:uppercase;">Total</th></tr></thead><tbody>${rows}</tbody></table></div>
@@ -2117,7 +2157,7 @@ function renderCheckoutPage(){
     return { tax, total };
   };
 
-  root.innerHTML = `<div class="shop-shell" style="grid-template-columns:1fr 340px;">
+  root.innerHTML = `<div class="shop-shell shell-side">
     <form class="card" id="checkoutForm">
       <div class="card-head"><h3>Shipping Details</h3></div>
       <div class="f-row">
@@ -2732,7 +2772,7 @@ function renderAccountPage(){
 
   const orders = Orders.all();
   root.innerHTML = `
-    <div class="shop-shell" style="grid-template-columns:280px 1fr;">
+    <div class="shop-shell shell-nav">
       <div class="card" style="text-align:center;">
         <div class="account-avatar">${(user.name||'?').charAt(0).toUpperCase()}</div>
         <div style="font-weight:700; font-size:15px; margin-top:12px;">${user.name}</div>
@@ -3015,6 +3055,20 @@ function seoShop(){
   }
 }
 
+// ===== Shop page on phones: filters fold away so the products come first =====
+function initFilterToggle(){
+  const t = document.getElementById('filterToggle'), p = document.getElementById('filterPanel');
+  if(!t || !p) return;
+  const count = ()=>{ const n = p.querySelectorAll('input[type=checkbox]:checked:not([id$="All"]):not([data-filter-all])').length; t.dataset.n = n; t.querySelector('.ft-count').textContent = n; };
+  const set = open=>{ p.classList.toggle('collapsed', !open); t.setAttribute('aria-expanded', open ? 'true' : 'false'); };
+  set(false); count();
+  t.addEventListener('click', ()=> set(p.classList.contains('collapsed')));
+  p.addEventListener('change', count);
+  p.addEventListener('click', ()=> setTimeout(count, 80));
+  const done = document.getElementById('filterDone');
+  if(done) done.addEventListener('click', ()=>{ set(false); const g = document.getElementById('shopGrid'); if(g) g.scrollIntoView({ behavior:'smooth', block:'start' }); });
+}
+
 const waNumber = ()=> String((window.RKLive && RKLive.site().contact.whatsapp) || '919940338486').replace(/\D/g,'') || '919940338486';
 
 function initWhatsApp(){
@@ -3092,6 +3146,8 @@ document.addEventListener('DOMContentLoaded', ()=>{
   // Editable site content, top picks and home cards
   applySiteContent();
   if(document.getElementById('shopGrid')) seoShop();
+  initFilterToggle();
+  if(document.getElementById('cartRoot') || document.getElementById('checkoutRoot')) document.documentElement.classList.add('no-fab');
   if(document.getElementById('topPicksGrid')) renderTopPicks();
   renderHomeCards(); initHomeCards();
   if(window.RKLive){
